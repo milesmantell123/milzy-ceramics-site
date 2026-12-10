@@ -6,6 +6,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Bag from '../components/Bag.astro';
+import { GA_MEASUREMENT_ID, SEARCH_CONSOLE_VERIFICATION } from '../data/site';
 
 interface Props {
   title?: string;
@@ -51,6 +52,21 @@ const ogImage = image ? new URL(image, Astro.site) : undefined;
     <link rel="preconnect" href="https://i.etsystatic.com" />
 
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+
+    {SEARCH_CONSOLE_VERIFICATION && <meta name="google-site-verification" content={SEARCH_CONSOLE_VERIFICATION} />}
+    {GA_MEASUREMENT_ID && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}></script>
+        <script is:inline define:vars={{ id: GA_MEASUREMENT_ID }}>
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () {
+            dataLayer.push(arguments);
+          };
+          gtag('js', new Date());
+          gtag('config', id);
+        </script>
+      </>
+    )}
   </head>
   <body>
     <a class="visually-hidden skip" href="#main">Skip to content</a>

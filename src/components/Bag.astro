@@ -219,6 +219,7 @@ const freeShipping = shop.shipping.price === 0;
           say(`Your bag holds up to ${MAX} pieces. Check out these first, then add more.`);
         } else {
           items.push({ slug: d.slug!, name: d.name!, detail: d.detail!, price: Number(d.price), image: d.image!, url: d.url! });
+          (window as any).gtag?.('event', 'add_to_cart', { currency: 'USD', value: Number(d.price), items: [{ item_id: d.slug, item_name: d.name, price: Number(d.price) }] });
           write(items);
           markButtons();
         }

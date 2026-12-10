@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import shop from '../data/shop.json';
+import { STUDIO_EMAIL } from '../data/site';
+const free = shop.shipping.price === 0;
+---
+
+<Base
+  title="Shipping and Returns"
+  description="Free shipping anywhere in the US on every piece, 14 day returns, and breakage covered. How Milzy Ceramics packs and ships handmade stoneware."
+>
+  <PageHead
+    eyebrow="Help"
+    title="Shipping and returns"
+    lede={free ? 'Every piece ships free anywhere in the US, packed by hand in the studio.' : 'Every piece is packed by hand in the studio.'}
+  />
+
+  <div class="wrap narrow prose policy">
+    <h2>Shipping</h2>
+    <ul>
+      <li><strong>{free ? 'Free on every order' : `$${shop.shipping.price} per order`}</strong> to any address in the United States, with tracking.</li>
+      <li>Orders are packed by hand and usually leave the studio in Southern California within 1 to 3 business days.</li>
+      <li>Most orders arrive {shop.shipping.minDays} to {shop.shipping.maxDays} days after you order. You get a receipt by email straight away and a tracking number once it ships.</li>
+      <li>The studio ships within the US only for now. Outside the US? Email and ask: it may be possible.</li>
+    </ul>
+
+    <h2>If something arrives broken</h2>
+    <p>
+      Stoneware is strong, but parcels have bad days. If your piece arrives damaged, email a photo
+      of the piece and the box to <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a> within 7 days
+      of delivery. You choose: a full refund, or a replacement piece of similar size and price.
+      There is no need to send the broken piece back.
+    </p>
+
+    <h2>Returns</h2>
+    <ul>
+      <li>Changed your mind? You can return an unused piece within 14 days of delivery for a full refund of the price you paid.</li>
+      <li>Email <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a> first with your order details, and you will get the return address.</li>
+      <li>Please pack it as carefully as it came. Return postage is paid by you, and the refund is sent once the piece arrives back safely.</li>
+      <li>Commissioned pieces are made for you and can't be returned unless they arrive damaged.</li>
+    </ul>
+
+    <h2>Every piece is one of a kind</h2>
+    <p>
+      Soda firing never repeats itself. The photographs show the exact piece you receive. Colour can
+      look slightly different from screen to screen, and small marks from the kiln, such as
+      flashing, drips and the odd pinhole, are part of the work rather than flaws.
+    </p>
+
+    <h2>Questions</h2>
+    <p>
+      Email <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a> or use the
+      <a href="/contact/">contact page</a>. Every message is answered personally, usually within a day.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .policy {
+    padding-bottom: clamp(5rem, 12vw, 9rem);
+  }
+</style>

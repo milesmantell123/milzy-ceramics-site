@@ -92,6 +92,19 @@ import PageHead from '../components/PageHead.astro';
         );
         if (o.pieces.length > 1) set('subtotal-label', `${o.pieces.length} pieces`);
         dispatchEvent(new CustomEvent('milzy:bought', { detail: o.pieces.map((p) => p.slug) }));
+        // Count the sale in Google Analytics once per order (if analytics is on).
+        const gtag = (window as any).gtag;
+        if (gtag && !sessionStorage.getItem(`ga-${o.order}`)) {
+          sessionStorage.setItem(`ga-${o.order}`, '1');
+          gtag('event', 'purchase', {
+            transaction_id: o.order,
+            currency: 'USD',
+            value: o.amounts.total,
+            shipping: o.amounts.shipping,
+            tax: o.amounts.tax,
+            items: o.pieces.map((p) => ({ item_id: p.number, item_name: p.name, price: p.price })),
+          });
+        }
         set('subtotal', money(o.amounts.subtotal));
         set('shipping', money(o.amounts.shipping));
         set('tax', money(o.amounts.tax));

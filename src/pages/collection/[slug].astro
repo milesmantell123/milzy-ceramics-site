@@ -2,6 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import ProductRail from '../../components/ProductRail.astro';
 import MobileBuyBar from '../../components/MobileBuyBar.astro';
+import Signup from '../../components/Signup.astro';
+import shop from '../../data/shop.json';
+import { reviewsFor, reviewStats, ETSY_REVIEWS_URL } from '../../data/reviews';
 import { products, available, formatPrice, surfaceById, categorySlug, cover, type Product } from '../../data/products';
 
 export function getStaticPaths() {
@@ -17,6 +20,7 @@ const sameKind = others.filter((p) => p.category === piece.category && p.surface
 // Photos: our own copy first (always loads), Etsy's larger copies after.
 const gallery = piece.images.map((src, i) => ({ src, local: piece.cards[i] }));
 const paragraphs = piece.description.split(/\n\n+/);
+const buyerWords = reviewsFor(piece.category);
 
 const schema = {
   '@context': 'https://schema.org',
@@ -80,7 +84,11 @@ const schema = {
       <p class="info__price">
         {formatPrice(piece.price)}
         {piece.sold ? <span class="sold">Sold</span> : <span class="sold" data-sold-badge hidden>Sold</span>}
+        <a href="#reviews" class="info__stars"><span aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> {reviewStats.count} reviews</a>
       </p>
+      {!piece.sold && shop.shipping.price === 0 && (
+        <p class="info__ship">Free US shipping &middot; arrives in {shop.shipping.minDays} to {shop.shipping.maxDays} days &middot; <a href="/shipping-returns/" class="link">14 day returns</a></p>
+      )}
 
       <div class="info__surface">
         <p class="eyebrow">Surface</p>
@@ -92,7 +100,13 @@ const schema = {
       </div>
 
       {piece.sold ? (
-        <a href={`/collection/?surface=${surface.id}`} class="button button--solid buy">Shop more in {surface.name}</a>
+        <>
+          <a href={`/collection/?surface=${surface.id}`} class="button button--solid buy">Shop more in {surface.name}</a>
+          <div class="sold-signup">
+            <p>This one has found a home. Get first look at the next kiln opening:</p>
+            <Signup source="sold-piece" button="Notify me" />
+          </div>
+        </>
       ) : (
         <div class="checkout" data-checkout data-slug={piece.slug}>
           <p class="checkout__note" data-checkout-note role="status" hidden></p>
@@ -121,7 +135,8 @@ const schema = {
       )}
       <ul class="promises">
         <li>One of one: you receive the exact piece photographed</li>
-        <li>Packed by hand in the studio and shipped with tracking</li>
+        <li>Free shipping in the US, packed by hand and sent with tracking</li>
+        <li>Arrives broken? Send a photo and it is replaced or refunded</li>
         <li>Secure checkout by Stripe: card, Apple Pay or Google Pay</li>
       </ul>
 
@@ -165,6 +180,23 @@ const schema = {
     </div>
   </article>
   {!piece.sold && <MobileBuyBar name={piece.name} detail={`in ${surface.name}`} price={formatPrice(piece.price)} />}
+
+  <section class="section buyers" id="reviews">
+    <div class="wrap">
+      <div class="buyers__head">
+        <h2 class="title">What collectors say</h2>
+        <p><span class="buyers__stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> {reviewStats.rating.toFixed(1)} from {reviewStats.count} reviews of the studio's work &middot; <a href={ETSY_REVIEWS_URL} rel="noopener" class="link">Read them all</a></p>
+      </div>
+      <div class="buyers__grid">
+        {buyerWords.map((r) => (
+          <figure>
+            <blockquote>&ldquo;{r.quote}&rdquo;</blockquote>
+            <figcaption>{r.name} &middot; bought {/^[aeiou]/i.test(r.item) ? 'an' : 'a'} {r.item.split(',')[0].toLowerCase()}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
 
   {sameSurface.length > 0 && (
     <section class="section more">
@@ -334,6 +366,74 @@ const schema = {
     color: var(--stone);
     font-size: 0.62em;
     margin-top: 0.2rem;
+  }
+  .info__stars {
+    margin-left: auto;
+    font-size: 0.85rem;
+    color: var(--stone);
+    text-decoration: none;
+  }
+  .info__stars span {
+    color: var(--clay);
+    letter-spacing: 0.1em;
+  }
+  .buyers {
+    border-top: 1px solid var(--line);
+  }
+  .buyers__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin-bottom: 2rem;
+  }
+  .buyers__head p {
+    margin: 0;
+    color: var(--stone);
+    font-size: 0.95rem;
+  }
+  .buyers__stars {
+    color: var(--clay);
+    letter-spacing: 0.1em;
+  }
+  .buyers__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+  .buyers figure {
+    margin: 0;
+  }
+  .buyers blockquote {
+    margin: 0 0 0.75rem;
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+  .buyers figcaption {
+    color: var(--stone);
+    font-size: 0.85rem;
+  }
+  @media (max-width: 760px) {
+    .buyers__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .info__ship {
+    margin: -1rem 0 1.75rem;
+    font-size: 0.9rem;
+    color: var(--stone);
+  }
+  .sold-signup {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+  .sold-signup p {
+    margin: 0 0 0.9rem;
+    font-size: 0.95rem;
   }
   .info__price {
     display: flex;

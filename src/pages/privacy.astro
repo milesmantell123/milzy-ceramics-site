@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { STUDIO_EMAIL, GA_MEASUREMENT_ID } from '../data/site';
+---
+
+<Base title="Privacy" description="How Milzy Ceramics handles your information.">
+  <PageHead eyebrow="Help" title="Privacy" lede="A small studio that collects as little as it can." />
+
+  <div class="wrap narrow prose policy">
+    <h2>When you buy</h2>
+    <p>
+      Payments are handled by <a href="https://stripe.com/privacy" rel="noopener">Stripe</a>. The
+      studio never sees or stores your card number. Stripe shares your name, email, shipping address
+      and what you bought so your order can be packed and sent.
+    </p>
+
+    <h2>When you join the email list</h2>
+    <p>
+      Your email address is stored so the studio can tell you about new pieces and kiln openings. It
+      is never sold or shared. Every email has a way to unsubscribe, or you can email
+      <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a> to be removed.
+    </p>
+
+    <h2>When you send a message</h2>
+    <p>Messages from the contact form are kept only to answer you and any order that follows.</p>
+
+    <h2>Visit statistics</h2>
+    <p>
+      {GA_MEASUREMENT_ID
+        ? 'This site uses Google Analytics to count visits and see which pages are useful. It sets cookies and does not identify you by name.'
+        : 'This site may count visits to see which pages are useful. It does not identify you by name.'}
+      Your bag is saved in your own browser so it is still there when you come back.
+    </p>
+
+    <h2>Questions</h2>
+    <p>
+      Email <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a> to ask what information the
+      studio holds about you, or to have it deleted.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .policy {
+    padding-bottom: clamp(5rem, 12vw, 9rem);
+  }
+</style>

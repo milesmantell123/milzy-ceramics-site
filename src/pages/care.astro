@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { ETSY_SHOP } from '../data/products';
 
 const faqs = [
   {
@@ -30,7 +29,7 @@ const faqs = [
   },
   {
     q: 'What if something arrives damaged?',
-    a: 'Send the studio a photograph of the piece and the packaging within a few days of delivery and it will be put right.',
+    a: 'Email a photograph of the piece and the packaging to milzyceramics@gmail.com within 7 days of delivery. The studio will send a replacement of similar size and price, or a full refund.',
   },
 ];
 
@@ -70,7 +69,7 @@ const schema = {
     }
     <p class="faq__more">
       Something else? <a href="/contact/" class="link">Ask the studio</a>
-      <a href={ETSY_SHOP} class="link" rel="noopener">Shop policies on Etsy</a>
+      <a href="/shipping-returns/" class="link">Shipping and returns</a>
     </p>
   </section>
 </Base>

@@ -1,10 +1,8 @@
 ---
 import { ETSY_SHOP, categories, surfaces } from '../data/products';
 import Mark from './Mark.astro';
-
-// Paste the signup form address from Buttondown, Kit or Mailchimp here and
-// the newsletter form appears in the footer.
-const NEWSLETTER_ACTION = '';
+import Signup from './Signup.astro';
+import { STUDIO_EMAIL, INSTAGRAM } from '../data/site';
 const year = new Date().getFullYear();
 ---
 
@@ -14,20 +12,11 @@ const year = new Date().getFullYear();
       <div class="footer__signup">
         <p class="footer__mark"><Mark class="footer__mm" />Milzy</p>
         <h2 class="footer__head">Hear about the next kiln opening</h2>
-        {NEWSLETTER_ACTION ? (
-          <form class="signup" action={NEWSLETTER_ACTION} method="post" target="_blank">
-            <label class="visually-hidden" for="footer-email">Email address</label>
-            <input id="footer-email" type="email" name="email" placeholder="Email address" required autocomplete="email" />
-            <button class="button button--light" type="submit">Sign up</button>
-          </form>
-        ) : (
-          <p class="footer__note">
-            New pieces arrive after every firing. Favourite the shop on Etsy to be told first.
-          </p>
-          <p>
-            <a href={ETSY_SHOP} rel="noopener" class="button button--light">Follow on Etsy</a>
-          </p>
-        )}
+        <p class="footer__note">
+          New pieces arrive after every firing, and the best go within hours. Join the list for first
+          look at each kiln opening. No more than one email a month.
+        </p>
+        <Signup source="footer" dark />
       </div>
 
       <nav class="footer__cols" aria-label="Footer">
@@ -52,8 +41,11 @@ const year = new Date().getFullYear();
         </div>
         <div>
           <p class="eyebrow">Help</p>
+          <a href="/shipping-returns/">Shipping and returns</a>
           <a href="/care/">Care and questions</a>
-          <a href="/contact/">Commissions</a>
+          <a href="/contact/">Contact and commissions</a>
+          <a href={`mailto:${STUDIO_EMAIL}`}>Email the studio</a>
+          {INSTAGRAM && <a href={INSTAGRAM} rel="noopener">Instagram</a>}
           <a href={ETSY_SHOP} rel="noopener">Etsy shop</a>
         </div>
       </nav>
@@ -61,7 +53,7 @@ const year = new Date().getFullYear();
 
     <div class="footer__base">
       <p>&copy; {year} Milzy Ceramics &middot; Soda fired stoneware, Southern California</p>
-      <p>Half me, half accident.</p>
+      <p><a href="/privacy/">Privacy</a> &middot; Half me, half accident.</p>
     </div>
   </div>
 </footer>
@@ -103,23 +95,9 @@ const year = new Date().getFullYear();
   .footer__note {
     color: #b9afa2;
     max-width: 26rem;
+    margin-bottom: 1.25rem;
   }
 
-  .signup {
-    display: flex;
-    gap: 0.5rem;
-    max-width: 28rem;
-  }
-  .signup input {
-    flex: 1;
-    min-width: 0;
-    padding: 0.9rem 1.2rem;
-    border: 1px solid #5a524b;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--paper);
-    font: inherit;
-  }
   .footer__cols {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -136,6 +114,9 @@ const year = new Date().getFullYear();
     font-size: 0.95rem;
     margin-bottom: 0.55rem;
     transition: color 0.2s ease;
+  }
+  .footer__cols a {
+    overflow-wrap: anywhere;
   }
   .footer__cols a:hover {
     color: #f0b48c;

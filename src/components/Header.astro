@@ -6,6 +6,7 @@ import Mark from './Mark.astro';
 const path = Astro.url.pathname;
 // Each message has a short form that fits on one line on a phone.
 const messages = [
+  { long: 'Free shipping anywhere in the US, on every piece', short: 'Free US shipping on every piece', href: '/shipping-returns/' },
   { long: 'Fresh from the soda kiln: new mugs, cups and bowls are in the shop', short: 'New mugs, cups and bowls, fresh from the kiln' },
   { long: 'Every piece is one of a kind, signed with a hand-carved MM on the foot', short: 'One of a kind, signed by hand on the foot' },
   { long: 'Food, microwave and dishwasher safe. Made in Southern California.', short: 'Food, microwave and dishwasher safe' },
@@ -26,7 +27,11 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
   <div class="announce__track">
     {messages.map((m, i) => (
       <p class:list={['announce__msg', { 'is-active': i === 0 }]}>
-        <span class="announce__long">{m.long}</span><span class="announce__short">{m.short}</span>
+        {'href' in m && m.href ? (
+          <a href={m.href}><span class="announce__long">{m.long}</span><span class="announce__short">{m.short}</span></a>
+        ) : (
+          <><span class="announce__long">{m.long}</span><span class="announce__short">{m.short}</span></>
+        )}
       </p>
     ))}
   </div>
@@ -48,7 +53,7 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
 
     <div class="header__right">
       <a href="/care/" class="hide-sm">Help</a>
-      <a href="/contact/" class="hide-sm">Commissions</a>
+      <a href="/contact/" class="hide-sm">Contact</a>
       <button type="button" class="bag" data-bag-open data-bag-label aria-label="Bag">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
           <path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
@@ -199,6 +204,14 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
   }
   .announce__msg.is-active {
     opacity: 1;
+    pointer-events: auto;
+  }
+  .announce__msg {
+    pointer-events: none;
+  }
+  .announce__msg a {
+    color: inherit;
+    text-decoration: none;
   }
   .announce__short {
     display: none;
