@@ -56,7 +56,7 @@ which opens a Stripe Checkout page for that one piece at the price in
 
 - **Turn it on:** add `STRIPE_SECRET_KEY` in Netlify (Site configuration > Environment
   variables), then redeploy. Until then the button sends buyers to the Etsy listing.
-- **Sales tax:** set `STRIPE_AUTOMATIC_TAX=true` once Stripe Tax is set up in the Stripe dashboard.
+- **Sales tax:** set `"automaticTax": true` in `src/data/shop.json` (or `STRIPE_AUTOMATIC_TAX=true` in Netlify) once Stripe Tax is set up in the Stripe dashboard.
 - **One of one:** a piece is held while someone is in checkout (30 minutes), and
   `/api/stock` reports pieces sold through the site so pages show them as sold right away.
   After a sale, deactivate the Etsy listing and mark the piece sold in `pieces.json`.

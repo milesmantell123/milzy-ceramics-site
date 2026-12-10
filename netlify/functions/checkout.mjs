@@ -74,7 +74,7 @@ export default async (req) => {
         },
       ],
       phone_number_collection: { enabled: true },
-      automatic_tax: process.env.STRIPE_AUTOMATIC_TAX === 'true' ? { enabled: true } : undefined,
+      automatic_tax: shop.automaticTax || process.env.STRIPE_AUTOMATIC_TAX === 'true' ? { enabled: true } : undefined,
       custom_text: {
         submit: { message: 'This is a one of one piece: you receive the exact pot photographed.' },
       },
