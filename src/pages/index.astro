@@ -111,6 +111,23 @@ const schema = {
     </div>
   </section>
 
+  <section class="section float" aria-labelledby="float-title">
+    <div class="wrap float__inner">
+      <div class="float__text">
+        <p class="eyebrow">From the soda kiln</p>
+        <h2 class="display" id="float-title">Held by<br /><em>the fire</em></h2>
+        <p>
+          A wide bowl, thrown on the wheel and left to the flame. Turn it slowly and you can follow
+          where the fire ran: amber across the inside, rust where it lingered.
+        </p>
+        <a href="/collection/?category=bowls" class="button button--light">Shop bowls</a>
+      </div>
+      <figure class="float__media">
+        <video data-src="/video/floating-bowl.mp4" poster="/video/floating-bowl.jpg" width="720" height="900" muted loop playsinline preload="none" aria-label="A wide soda fired bowl floating and slowly turning, rust and amber inside" data-autoplay></video>
+      </figure>
+    </div>
+  </section>
+
   <section class="closeup" aria-labelledby="closeup-title">
     <div class="wrap closeup__head">
       <p class="eyebrow">Up close</p>
@@ -210,12 +227,8 @@ const schema = {
   <section class="turntable" aria-labelledby="turntable-title">
     <div class="wrap">
       <div class="turntable__head">
-        <div>
-          <p class="eyebrow">On the turntable</p>
-          <h2 class="title" id="turntable-title">See every side</h2>
-          <p class="turntable__sub">Every facet catches the flame differently. Turn a piece all the way round before it&rsquo;s yours.</p>
-        </div>
-        <video class="turntable__float" data-src="/video/floating-mug.mp4" poster="/video/floating-mug.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A faceted soda fired mug floating and slowly turning" data-autoplay></video>
+        <p class="eyebrow">On the turntable</p>
+        <h2 class="title" id="turntable-title">See every side</h2>
       </div>
       <div class="turntable__row">
         {spins.map((s) => (
@@ -569,26 +582,52 @@ const schema = {
     padding: clamp(4rem, 8vw, 7rem) 0;
   }
   .turntable__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
     margin-bottom: 2.5rem;
   }
-  .turntable__sub {
-    max-width: 26rem;
-    margin: 1rem 0 0;
-    color: #bcb2a5;
+
+  /* The floating bowl: a quiet gallery moment. The section colour matches the edges of the
+     film's backdrop, and the film's edges are feathered, so the bowl seems to hang in the page. */
+  .float {
+    background: #201f20;
+    color: var(--cream);
+    overflow: hidden;
   }
-  /* The floating mug was filmed on near-black; "lighten" melts its backdrop into the section. */
-  .turntable__float {
-    width: clamp(14rem, 24vw, 21rem);
+  .float__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+  .float h2 em {
+    font-style: italic;
+    color: var(--clay);
+  }
+  .float__text .eyebrow {
+    color: #a9a3a0;
+    margin-bottom: 1rem;
+  }
+  .float__text p:not(.eyebrow) {
+    max-width: 28rem;
+    margin: 1.25rem 0 2rem;
+    color: #c9c2bb;
+  }
+  .float__media {
+    margin: 0;
+    max-width: 34rem;
+    justify-self: center;
+    width: 100%;
+  }
+  .float__media video {
+    display: block;
+    width: 100%;
     height: auto;
-    aspect-ratio: 1;
-    flex: none;
-    mix-blend-mode: lighten;
-    margin: -2rem 0;
-    pointer-events: none;
+    aspect-ratio: 4 / 5;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent),
+      linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent),
+      linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-composite: intersect;
   }
   .turntable__head .eyebrow {
     color: var(--sand);
@@ -830,15 +869,18 @@ const schema = {
     .journal .rail-head {
       align-items: baseline;
     }
-    .turntable__head {
-      flex-direction: column-reverse;
-      align-items: flex-start;
+    .float {
+      padding-top: 0;
+    }
+    .float__inner {
+      grid-template-columns: 1fr;
       gap: 0.5rem;
     }
-    .turntable__float {
-      width: min(78vw, 20rem);
-      align-self: center;
-      margin: -1.5rem 0 0;
+    .float__media {
+      order: -1;
+      margin: 0 calc(-1 * var(--gutter));
+      width: calc(100% + 2 * var(--gutter));
+      max-width: none;
     }
     .turntable__row {
       margin: 0 calc(-1 * var(--gutter));
