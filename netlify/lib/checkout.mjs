@@ -1,0 +1,139 @@
+// "Buy now" on a piece page, or "Check out" in the bag, posts here with one
+// or more piece slugs. We look each piece up in our own data (so prices
+// can't be changed in the browser), make sure none has sold or is in someone
+// else's checkout, then send the buyer to one Stripe Checkout page for all of
+// them. Each piece is one of one, so every quantity is 1.
+import shop from '../../src/data/shop.json' with { type: 'json' };
+import { findPiece, stock, stripe, stripeKey } from './stripe.mjs';
+
+const HOLD_MINUTES = 31; // Stripe's shortest checkout window is 30 minutes.
+const MAX_PIECES = 10;
+const COOKIE = 'mc_checkout';
+
+const redirect = (to, cookie) =>
+  new Response(null, { status: 303, headers: { Location: to, ...(cookie ? { 'Set-Cookie': cookie } : {}) } });
+
+// Where to send someone back to: the page they came from, on this site only.
+function backTo(origin, from) {
+  try {
+    const url = new URL(from || '/collection/', origin);
+    return url.origin === origin ? url : new URL('/collection/', origin);
+  } catch {
+    return new URL('/collection/', origin);
+  }
+}
+
+export async function checkout(req) {
+  const origin = new URL(req.url).origin;
+  const form = req.method === 'POST' ? await req.formData() : new URL(req.url).searchParams;
+  const fromBag = form.get('from_bag') === '1';
+  const slugs = [...new Set(form.getAll('slug').map(String))].slice(0, MAX_PIECES);
+  const pieces = slugs.map(findPiece).filter(Boolean);
+  const back = backTo(origin, form.get('from') ? String(form.get('from')) : pieces[0] && `/collection/${pieces[0].slug}/`);
+
+  // Tell the page what happened. From the bag, name the pieces affected.
+  const bounce = (status, affected = []) => {
+    const url = new URL(back);
+    if (fromBag) {
+      url.searchParams.set('bag', status);
+      if (affected.length) url.searchParams.set('items', affected.join(','));
+    } else {
+      url.searchParams.set('checkout', status);
+    }
+    return redirect(url.href);
+  };
+
+  if (!pieces.length) return bounce('empty');
+  const soldInData = pieces.filter((p) => p.sold).map((p) => p.slug);
+  if (soldInData.length) return bounce('sold', soldInData);
+
+  // Until Stripe is switched on in Netlify, keep selling through Etsy.
+  if (!stripeKey()) return redirect(pieces[0].etsy);
+
+  try {
+    const { sold, open } = await stock();
+    const soldNow = pieces.filter((p) => sold.includes(p.slug)).map((p) => p.slug);
+    if (soldNow.length) return bounce('sold', soldNow);
+
+    const mine = (req.headers.get('cookie') ?? '').match(new RegExp(`${COOKIE}=([^;]+)`))?.[1];
+    const pending = open.filter((s) => s.slugs.some((x) => slugs.includes(x)));
+    const others = pending.filter((s) => s.id !== mine);
+    if (others.length) {
+      const held = slugs.filter((x) => others.some((s) => s.slugs.includes(x)));
+      return bounce('held', held);
+    }
+    const own = pending[0];
+    if (own) {
+      // The same buyer came back. Same pieces: reopen their checkout.
+      // Different pieces: close the old checkout and start a new one.
+      const same = own.slugs.length === slugs.length && own.slugs.every((x) => slugs.includes(x));
+      if (same && own.url) return redirect(own.url);
+      await stripe('POST', `/v1/checkout/sessions/${own.id}/expire`).catch(() => {});
+    }
+
+    const names = pieces.map((p) => `${p.name} No. ${p.number}`);
+    const session = await stripe('POST', '/v1/checkout/sessions', {
+      mode: 'payment',
+      line_items: pieces.map((p) => {
+        const image = p.images[0] ?? (p.cards[0] ? `${origin}${p.cards[0]}` : undefined);
+        return {
+          quantity: 1,
+          price_data: {
+            currency: 'usd',
+            unit_amount: Math.round(p.price * 100),
+            tax_behavior: 'exclusive',
+            product_data: {
+              name: `${p.name}, No. ${p.number}`,
+              description: `${p.finish}. Soda fired stoneware, one of one.`,
+              images: image ? [image] : undefined,
+              metadata: { slug: p.slug, etsy: p.etsy },
+            },
+          },
+        };
+      }),
+      shipping_address_collection: { allowed_countries: shop.countries },
+      shipping_options: [
+        {
+          shipping_rate_data: {
+            type: 'fixed_amount',
+            display_name: shop.shipping.label,
+            fixed_amount: { amount: Math.round(shop.shipping.price * 100), currency: 'usd' },
+            tax_behavior: 'exclusive',
+            delivery_estimate: {
+              minimum: { unit: 'business_day', value: shop.shipping.minDays },
+              maximum: { unit: 'business_day', value: shop.shipping.maxDays },
+            },
+          },
+        },
+      ],
+      phone_number_collection: { enabled: true },
+      automatic_tax: shop.automaticTax || process.env.STRIPE_AUTOMATIC_TAX === 'true' ? { enabled: true } : undefined,
+      custom_text: {
+        submit: {
+          message:
+            pieces.length > 1
+              ? 'Every piece is one of one: you receive the exact pots photographed.'
+              : 'This is a one of one piece: you receive the exact pot photographed.',
+        },
+      },
+      metadata: {
+        source: 'milzy-site',
+        slug: pieces[0].slug,
+        slugs: pieces.map((p) => p.slug).join(','),
+        numbers: pieces.map((p) => p.number).join(','),
+      },
+      payment_intent_data: {
+        description: names.join(', ').slice(0, 1000),
+        metadata: { slugs: pieces.map((p) => p.slug).join(','), numbers: pieces.map((p) => p.number).join(',') },
+      },
+      expires_at: Math.floor(Date.now() / 1000) + HOLD_MINUTES * 60,
+      success_url: `${origin}/thank-you/?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: back.href,
+    });
+
+    return redirect(session.url, `${COOKIE}=${session.id}; Path=/; Max-Age=${HOLD_MINUTES * 60}; HttpOnly; Secure; SameSite=Lax`);
+  } catch (err) {
+    console.error(err);
+    return bounce('error');
+  }
+}

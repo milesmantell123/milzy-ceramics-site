@@ -1,0 +1,94 @@
+---
+// Email signup. Netlify Forms stores each address (Netlify > Forms > newsletter),
+// and can email each new signup to the studio. Export as CSV any time.
+interface Props {
+  source: string;
+  dark?: boolean;
+  label?: string;
+  button?: string;
+}
+const { source, dark = false, label = 'Email address', button = 'Sign up' } = Astro.props;
+const id = `email-${source}`;
+---
+
+<form
+  class:list={['signup', { 'signup--dark': dark }]}
+  name="newsletter"
+  method="POST"
+  action="/subscribed/"
+  data-netlify="true"
+  netlify-honeypot="company"
+  data-signup
+>
+  <input type="hidden" name="form-name" value="newsletter" />
+  <input type="hidden" name="source" value={source} />
+  <p class="visually-hidden"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+  <label class="visually-hidden" for={id}>{label}</label>
+  <div class="signup__row">
+    <input id={id} type="email" name="email" placeholder={label} required autocomplete="email" />
+    <button class:list={['button', dark ? 'button--light' : 'button--solid']} type="submit">{button}</button>
+  </div>
+  <p class="signup__done" role="status" hidden>Thank you. You'll hear about the next kiln opening first.</p>
+</form>
+
+<script>
+  // Send without leaving the page; the form still works without JavaScript.
+  document.querySelectorAll<HTMLFormElement>('[data-signup]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = new URLSearchParams(new FormData(form) as any).toString();
+      const btn = form.querySelector('button')!;
+      btn.disabled = true;
+      try {
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body,
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        form.querySelector<HTMLElement>('.signup__row')!.hidden = true;
+        form.querySelector<HTMLElement>('.signup__done')!.hidden = false;
+        (window as any).gtag?.('event', 'sign_up', { method: 'newsletter' });
+      } catch {
+        form.submit();
+      }
+    });
+  });
+</script>
+
+<style>
+  .signup {
+    max-width: 30rem;
+  }
+  .signup__row {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .signup input[type='email'] {
+    flex: 1;
+    min-width: 0;
+    padding: 0.9rem 1.2rem;
+    border: 1px solid var(--line, #cfc4b4);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+  }
+  .signup--dark input[type='email'] {
+    border-color: #5a524b;
+    color: var(--paper);
+  }
+  .signup__done {
+    margin: 0;
+  }
+  @media (max-width: 600px) {
+    .signup__row {
+      flex-direction: column;
+    }
+    .signup input[type='email'],
+    .signup button {
+      min-height: 2.75rem;
+    }
+  }
+</style>

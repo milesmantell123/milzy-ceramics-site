@@ -1,22 +1,27 @@
 ---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/dm-sans/index.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Bag from '../components/Bag.astro';
+import { GA_MEASUREMENT_ID, SEARCH_CONSOLE_VERIFICATION } from '../data/site';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
-  dark?: boolean;
   schema?: Record<string, unknown>;
+  noindex?: boolean;
 }
 
 const {
   title,
   description = 'Soda fired, wheel-thrown stoneware made by hand in Southern California. Vessels, drinkware and objects, each one finished by the fire.',
   image,
-  dark = false,
   schema,
+  noindex = false,
 } = Astro.props;
 
 const fullTitle = title ? `${title} | Milzy Ceramics` : 'Milzy Ceramics | Soda Fired Stoneware, Southern California';
@@ -27,13 +32,14 @@ const ogImage = image ? new URL(image, Astro.site) : undefined;
 <!doctype html>
 <html lang="en">
   <head>
+    {noindex && <meta name="robots" content="noindex" />}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#161412" />
+    <meta name="theme-color" content="#f4eee4" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Milzy Ceramics" />
@@ -43,22 +49,33 @@ const ogImage = image ? new URL(image, Astro.site) : undefined;
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content="summary_large_image" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@300;400&display=swap"
-    />
+    <link rel="preconnect" href="https://i.etsystatic.com" />
 
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+
+    {SEARCH_CONSOLE_VERIFICATION && <meta name="google-site-verification" content={SEARCH_CONSOLE_VERIFICATION} />}
+    {GA_MEASUREMENT_ID && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}></script>
+        <script is:inline define:vars={{ id: GA_MEASUREMENT_ID }}>
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () {
+            dataLayer.push(arguments);
+          };
+          gtag('js', new Date());
+          gtag('config', id);
+        </script>
+      </>
+    )}
   </head>
   <body>
-    <a class="visually-hidden" href="#main">Skip to content</a>
-    <Header dark={dark} />
+    <a class="visually-hidden skip" href="#main">Skip to content</a>
+    <Header />
     <main id="main">
       <slot />
     </main>
     <Footer />
+    <Bag />
 
     <script>
       const els = document.querySelectorAll('.reveal');
@@ -78,6 +95,40 @@ const ogImage = image ? new URL(image, Astro.site) : undefined;
       } else {
         els.forEach((el) => el.classList.add('is-visible'));
       }
+
+      // Pages are built ahead of time: mark any piece that has sold on the
+      // site since then.
+      const cards = document.querySelectorAll<HTMLElement>('.card[data-slug][data-sold="0"]');
+      if (cards.length) {
+        fetch('/api/stock')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((s: { sold: string[] } | null) => {
+            if (!s?.sold.length) return;
+            cards.forEach((card) => {
+              if (!s.sold.includes(card.dataset.slug!)) return;
+              card.classList.add('card--sold');
+              card.dataset.sold = '1';
+              const badge = card.querySelector<HTMLElement>('.card__badge');
+              if (badge) {
+                badge.classList.remove('card__badge--one');
+                badge.textContent = 'Sold';
+              }
+            });
+          })
+          .catch(() => {});
+      }
+
+      // Arrow buttons for the scrolling product rows.
+      document.querySelectorAll<HTMLElement>('[data-rail]').forEach((section) => {
+        const rail = section.querySelector<HTMLElement>('.rail');
+        if (!rail) return;
+        section.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const dir = Number(btn.dataset.dir);
+            rail.scrollBy({ left: dir * rail.clientWidth * 0.9, behavior: 'smooth' });
+          });
+        });
+      });
     </script>
   </body>
 </html>

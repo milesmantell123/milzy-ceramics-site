@@ -1,0 +1,267 @@
+{
+ "ashtray-ember": {
+  "1": "/pieces/full/ashtray-ember-1.jpg",
+  "2": "/pieces/full/ashtray-ember-2.jpg"
+ },
+ "bud-vase-ash": {
+  "1": "/pieces/full/bud-vase-ash-1.jpg",
+  "2": "/pieces/full/bud-vase-ash-2.jpg"
+ },
+ "canister-ash": {
+  "1": "/pieces/full/canister-ash-1.jpg",
+  "2": "/pieces/full/canister-ash-2.jpg"
+ },
+ "canister-cobalt": {
+  "1": "/pieces/full/canister-cobalt-1.jpg",
+  "2": "/pieces/full/canister-cobalt-2.jpg"
+ },
+ "canister-cobalt-2": {
+  "1": "/pieces/full/canister-cobalt-2-1.jpg",
+  "2": "/pieces/full/canister-cobalt-2-2.jpg"
+ },
+ "cappuccino-mug-cobalt": {
+  "1": "/pieces/full/cappuccino-mug-cobalt-1.jpg",
+  "2": "/pieces/full/cappuccino-mug-cobalt-2.jpg"
+ },
+ "cappuccino-mug-oribe": {
+  "1": "/pieces/full/cappuccino-mug-oribe-1.jpg",
+  "2": "/pieces/full/cappuccino-mug-oribe-2.jpg"
+ },
+ "fruit-platter-ash": {
+  "1": "/pieces/full/fruit-platter-ash-1.jpg",
+  "2": "/pieces/full/fruit-platter-ash-2.jpg"
+ },
+ "handleless-cup-bone": {
+  "1": "/pieces/full/handleless-cup-bone-1.jpg",
+  "2": "/pieces/full/handleless-cup-bone-2.jpg"
+ },
+ "handleless-cup-bone-2": {
+  "1": "/pieces/full/handleless-cup-bone-2-1.jpg",
+  "2": "/pieces/full/handleless-cup-bone-2-2.jpg"
+ },
+ "handleless-cup-char": {
+  "1": "/pieces/full/handleless-cup-char-1.jpg",
+  "2": "/pieces/full/handleless-cup-char-2.jpg"
+ },
+ "handleless-cup-cobalt": {
+  "1": "/pieces/full/handleless-cup-cobalt-1.jpg",
+  "2": "/pieces/full/handleless-cup-cobalt-2.jpg"
+ },
+ "handleless-cup-oribe": {
+  "1": "/pieces/full/handleless-cup-oribe-1.jpg",
+  "2": "/pieces/full/handleless-cup-oribe-2.jpg"
+ },
+ "handleless-cup-oribe-2": {
+  "1": "/pieces/full/handleless-cup-oribe-2-1.jpg",
+  "2": "/pieces/full/handleless-cup-oribe-2-2.jpg"
+ },
+ "handleless-cup-tidepool": {
+  "1": "/pieces/full/handleless-cup-tidepool-1.jpg",
+  "2": "/pieces/full/handleless-cup-tidepool-2.jpg"
+ },
+ "handleless-cup-tidepool-2": {
+  "1": "/pieces/full/handleless-cup-tidepool-2-1.jpg",
+  "2": "/pieces/full/handleless-cup-tidepool-2-2.jpg"
+ },
+ "handleless-cup-tidepool-3": {
+  "1": "/pieces/full/handleless-cup-tidepool-3-1.jpg",
+  "2": "/pieces/full/handleless-cup-tidepool-3-2.jpg"
+ },
+ "lidded-jar-oribe-2": {
+  "1": "/pieces/full/lidded-jar-oribe-2-1.jpg",
+  "2": "/pieces/full/lidded-jar-oribe-2-2.jpg"
+ },
+ "matcha-bowl-cobalt": {
+  "1": "/pieces/full/matcha-bowl-cobalt-1.jpg",
+  "2": "/pieces/full/matcha-bowl-cobalt-2.jpg"
+ },
+ "matcha-bowl-cobalt-2": {
+  "1": "/pieces/full/matcha-bowl-cobalt-2-1.jpg",
+  "2": "/pieces/full/matcha-bowl-cobalt-2-2.jpg"
+ },
+ "matcha-bowl-cobalt-3": {
+  "1": "/pieces/full/matcha-bowl-cobalt-3-1.jpg",
+  "2": "/pieces/full/matcha-bowl-cobalt-3-2.jpg"
+ },
+ "matcha-bowl-oribe": {
+  "1": "/pieces/full/matcha-bowl-oribe-1.jpg",
+  "2": "/pieces/full/matcha-bowl-oribe-2.jpg"
+ },
+ "matcha-bowl-oribe-2": {
+  "1": "/pieces/full/matcha-bowl-oribe-2-1.jpg",
+  "2": "/pieces/full/matcha-bowl-oribe-2-2.jpg"
+ },
+ "matcha-bowl-oribe-3": {
+  "1": "/pieces/full/matcha-bowl-oribe-3-1.jpg",
+  "2": "/pieces/full/matcha-bowl-oribe-3-2.jpg"
+ },
+ "matcha-bowl-tidepool": {
+  "1": "/pieces/full/matcha-bowl-tidepool-1.jpg",
+  "2": "/pieces/full/matcha-bowl-tidepool-2.jpg"
+ },
+ "matcha-bowl-tidepool-2": {
+  "1": "/pieces/full/matcha-bowl-tidepool-2-1.jpg",
+  "2": "/pieces/full/matcha-bowl-tidepool-2-2.jpg"
+ },
+ "mug-ash": {
+  "1": "/pieces/full/mug-ash-1.jpg",
+  "2": "/pieces/full/mug-ash-2.jpg"
+ },
+ "mug-ash-2": {
+  "1": "/pieces/full/mug-ash-2-1.jpg",
+  "2": "/pieces/full/mug-ash-2-2.jpg"
+ },
+ "mug-bone": {
+  "1": "/pieces/full/mug-bone-1.jpg",
+  "2": "/pieces/full/mug-bone-2.jpg"
+ },
+ "mug-bone-2": {
+  "1": "/pieces/full/mug-bone-2-1.jpg",
+  "2": "/pieces/full/mug-bone-2-2.jpg"
+ },
+ "mug-bone-3": {
+  "1": "/pieces/full/mug-bone-3-1.jpg",
+  "2": "/pieces/full/mug-bone-3-2.jpg"
+ },
+ "mug-char": {
+  "1": "/pieces/full/mug-char-1.jpg",
+  "2": "/pieces/full/mug-char-2.jpg"
+ },
+ "mug-char-2": {
+  "1": "/pieces/full/mug-char-2-1.jpg",
+  "2": "/pieces/full/mug-char-2-2.jpg"
+ },
+ "mug-cobalt": {
+  "1": "/pieces/full/mug-cobalt-1.jpg",
+  "2": "/pieces/full/mug-cobalt-2.jpg"
+ },
+ "mug-cobalt-2": {
+  "1": "/pieces/full/mug-cobalt-2-1.jpg",
+  "2": "/pieces/full/mug-cobalt-2-2.jpg"
+ },
+ "mug-cobalt-3": {
+  "1": "/pieces/full/mug-cobalt-3-1.jpg",
+  "2": "/pieces/full/mug-cobalt-3-2.jpg"
+ },
+ "mug-cobalt-4": {
+  "1": "/pieces/full/mug-cobalt-4-1.jpg",
+  "2": "/pieces/full/mug-cobalt-4-2.jpg"
+ },
+ "mug-ember": {
+  "1": "/pieces/full/mug-ember-1.jpg",
+  "2": "/pieces/full/mug-ember-2.jpg"
+ },
+ "mug-oribe": {
+  "1": "/pieces/full/mug-oribe-1.jpg",
+  "2": "/pieces/full/mug-oribe-2.jpg"
+ },
+ "mug-oribe-3": {
+  "1": "/pieces/full/mug-oribe-3-1.jpg",
+  "2": "/pieces/full/mug-oribe-3-2.jpg"
+ },
+ "mug-oribe-4": {
+  "1": "/pieces/full/mug-oribe-4-1.jpg",
+  "2": "/pieces/full/mug-oribe-4-2.jpg"
+ },
+ "mug-oribe-5": {
+  "1": "/pieces/full/mug-oribe-5-1.jpg",
+  "2": "/pieces/full/mug-oribe-5-2.jpg"
+ },
+ "mug-tidepool": {
+  "1": "/pieces/full/mug-tidepool-1.jpg",
+  "2": "/pieces/full/mug-tidepool-2.jpg"
+ },
+ "mug-tidepool-2": {
+  "1": "/pieces/full/mug-tidepool-2-1.jpg",
+  "2": "/pieces/full/mug-tidepool-2-2.jpg"
+ },
+ "mug-tidepool-3": {
+  "1": "/pieces/full/mug-tidepool-3-1.jpg",
+  "2": "/pieces/full/mug-tidepool-3-2.jpg"
+ },
+ "mug-tidepool-4": {
+  "1": "/pieces/full/mug-tidepool-4-1.jpg",
+  "2": "/pieces/full/mug-tidepool-4-2.jpg"
+ },
+ "serving-bowl-ash": {
+  "1": "/pieces/full/serving-bowl-ash-1.jpg",
+  "2": "/pieces/full/serving-bowl-ash-2.jpg"
+ },
+ "serving-bowl-bone": {
+  "1": "/pieces/full/serving-bowl-bone-1.jpg",
+  "2": "/pieces/full/serving-bowl-bone-2.jpg"
+ },
+ "serving-bowl-cobalt": {
+  "1": "/pieces/full/serving-bowl-cobalt-1.jpg",
+  "2": "/pieces/full/serving-bowl-cobalt-2.jpg"
+ },
+ "serving-bowl-oribe": {
+  "1": "/pieces/full/serving-bowl-oribe-1.jpg",
+  "2": "/pieces/full/serving-bowl-oribe-2.jpg"
+ },
+ "serving-bowl-oribe-2": {
+  "1": "/pieces/full/serving-bowl-oribe-2-1.jpg",
+  "2": "/pieces/full/serving-bowl-oribe-2-2.jpg"
+ },
+ "shallow-dish-bone": {
+  "1": "/pieces/full/shallow-dish-bone-1.jpg",
+  "2": "/pieces/full/shallow-dish-bone-2.jpg"
+ },
+ "shallow-dish-cobalt": {
+  "1": "/pieces/full/shallow-dish-cobalt-1.jpg",
+  "2": "/pieces/full/shallow-dish-cobalt-2.jpg"
+ },
+ "short-mug-bone": {
+  "2": "/pieces/full/short-mug-bone-2.jpg"
+ },
+ "small-bowl-char-3": {
+  "1": "/pieces/full/small-bowl-char-3-1.jpg",
+  "2": "/pieces/full/small-bowl-char-3-2.jpg"
+ },
+ "small-bowl-oribe": {
+  "1": "/pieces/full/small-bowl-oribe-1.jpg",
+  "2": "/pieces/full/small-bowl-oribe-2.jpg"
+ },
+ "small-vase-ash": {
+  "1": "/pieces/full/small-vase-ash-1.jpg",
+  "2": "/pieces/full/small-vase-ash-2.jpg"
+ },
+ "tall-mug-cobalt": {
+  "1": "/pieces/full/tall-mug-cobalt-1.jpg",
+  "2": "/pieces/full/tall-mug-cobalt-2.jpg"
+ },
+ "tall-mug-oribe": {
+  "1": "/pieces/full/tall-mug-oribe-1.jpg",
+  "2": "/pieces/full/tall-mug-oribe-2.jpg"
+ },
+ "tall-vase-ash": {
+  "1": "/pieces/full/tall-vase-ash-1.jpg"
+ },
+ "tea-bowl-bone": {
+  "1": "/pieces/full/tea-bowl-bone-1.jpg",
+  "2": "/pieces/full/tea-bowl-bone-2.jpg"
+ },
+ "tumbler-cobalt": {
+  "1": "/pieces/full/tumbler-cobalt-1.jpg",
+  "2": "/pieces/full/tumbler-cobalt-2.jpg"
+ },
+ "tumbler-cobalt-2": {
+  "1": "/pieces/full/tumbler-cobalt-2-1.jpg",
+  "2": "/pieces/full/tumbler-cobalt-2-2.jpg"
+ },
+ "tumbler-oribe": {
+  "1": "/pieces/full/tumbler-oribe-1.jpg",
+  "2": "/pieces/full/tumbler-oribe-2.jpg"
+ },
+ "tumbler-oribe-2": {
+  "1": "/pieces/full/tumbler-oribe-2-1.jpg"
+ },
+ "yunomi-ash": {
+  "1": "/pieces/full/yunomi-ash-1.jpg",
+  "2": "/pieces/full/yunomi-ash-2.jpg"
+ },
+ "yunomi-tidepool": {
+  "1": "/pieces/full/yunomi-tidepool-1.jpg",
+  "2": "/pieces/full/yunomi-tidepool-2.jpg"
+ }
+}

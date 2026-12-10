@@ -1,6 +1,9 @@
 ---
 import Base from './Base.astro';
 import { articles } from '../data/articles';
+import ProductRail from '../components/ProductRail.astro';
+import Signup from '../components/Signup.astro';
+import { available, type Product } from '../data/products';
 
 interface Props {
   slug: string;
@@ -8,6 +11,22 @@ interface Props {
 const { slug } = Astro.props;
 const article = articles.find((a) => a.slug === slug)!;
 const next = articles[(articles.indexOf(article) + 1) % articles.length];
+
+// Each article ends with pieces that show what it talks about.
+const matches: Record<string, { title: string; href: string; pick: (p: Product) => boolean }> = {
+  'soda-firing': { title: 'Fresh from the soda kiln', href: '/collection/', pick: () => true },
+  faceting: { title: 'Faceted pieces', href: '/collection/', pick: (p) => /facet/i.test(`${p.name} ${p.description}`) },
+  stoneware: { title: 'Stoneware for every day', href: '/collection/?category=mugs', pick: (p) => p.category === 'Mugs' || p.category === 'Bowls' },
+  'reading-the-surface': { title: 'Surfaces to read', href: '/surfaces/', pick: (p) => p.surface === 'ember' || p.surface === 'ash' || p.surface === 'bone' },
+  'oribe-and-shino': { title: 'Pieces in Oribe', href: '/collection/?surface=oribe', pick: (p) => p.surface === 'oribe' },
+  'tea-vessels': { title: 'Tea cups and matcha bowls', href: '/collection/?category=cups-and-tea', pick: (p) => p.category === 'Cups & Tea' },
+  'potters-to-know': { title: 'From this studio', href: '/collection/', pick: (p) => p.category === 'Vases & Jars' || p.category === 'Bowls' },
+  'choosing-a-mug': { title: 'Mugs in the shop', href: '/collection/?category=mugs', pick: (p) => p.category === 'Mugs' },
+};
+const match = matches[slug] ?? matches['soda-firing'];
+let related = available.filter(match.pick);
+if (related.length < 4) related = [...related, ...available.filter((p) => !related.includes(p))].slice(0, 8);
+related = related.slice(0, 10);
 
 const schema = {
   '@context': 'https://schema.org',
@@ -33,15 +52,26 @@ const schema = {
     <slot />
   </div>
 
+  <section class="section shop-the-story">
+    <ProductRail title={match.title} pieces={related} href={match.href} linkLabel="Shop all">
+      <p class="rail-sub">Every piece is one of one. When it sells, it is gone.</p>
+    </ProductRail>
+  </section>
+
   <section class="section">
     <div class="wrap narrow end">
+      <div class="end__signup">
+        <p class="eyebrow">Kiln openings</p>
+        <p class="end__signup-text">Get first look at new pieces after every firing.</p>
+        <Signup source={`learn-${slug}`} />
+      </div>
       <hr class="rule" />
       <div class="end__row">
         <div>
           <p class="eyebrow">Continue reading</p>
           <a href={`/learn/${next.slug}/`} class="end__next">{next.title}</a>
         </div>
-        <a href="/collection/" class="button">See the work</a>
+        <a href="/collection/" class="button button--solid">Shop the collection</a>
       </div>
     </div>
   </section>
@@ -49,7 +79,7 @@ const schema = {
 
 <style>
   .ahead {
-    padding: clamp(10rem, 18vw, 14rem) 0 clamp(3rem, 6vw, 5rem);
+    padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(2.5rem, 5vw, 4rem);
   }
   .ahead__sub {
     margin: 3rem 0 1.5rem;
@@ -71,6 +101,22 @@ const schema = {
   }
   .end__row .eyebrow {
     margin-bottom: 0.75rem;
+  }
+  .rail-sub {
+    color: var(--stone);
+    margin: 0.4rem 0 0;
+    font-size: 0.95rem;
+  }
+  .end__signup {
+    padding-bottom: 3rem;
+  }
+  .end__signup .eyebrow {
+    margin-bottom: 0.5rem;
+  }
+  .end__signup-text {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    margin: 0 0 1.25rem;
   }
   .end__next {
     font-family: var(--serif);

@@ -1,16 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { ETSY_SHOP } from '../data/products';
 
 const faqs = [
   {
-    q: 'How should I wash my piece?',
-    a: 'Hand washing in warm, soapy water is the best way to keep a handmade piece at its best. Avoid abrasive scourers on glazed and flashed surfaces.',
+    q: 'Is it food safe?',
+    a: 'Yes. Every piece is food safe and made to be used every day, for coffee, tea, meals and flowers alike.',
   },
   {
     q: 'Can it go in the dishwasher or microwave?',
-    a: 'Cone 10 stoneware is durable, but every handmade piece is different. Please check the listing for your piece or ask the studio before using a dishwasher or microwave.',
+    a: 'Yes. Every piece is dishwasher and microwave safe. Hand washing in warm, soapy water will keep the surface at its best for the longest, but it is not required.',
   },
   {
     q: 'Can I pour boiling water into it?',
@@ -26,11 +25,11 @@ const faqs = [
   },
   {
     q: 'How are pieces shipped?',
-    a: 'Orders are packed by hand in the studio in Southern California and shipped through Etsy, with tracking. Buyers regularly mention how quickly their pieces arrive.',
+    a: 'Orders are packed by hand in the studio in Southern California and shipped with tracking. You get an email receipt the moment you order, and the tracking number as soon as it ships. Buyers regularly mention how quickly their pieces arrive.',
   },
   {
     q: 'What if something arrives damaged?',
-    a: 'Contact the studio through Etsy with a photograph and it will be put right. See the Etsy shop for the full policy.',
+    a: 'Email a photograph of the piece and the packaging to milzyceramics@gmail.com within 7 days of delivery. The studio will send a replacement of similar size and price, or a full refund.',
   },
 ];
 
@@ -53,7 +52,7 @@ const schema = {
   <PageHead
     eyebrow="Care"
     title="Made to be used"
-    lede="Handmade stoneware is meant for daily life. A little care keeps it beautiful for generations."
+    lede="Handmade stoneware is meant for daily life. Food, dishwasher and microwave safe, and built to last for generations."
   />
 
   <section class="wrap faq">
@@ -70,7 +69,7 @@ const schema = {
     }
     <p class="faq__more">
       Something else? <a href="/contact/" class="link">Ask the studio</a>
-      <a href={ETSY_SHOP} class="link" rel="noopener">Shop policies on Etsy</a>
+      <a href="/shipping-returns/" class="link">Shipping and returns</a>
     </p>
   </section>
 </Base>

@@ -1,0 +1,13 @@
+{
+  "_note": "Checkout settings. Prices come from pieces.json. Amounts are in US dollars. automaticTax: let Stripe Tax add sales tax (turn on only after Stripe Tax is set up in the dashboard).",
+  "shipping": {
+    "label": "Ground shipping with tracking",
+    "price": 0,
+    "minDays": 3,
+    "maxDays": 8
+  },
+  "countries": [
+    "US"
+  ],
+  "automaticTax": true
+}

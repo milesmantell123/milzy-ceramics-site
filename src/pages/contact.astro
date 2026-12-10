@@ -1,20 +1,56 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { ETSY_SHOP } from '../data/products';
+import { STUDIO_EMAIL } from '../data/site';
 ---
 
 <Base
-  title="Commissions and Contact"
-  description="Commission a set, a larger vessel or a piece for a particular space from Milzy Ceramics."
+  title="Contact and Commissions"
+  description="Ask a question about a piece or an order, or commission a set, a larger vessel or a piece for a particular space from Milzy Ceramics."
 >
   <PageHead
     eyebrow="Contact"
-    title="Private requests"
-    lede="The studio accepts a small number of commissions: dinnerware and cup sets, larger vessels, and pieces made for a particular room, table or gift."
+    title="Get in touch"
+    lede="Questions about a piece or an order, or something made just for you. Every message is read and answered by Miles, usually within a day."
   />
 
   <section class="wrap contact">
+
+    <div class="contact__grid">
+      <div>
+        <h2 class="contact__h">Write to the studio</h2>
+        <p class="contact__lede">
+          Questions about a piece, an order or a commission. Every message is answered personally,
+          usually within a day.
+        </p>
+        <p><a href={`mailto:${STUDIO_EMAIL}`} class="link contact__email">{STUDIO_EMAIL}</a></p>
+        <p class="contact__small">Looking for shipping, breakage or returns? See <a href="/shipping-returns/" class="link">shipping and returns</a>.</p>
+      </div>
+
+      <form class="cform" name="contact" method="POST" action="/message-sent/" data-netlify="true" netlify-honeypot="company">
+        <input type="hidden" name="form-name" value="contact" />
+        <p class="visually-hidden"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+        <label>Name <input type="text" name="name" required autocomplete="name" /></label>
+        <label>Email <input type="email" name="email" required autocomplete="email" /></label>
+        <label>
+          About
+          <select name="topic">
+            <option>A piece in the shop</option>
+            <option>An order</option>
+            <option>A commission</option>
+            <option>Something else</option>
+          </select>
+        </label>
+        <label>Message <textarea name="message" rows="6" required></textarea></label>
+        <button type="submit" class="button button--solid">Send message</button>
+      </form>
+    </div>
+
+    <div class="commissions">
+      <p class="eyebrow">Commissions</p>
+      <h2 class="contact__h">Made for you</h2>
+      <p class="contact__lede">The studio accepts a small number of commissions: dinnerware and cup sets, larger vessels, and pieces made for a particular room, table or gift.</p>
+    </div>
     <ol class="steps">
       <li>
         <span>I</span>
@@ -38,11 +74,6 @@ import { ETSY_SHOP } from '../data/products';
         </div>
       </li>
     </ol>
-
-    <div class="contact__cta">
-      <a href={ETSY_SHOP} class="button button--solid" rel="noopener">Message the studio</a>
-      <p>Messages are answered personally, through the studio&rsquo;s Etsy account.</p>
-    </div>
   </section>
 </Base>
 
@@ -50,9 +81,14 @@ import { ETSY_SHOP } from '../data/products';
   .contact {
     padding-bottom: clamp(5rem, 12vw, 10rem);
   }
+  .commissions {
+    margin-top: clamp(4rem, 9vw, 7rem);
+    max-width: 40rem;
+    margin-bottom: 2.5rem;
+  }
   .steps {
     list-style: none;
-    margin: 0 0 5rem;
+    margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -75,18 +111,54 @@ import { ETSY_SHOP } from '../data/products';
   .steps p {
     color: var(--stone);
   }
-  .contact__cta {
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-    flex-wrap: wrap;
+  .contact__grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: clamp(2rem, 6vw, 6rem);
+    border-top: 1px solid var(--ink);
+    padding-top: 3rem;
   }
-  .contact__cta p {
-    margin: 0;
+  .contact__h {
+    font-size: 2.25rem;
+    margin: 0 0 1rem;
+  }
+  .contact__lede,
+  .contact__small {
     color: var(--stone);
+  }
+  .contact__email {
+    font-size: 1.2rem;
+    overflow-wrap: anywhere;
+  }
+  .cform {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .cform label {
+    display: grid;
+    gap: 0.4rem;
     font-size: 0.9rem;
+    color: var(--stone);
+  }
+  .cform input,
+  .cform select,
+  .cform textarea {
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--paper);
+    min-height: 2.75rem;
+  }
+  .cform button {
+    justify-self: start;
   }
   @media (max-width: 860px) {
+    .contact__grid {
+      grid-template-columns: 1fr;
+    }
     .steps {
       grid-template-columns: 1fr;
     }

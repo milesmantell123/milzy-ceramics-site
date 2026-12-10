@@ -1,0 +1,477 @@
+---
+// The shopping bag: a panel that slides in from the right. The bag lives in
+// the browser (localStorage), so it survives page changes and return visits.
+// "Check out" sends every piece to /api/checkout, which checks them all
+// again on the server and opens one Stripe checkout.
+import shop from '../data/shop.json';
+const freeShipping = shop.shipping.price === 0;
+---
+
+<div class="bag-scrim" data-bag-scrim hidden></div>
+<aside class="bag-panel" data-bag-panel aria-label="Your bag" aria-hidden="true" tabindex="-1">
+  <header class="bag-panel__head">
+    <h2>Your bag <span data-bag-head-count></span></h2>
+    <button type="button" class="bag-panel__close" data-bag-close aria-label="Close bag">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </header>
+
+  <p class="bag-panel__note" data-bag-note role="status" hidden></p>
+
+  <div class="bag-panel__empty" data-bag-empty>
+    <p>Your bag is empty.</p>
+    <a href="/collection/" class="button">Shop all pieces</a>
+  </div>
+
+  <ul class="bag-panel__items" data-bag-items></ul>
+
+  <footer class="bag-panel__foot" data-bag-foot hidden>
+    <dl>
+      <div><dt>Subtotal</dt><dd data-bag-subtotal></dd></div>
+      <div><dt>Shipping</dt><dd>{freeShipping ? 'Free in the US' : `$${shop.shipping.price}`}</dd></div>
+      <div class="bag-panel__muted"><dt>Sales tax</dt><dd>Added at checkout</dd></div>
+    </dl>
+    <form method="post" action="/api/checkout" data-bag-form>
+      <input type="hidden" name="from_bag" value="1" />
+      <input type="hidden" name="from" value="" data-bag-from />
+      <button type="submit" class="button button--solid bag-panel__checkout" data-bag-checkout>Check out</button>
+    </form>
+    <p class="bag-panel__small">Secure checkout by Stripe. Every piece is one of one, and is held for you for 30 minutes while you pay.</p>
+  </footer>
+
+  <template data-bag-row>
+    <li class="bag-item">
+      <a class="bag-item__img" data-f="link"><img data-f="img" alt="" width="570" height="713" /></a>
+      <div class="bag-item__text">
+        <a class="bag-item__name" data-f="link2"><span data-f="name"></span></a>
+        <p class="bag-item__detail" data-f="detail"></p>
+        <p class="bag-item__flag" data-f="flag" hidden></p>
+        <button type="button" class="bag-item__remove" data-f="remove">Remove</button>
+      </div>
+      <p class="bag-item__price" data-f="price"></p>
+    </li>
+  </template>
+</aside>
+
+<script>
+  type Item = { slug: string; name: string; detail: string; price: number; image: string; url: string };
+  const KEY = 'milzy-bag';
+  const MAX = 10;
+  const panel = document.querySelector<HTMLElement>('[data-bag-panel]')!;
+  const scrim = document.querySelector<HTMLElement>('[data-bag-scrim]')!;
+  const list = panel.querySelector<HTMLElement>('[data-bag-items]')!;
+  const row = panel.querySelector<HTMLTemplateElement>('[data-bag-row]')!;
+  const note = panel.querySelector<HTMLElement>('[data-bag-note]')!;
+  const form = panel.querySelector<HTMLFormElement>('[data-bag-form]')!;
+  const checkoutBtn = panel.querySelector<HTMLButtonElement>('[data-bag-checkout]')!;
+  const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0 })}`;
+
+  // Pieces flagged as sold or held, by slug.
+  const flags = new Map<string, 'sold' | 'held'>();
+
+  const read = (): Item[] => {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+      return Array.isArray(v) ? v : [];
+    } catch {
+      return [];
+    }
+  };
+  const write = (items: Item[]) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(items));
+    } catch {}
+    render();
+  };
+
+  const say = (text: string) => {
+    note.textContent = text;
+    note.hidden = !text;
+  };
+
+  function render() {
+    const items = read();
+    const n = items.length;
+    document.querySelectorAll<HTMLElement>('[data-bag-count]').forEach((el) => {
+      el.textContent = String(n);
+      el.hidden = n === 0;
+    });
+    document.querySelectorAll<HTMLElement>('[data-bag-label]').forEach((el) => {
+      el.setAttribute('aria-label', n ? `Bag, ${n} piece${n === 1 ? '' : 's'}` : 'Bag');
+    });
+    panel.querySelector('[data-bag-head-count]')!.textContent = n ? `(${n})` : '';
+    panel.querySelector<HTMLElement>('[data-bag-empty]')!.hidden = n > 0;
+    panel.querySelector<HTMLElement>('[data-bag-foot]')!.hidden = n === 0;
+    list.replaceChildren(
+      ...items.map((it) => {
+        const li = row.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        const f = (k: string) => li.querySelector<HTMLElement>(`[data-f="${k}"]`)!;
+        (f('link') as HTMLAnchorElement).href = it.url;
+        (f('link2') as HTMLAnchorElement).href = it.url;
+        (f('img') as HTMLImageElement).src = it.image;
+        f('name').textContent = it.name;
+        f('detail').textContent = it.detail;
+        f('price').textContent = money(it.price);
+        const flag = flags.get(it.slug);
+        if (flag) {
+          f('flag').hidden = false;
+          f('flag').textContent =
+            flag === 'sold' ? 'Just found a home and is no longer available' : 'In someone else’s checkout right now';
+          li.classList.add('is-flagged');
+        }
+        f('remove').addEventListener('click', () => {
+          flags.delete(it.slug);
+          write(read().filter((x) => x.slug !== it.slug));
+          markButtons();
+        });
+        return li;
+      }),
+    );
+    const live = items.filter((it) => !flags.has(it.slug));
+    panel.querySelector('[data-bag-subtotal]')!.textContent = money(live.reduce((t, it) => t + it.price, 0));
+    form.querySelectorAll('input[name="slug"]').forEach((el) => el.remove());
+    live.forEach((it) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'slug';
+      input.value = it.slug;
+      form.append(input);
+    });
+    checkoutBtn.disabled = live.length === 0;
+  }
+
+  // Wake the checkout function and open a line to Stripe, so checkout is quick.
+  let warmed = false;
+  const warm = () => {
+    if (warmed) return;
+    warmed = true;
+    fetch('/api/warm', { cache: 'no-store' }).catch(() => {});
+    for (const href of ['https://checkout.stripe.com', 'https://js.stripe.com']) {
+      const l = document.createElement('link');
+      l.rel = 'preconnect';
+      l.href = href;
+      l.crossOrigin = '';
+      document.head.append(l);
+    }
+  };
+  (window as any).milzyWarm = warm;
+
+  // Check the bag against what has sold or is mid-checkout.
+  const refresh = () =>
+    fetch('/api/stock')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s: { sold: string[]; held: string[] } | null) => {
+        if (!s) return;
+        for (const it of read()) {
+          // Holds aren't shown here: a hold may be this buyer's own unfinished
+          // checkout, which only the server can tell apart.
+          if (s.sold.includes(it.slug)) flags.set(it.slug, 'sold');
+          else if (flags.get(it.slug) === 'sold') flags.delete(it.slug);
+        }
+        render();
+      })
+      .catch(() => {});
+
+  let lastFocus: Element | null = null;
+  function open() {
+    lastFocus = document.activeElement;
+    scrim.hidden = false;
+    requestAnimationFrame(() => {
+      panel.classList.add('is-open');
+      scrim.classList.add('is-open');
+    });
+    panel.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('bag-open');
+    panel.focus();
+    warm();
+    refresh();
+  }
+  function close() {
+    panel.classList.remove('is-open');
+    scrim.classList.remove('is-open');
+    panel.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('bag-open');
+    setTimeout(() => (scrim.hidden = true), 300);
+    if (lastFocus instanceof HTMLElement) lastFocus.focus();
+  }
+
+  // Add-to-bag buttons show "In your bag" once added.
+  function markButtons() {
+    const slugs = read().map((it) => it.slug);
+    document.querySelectorAll<HTMLButtonElement>('[data-bag-add]').forEach((b) => {
+      const inBag = slugs.includes(b.dataset.slug!);
+      b.dataset.inBag = inBag ? '1' : '0';
+      if (!b.dataset.label) b.dataset.label = b.textContent ?? '';
+      b.textContent = inBag ? 'In your bag · View bag' : b.dataset.label;
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const add = t.closest<HTMLButtonElement>('[data-bag-add]');
+    if (add) {
+      e.preventDefault();
+      const d = add.dataset;
+      const items = read();
+      say('');
+      if (!items.some((it) => it.slug === d.slug)) {
+        if (items.length >= MAX) {
+          say(`Your bag holds up to ${MAX} pieces. Check out these first, then add more.`);
+        } else {
+          items.push({ slug: d.slug!, name: d.name!, detail: d.detail!, price: Number(d.price), image: d.image!, url: d.url! });
+          (window as any).gtag?.('event', 'add_to_cart', { currency: 'USD', value: Number(d.price), items: [{ item_id: d.slug, item_name: d.name, price: Number(d.price) }] });
+          write(items);
+          markButtons();
+        }
+      }
+      open();
+      return;
+    }
+    if (t.closest('[data-bag-open]')) {
+      e.preventDefault();
+      open();
+    } else if (t.closest('[data-bag-close]') || t === scrim) {
+      close();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panel.classList.contains('is-open')) close();
+  });
+  document.addEventListener('pointerover', (e) => {
+    if ((e.target as HTMLElement).closest?.('[data-bag-open],[data-bag-add],[data-buy-form]')) warm();
+  });
+
+  form.addEventListener('submit', () => {
+    form.querySelector<HTMLInputElement>('[data-bag-from]')!.value = location.pathname;
+    checkoutBtn.disabled = true;
+    checkoutBtn.textContent = 'Opening secure checkout…';
+  });
+  addEventListener('pageshow', () => {
+    checkoutBtn.textContent = 'Check out';
+    render();
+    markButtons();
+  });
+  addEventListener('storage', (e) => {
+    if (e.key === KEY) {
+      render();
+      markButtons();
+    }
+  });
+
+  // Checkout sent us back: some pieces sold or are in someone else's checkout.
+  const params = new URLSearchParams(location.search);
+  const status = params.get('bag');
+  if (status) {
+    const affected = (params.get('items') ?? '').split(',').filter(Boolean);
+    const names = read()
+      .filter((it) => affected.includes(it.slug))
+      .map((it) => it.name);
+    const list = names.length ? names.join(', ') : 'A piece';
+    if (status === 'sold') {
+      affected.forEach((s) => flags.set(s, 'sold'));
+      say(`${list} just found a home, so it’s left out of your total. You can check out the rest now.`);
+    } else if (status === 'held') {
+      affected.forEach((s) => flags.set(s, 'held'));
+      say(
+        `${list} ${names.length > 1 ? 'are' : 'is'} in someone else’s checkout right now. If they don’t finish, it will be free again within 30 minutes. It’s left out of your total, so you can check out the rest now.`,
+      );
+    } else if (status === 'error') {
+      say('Checkout couldn’t open just now. Please try again in a moment.');
+    }
+    params.delete('bag');
+    params.delete('items');
+    history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : '') + location.hash);
+    render();
+    open();
+  }
+
+  // Thank-you page: take the pieces just bought out of the bag.
+  addEventListener('milzy:bought', (e) => {
+    const bought: string[] = (e as CustomEvent).detail ?? [];
+    write(read().filter((it) => !bought.includes(it.slug)));
+  });
+
+  render();
+  markButtons();
+</script>
+
+<style>
+  .bag-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(36, 31, 27, 0.35);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .bag-scrim.is-open {
+    opacity: 1;
+  }
+  .bag-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    width: min(28rem, 100vw);
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    box-shadow: -20px 0 60px rgba(36, 31, 27, 0.12);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.4s;
+    outline: none;
+  }
+  .bag-panel.is-open {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s;
+  }
+  .bag-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .bag-panel__head h2 {
+    font-size: 1.5rem;
+  }
+  .bag-panel__head span {
+    color: var(--stone);
+    font-size: 0.8em;
+  }
+  .bag-panel__close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.6rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .bag-panel__note {
+    margin: 1rem 1.5rem 0;
+    padding: 0.85rem 1rem;
+    border-left: 2px solid var(--rust);
+    background: var(--sand);
+    font-size: 0.88rem;
+  }
+  .bag-panel__empty {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: var(--stone);
+  }
+  .bag-panel__empty p {
+    margin-bottom: 1.5rem;
+  }
+  .bag-panel__items {
+    flex: 1;
+    overflow-y: auto;
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 1.5rem;
+  }
+  .bag-item {
+    display: grid;
+    grid-template-columns: 5rem 1fr auto;
+    gap: 1rem;
+    align-items: start;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .bag-item:last-child {
+    border-bottom: 0;
+  }
+  .bag-item__img img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--sand);
+  }
+  .bag-item.is-flagged .bag-item__img img {
+    opacity: 0.5;
+  }
+  .bag-item__name {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+  }
+  .bag-item__detail {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+    color: var(--stone);
+  }
+  .bag-item__flag {
+    margin: 0.4rem 0 0;
+    font-size: 0.8rem;
+    color: var(--rust);
+  }
+  .bag-item__remove {
+    margin-top: 0.6rem;
+    padding: 0.4rem 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--stone);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .bag-item__price {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .bag-item.is-flagged .bag-item__price {
+    text-decoration: line-through;
+    color: var(--stone);
+  }
+  .bag-panel__foot {
+    padding: 1.25rem 1.5rem calc(1.25rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .bag-panel__foot dl {
+    margin: 0 0 1rem;
+  }
+  .bag-panel__foot dl div {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.2rem 0;
+    font-size: 0.92rem;
+  }
+  .bag-panel__foot dl div:first-child {
+    font-weight: 500;
+    font-size: 1rem;
+  }
+  .bag-panel__foot dd {
+    margin: 0;
+  }
+  .bag-panel__muted {
+    color: var(--stone);
+  }
+  .bag-panel__checkout {
+    width: 100%;
+    padding: 1.1rem 1.5rem;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .bag-panel__checkout:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .bag-panel__small {
+    margin: 0.75rem 0 0;
+    font-size: 0.78rem;
+    color: var(--stone);
+    text-align: center;
+  }
+  :global(html.bag-open) {
+    overflow: hidden;
+  }
+</style>
