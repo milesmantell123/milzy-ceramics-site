@@ -2,6 +2,7 @@
 // API directly, so the site needs no extra packages. The secret key lives
 // only in Netlify's environment settings (STRIPE_SECRET_KEY), never in code.
 import pieces from '../../src/data/pieces.json' with { type: 'json' };
+import { etsySold } from './etsy.mjs';
 
 const API = process.env.STRIPE_API_BASE || 'https://api.stripe.com';
 
@@ -57,7 +58,14 @@ export const sessionSlugs = (s) => (s.metadata?.slugs ? s.metadata.slugs.split('
 
 // Pieces bought on the site (sold) and pieces someone is paying for right
 // now (held for up to 30 minutes, while their checkout page is open).
+// Pieces that sold on Etsy (found by the Etsy sync) count as sold too.
 export async function stock() {
+  const [{ sold, open }, onEtsy] = await Promise.all([siteStock(), etsySold()]);
+  return { sold: [...new Set([...sold, ...onEtsy])], open };
+}
+
+// Only what happened on the site, from Stripe.
+export async function siteStock() {
   const [complete, open, refunded] = await Promise.all([sessions('complete'), sessions('open', 300), refundedTotals()]);
   // A fully refunded order puts its pieces back on sale.
   const kept = complete.filter((s) => !(s.payment_intent && (refunded.get(s.payment_intent) ?? 0) >= s.amount_total));
