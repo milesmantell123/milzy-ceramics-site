@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+---
+
+<Base title="Thank you" description="Your order with Milzy Ceramics is confirmed." noindex>
+  <PageHead
+    eyebrow="Order confirmed"
+    title="It’s yours."
+    lede="Thank you. Your piece will be wrapped by hand in the studio and sent with tracking. A receipt is on its way to your inbox, and the tracking number will follow as soon as it ships."
+  />
+  <div class="wrap thanks">
+    <p>
+      Every piece is signed with an MM carved by hand into the foot. Turn it over when it arrives.
+    </p>
+    <div class="thanks__links">
+      <a href="/care/" class="button">How to care for it</a>
+      <a href="/collection/" class="button button--solid">Keep browsing</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .thanks {
+    padding-bottom: 10rem;
+    max-width: 40rem;
+  }
+  .thanks p {
+    color: var(--stone);
+  }
+  .thanks__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+</style>

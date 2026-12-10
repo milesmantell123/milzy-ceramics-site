@@ -1,0 +1,10 @@
+{
+  "_note": "Checkout settings. Prices come from pieces.json. Amounts are in US dollars.",
+  "shipping": {
+    "label": "Ground shipping with tracking",
+    "price": 0,
+    "minDays": 3,
+    "maxDays": 8
+  },
+  "countries": ["US"]
+}

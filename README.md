@@ -47,3 +47,16 @@ The `dist/` folder can be hosted on Netlify, Cloudflare Pages or Vercel for free
 ## Previews and hosting
 
 The site is connected to Netlify (settings in `netlify.toml`). Every pull request gets a Deploy Preview link, posted as a comment on the pull request, that works on any phone. Merging to `main` updates the main Netlify site.
+
+## Checkout (Stripe)
+
+"Buy now" on a piece page posts to `/api/checkout` (`netlify/functions/checkout.mjs`),
+which opens a Stripe Checkout page for that one piece at the price in
+`src/data/pieces.json`. Shipping price, label and countries are in `src/data/shop.json`.
+
+- **Turn it on:** add `STRIPE_SECRET_KEY` in Netlify (Site configuration > Environment
+  variables), then redeploy. Until then the button sends buyers to the Etsy listing.
+- **Sales tax:** set `STRIPE_AUTOMATIC_TAX=true` once Stripe Tax is set up in the Stripe dashboard.
+- **One of one:** a piece is held while someone is in checkout (30 minutes), and
+  `/api/stock` reports pieces sold through the site so pages show them as sold right away.
+  After a sale, deactivate the Etsy listing and mark the piece sold in `pieces.json`.

@@ -32,7 +32,7 @@ const schema = {
     price: piece.price.toFixed(2),
     priceCurrency: 'USD',
     availability: piece.sold ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
-    url: piece.etsy,
+    url: new URL(`/collection/${piece.slug}/`, Astro.site).href,
   },
 };
 ---
@@ -78,7 +78,7 @@ const schema = {
       <h1 class="info__name">{piece.name} <em>in {surface.name}</em></h1>
       <p class="info__price">
         {formatPrice(piece.price)}
-        {piece.sold && <span class="sold">Sold</span>}
+        {piece.sold ? <span class="sold">Sold</span> : <span class="sold" data-sold-badge hidden>Sold</span>}
       </p>
 
       <div class="info__surface">
@@ -93,12 +93,22 @@ const schema = {
       {piece.sold ? (
         <a href={`/collection/?surface=${surface.id}`} class="button button--solid buy">Shop more in {surface.name}</a>
       ) : (
-        <a href={piece.etsy} class="button button--solid buy" rel="noopener">Buy on Etsy &middot; {formatPrice(piece.price)}</a>
+        <div class="checkout" data-checkout data-slug={piece.slug}>
+          <p class="checkout__note" data-checkout-note role="status" hidden></p>
+          <form method="post" action="/api/checkout" data-buy-form>
+            <input type="hidden" name="slug" value={piece.slug} />
+            <button type="submit" class="button button--solid buy">Buy now &middot; {formatPrice(piece.price)}</button>
+          </form>
+          <a href={`/collection/?surface=${surface.id}`} class="button button--solid buy" data-sold-link hidden>Shop more in {surface.name}</a>
+          <p class="checkout__alt" data-etsy-link>
+            Prefer Etsy? <a href={piece.etsy} class="link" rel="noopener">This piece is also listed there</a>
+          </p>
+        </div>
       )}
       <ul class="promises">
         <li>One of one: you receive the exact piece photographed</li>
-        <li>Packed carefully and shipped with tracking</li>
-        <li>Checkout is handled securely by Etsy</li>
+        <li>Packed by hand in the studio and shipped with tracking</li>
+        <li>Secure checkout by Stripe: card, Apple Pay or Google Pay</li>
       </ul>
 
       <div class="info__desc">
@@ -154,6 +164,59 @@ const schema = {
 </Base>
 
 <script>
+  // The page is built ahead of time, so check whether this piece has sold
+  // on the site since, and show any message from a checkout that bounced.
+  const box = document.querySelector<HTMLElement>('[data-checkout]');
+  if (box) {
+    const note = box.querySelector<HTMLElement>('[data-checkout-note]')!;
+    const say = (text: string) => {
+      note.textContent = text;
+      note.hidden = false;
+    };
+    const markSold = () => {
+      box.querySelector<HTMLElement>('[data-buy-form]')!.hidden = true;
+      box.querySelector<HTMLElement>('[data-etsy-link]')!.hidden = true;
+      box.querySelector<HTMLElement>('[data-sold-link]')!.hidden = false;
+      document.querySelector<HTMLElement>('[data-sold-badge]')!.hidden = false;
+    };
+    const status = new URLSearchParams(location.search).get('checkout');
+    if (status === 'sold') {
+      markSold();
+      say('This piece has just found a home. There are more from the same firing below.');
+    } else if (status === 'held') {
+      say('Someone is checking out with this piece right now. If they don’t complete their order, it will be available again within 30 minutes.');
+    } else if (status === 'error') {
+      say('Checkout couldn’t open just now. Please try again in a moment.');
+    }
+    const slug = box.dataset.slug!;
+    fetch('/api/stock')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s: { sold: string[]; held: string[] } | null) => {
+        if (!s) return;
+        if (s.sold.includes(slug)) {
+          if (status !== 'sold') markSold();
+          if (!note.textContent) say('This piece has found a home.');
+        } else if (s.held.includes(slug) && !note.textContent) {
+          say('Someone is checking out with this piece right now. It may be available again shortly.');
+        }
+      })
+      .catch(() => {});
+    box.querySelector('[data-buy-form]')?.addEventListener('submit', (e) => {
+      const btn = (e.currentTarget as HTMLFormElement).querySelector('button')!;
+      btn.disabled = true;
+      btn.textContent = 'Opening secure checkout…';
+    });
+    // Coming back with the browser's back button: re-enable the button.
+    const label = box.querySelector('[data-buy-form] button')?.textContent ?? '';
+    addEventListener('pageshow', () => {
+      const btn = box.querySelector<HTMLButtonElement>('[data-buy-form] button');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    });
+  }
+
   const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-slide]'));
   const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-goto]'));
   const main = document.querySelector<HTMLElement>('.gallery__main');
@@ -262,6 +325,9 @@ const schema = {
     font-size: 1.25rem;
     margin: 0.6rem 0 1.75rem;
   }
+  .sold[hidden] {
+    display: none;
+  }
   .sold {
     padding: 0.2rem 0.7rem;
     border-radius: 999px;
@@ -296,6 +362,31 @@ const schema = {
     margin-top: 1.75rem;
     padding: 1.15rem 1.5rem;
     font-size: 1rem;
+  }
+  .checkout form {
+    margin: 0;
+  }
+  .checkout button.buy {
+    cursor: pointer;
+    font: inherit;
+    font-size: 1rem;
+  }
+  .checkout button.buy:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .checkout__note {
+    margin: 1.5rem 0 -0.75rem;
+    padding: 0.85rem 1rem;
+    border-left: 2px solid var(--rust);
+    background: var(--sand);
+    font-size: 0.9rem;
+  }
+  .checkout__alt {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    color: var(--stone);
+    text-align: center;
   }
   .promises {
     list-style: none;

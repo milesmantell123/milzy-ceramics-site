@@ -110,6 +110,10 @@ p {
   line-height: 1.55;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
