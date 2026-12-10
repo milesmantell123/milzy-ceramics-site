@@ -128,7 +128,10 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
   const onScroll = () => {
     const y = window.scrollY;
     header?.classList.toggle('is-scrolled', y > 120);
-    if (Math.abs(y - lastY) > 6) {
+    // Ignore the rubber-band bounce at the very top and bottom of the page.
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (y < 0 || y > max - 4) return;
+    if (Math.abs(y - lastY) > 12) {
       header?.classList.toggle('is-tucked', y > lastY && y > 200);
       lastY = y;
     }
@@ -145,7 +148,11 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
     mega.hidden = !open;
     // On a phone the menu fills the screen, so stop the page behind it from scrolling.
     if (open) {
-      const bottom = document.querySelector('.header')?.getBoundingClientRect().bottom ?? 0;
+      // The quick-link row always shows while the menu is open, so the panel starts below it.
+      const bar = document.querySelector('.header')?.getBoundingClientRect().bottom ?? 0;
+      const quick = document.querySelector<HTMLElement>('.quick');
+      const quickFloats = quick && getComputedStyle(quick).position === 'absolute';
+      const bottom = bar + (quickFloats ? quick.offsetHeight : 0) - 1;
       mega.style.setProperty('--mega-top', `${Math.round(bottom)}px`);
     }
     document.documentElement.classList.toggle('menu-open', open);
@@ -440,15 +447,31 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
       justify-content: flex-end;
     }
 
-    /* Quick links: tall enough to tap, with a soft fade that hints the row scrolls. */
+    /* Quick links: tall enough to tap, with a soft fade that hints the row scrolls.
+       The row floats just under the header (its space is kept by the header's bottom margin), so
+       folding it away slides it under the bar without changing the page's height. Changing the
+       height made the page jump at the bottom when iPhone's scroll bounced. */
+    .header {
+      margin-bottom: calc(2.75rem + 1px);
+    }
+    .header__bar {
+      background: var(--cream);
+    }
     .quick {
-      overflow: hidden;
-      max-height: 3rem;
-      transition: max-height 0.3s ease, border-color 0.3s ease;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      z-index: -1;
+      background: var(--cream);
+      border-top: 0;
+      border-bottom: 1px solid var(--line);
+      transition: transform 0.3s ease, opacity 0.3s ease;
     }
     .header.is-tucked:not(:has(.shop-toggle[aria-expanded='true'])) .quick {
-      max-height: 0;
-      border-top-color: transparent;
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
     }
     .quick__inner {
       gap: 0;
@@ -485,7 +508,9 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
     .mega__col a {
       min-height: 2.75rem;
     }
-    :global(html.menu-open) {
+    /* Lock the body, not <html>: locking <html> turns the body into its own scroller,
+       which unsticks the header. */
+    :global(html.menu-open body) {
       overflow: hidden;
     }
   }

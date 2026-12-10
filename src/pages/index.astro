@@ -52,7 +52,7 @@ const schema = {
 <Base schema={schema}>
   <section class="hero">
     <picture class="hero__media">
-      <source media="(max-width: 760px)" srcset="/images/studio/hero-tall.jpg" width="900" height="1200" />
+      <source media="(max-width: 760px)" srcset="/images/studio/hero-square.jpg" width="1200" height="1200" />
       <img
         src="/images/studio/hero-wide.jpg"
         alt="A carved soda fired vase with a blue rim, bone white clay and rust orange flashing"
@@ -210,8 +210,12 @@ const schema = {
   <section class="turntable" aria-labelledby="turntable-title">
     <div class="wrap">
       <div class="turntable__head">
-        <p class="eyebrow">On the turntable</p>
-        <h2 class="title" id="turntable-title">See every side</h2>
+        <div>
+          <p class="eyebrow">On the turntable</p>
+          <h2 class="title" id="turntable-title">See every side</h2>
+          <p class="turntable__sub">Every facet catches the flame differently. Turn a piece all the way round before it&rsquo;s yours.</p>
+        </div>
+        <video class="turntable__float" data-src="/video/floating-mug.mp4" poster="/video/floating-mug.jpg" width="540" height="540" muted loop playsinline preload="none" aria-label="A faceted soda fired mug floating and slowly turning" data-autoplay></video>
       </div>
       <div class="turntable__row">
         {spins.map((s) => (
@@ -565,7 +569,26 @@ const schema = {
     padding: clamp(4rem, 8vw, 7rem) 0;
   }
   .turntable__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
     margin-bottom: 2.5rem;
+  }
+  .turntable__sub {
+    max-width: 26rem;
+    margin: 1rem 0 0;
+    color: #bcb2a5;
+  }
+  /* The floating mug was filmed on near-black; "lighten" melts its backdrop into the section. */
+  .turntable__float {
+    width: clamp(14rem, 24vw, 21rem);
+    height: auto;
+    aspect-ratio: 1;
+    flex: none;
+    mix-blend-mode: lighten;
+    margin: -2rem 0;
+    pointer-events: none;
   }
   .turntable__head .eyebrow {
     color: var(--sand);
@@ -719,7 +742,8 @@ const schema = {
     }
     .hero__media img {
       height: auto;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 1 / 1;
+      object-position: 50% 50%;
     }
     .hero__text {
       position: static;
@@ -764,10 +788,10 @@ const schema = {
   }
   @media (max-width: 600px) {
     /* Hero: a shorter photo so the headline and the Shop button sit on the first screen. */
+    /* A square, uncropped photo of the vase, at its true proportions. Only on very short
+       screens does it trim a little sky and floor. */
     .hero__media img {
-      aspect-ratio: auto;
-      height: min(104vw, 52svh);
-      object-position: 50% 45%;
+      max-height: 54svh;
     }
     .hero__text {
       margin-top: -2.25rem;
@@ -805,6 +829,16 @@ const schema = {
     }
     .journal .rail-head {
       align-items: baseline;
+    }
+    .turntable__head {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .turntable__float {
+      width: min(78vw, 20rem);
+      align-self: center;
+      margin: -1.5rem 0 0;
     }
     .turntable__row {
       margin: 0 calc(-1 * var(--gutter));
