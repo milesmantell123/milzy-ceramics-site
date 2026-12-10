@@ -5,7 +5,7 @@ export const STUDIO_EMAIL = 'milzyceramics@gmail.com';
 // Google Analytics: the Google tag ID from analytics.google.com. Either a
 // Measurement ID (G-XXXXXXXXXX) or a tag container ID (GTM-XXXXXXX) works.
 // Leave empty to turn off.
-export const GA_MEASUREMENT_ID = 'GTM-KX4TMDXJ';
+export const GA_MEASUREMENT_ID = 'G-GESHTR3S69';
 
 // Google Search Console: paste only the content="..." value of the
 // "HTML tag" verification method. Leave empty until you have one.
