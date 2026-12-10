@@ -1,6 +1,5 @@
 ---
 import fullPhotos from '../../data/full-photos.json';
-import { inUseFor } from '../../data/in-use';
 import Base from '../../layouts/Base.astro';
 import ProductRail from '../../components/ProductRail.astro';
 import MobileBuyBar from '../../components/MobileBuyBar.astro';
@@ -22,10 +21,7 @@ const sameKind = others.filter((p) => p.category === piece.category && p.surface
 // Photos: full-size studio originals (from Miles's own shoot) when we have them,
 // then our small copy, with Etsy's larger copies as the fallback.
 const full = (fullPhotos as Record<string, Record<string, string>>)[piece.slug] ?? {};
-const gallery: { src: string; local?: string; full?: string }[] = piece.images.map((src, i) => ({ src, local: piece.cards[i], full: full[String(i + 1)] }));
-// A styled "at home" mockup, when we made one, goes second.
-const atHome = inUseFor(piece.slug);
-if (atHome) gallery.splice(1, 0, { src: atHome.src, local: atHome.src, full: atHome.src });
+const gallery = piece.images.map((src, i) => ({ src, local: piece.cards[i], full: full[String(i + 1)] }));
 const paragraphs = piece.description.split(/\n\n+/);
 const buyerWords = reviewsFor(piece.category);
 

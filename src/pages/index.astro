@@ -5,7 +5,6 @@ import ProductRail from '../components/ProductRail.astro';
 import { available, products, categories, surfaces, ETSY_SHOP, cover, formatPrice } from '../data/products';
 import { articles } from '../data/articles';
 import { reviews, reviewStats, ETSY_REVIEWS_URL } from '../data/reviews';
-import { inUse } from '../data/in-use';
 const featured = reviews.filter((r) => r.featured);
 const rest = reviews.filter((r) => !r.featured);
 
@@ -143,27 +142,6 @@ const schema = {
           <figcaption>{m.caption}</figcaption>
         </figure>
       ))}
-    </div>
-  </section>
-
-  <section class="section athome" aria-labelledby="athome-title">
-    <div class="wrap">
-      <div class="athome__head">
-        <p class="eyebrow">At home</p>
-        <h2 class="title" id="athome-title">Made to be used every day</h2>
-      </div>
-      <div class="athome__grid">
-        {inUse.map((x) => {
-          const p = products.find((q) => q.slug === x.slug);
-          return p && (
-            <a href={`/collection/${p.slug}/`} class="athome__tile reveal">
-              <img src={x.src} alt={`${p.name} in ${surfaces.find((s) => s.id === p.surface)?.name ?? ''} ${x.scene}`} loading="lazy" width="1080" height="1350" />
-              <span class="athome__label">{p.name}<span>{p.sold ? 'Sold' : formatPrice(p.price)}</span></span>
-            </a>
-          );
-        })}
-      </div>
-      <p class="athome__note">Rooms are styled mockups. Every piece is photographed exactly as it is.</p>
     </div>
   </section>
 
@@ -427,57 +405,6 @@ const schema = {
     font-size: 1.4rem;
   }
 
-  .athome__head {
-    margin-bottom: 1.75rem;
-  }
-  .athome__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(0.75rem, 1.5vw, 1.25rem);
-  }
-  .athome__tile {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-  }
-  .athome__tile img {
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    border-radius: var(--radius);
-    background: var(--sand);
-    transition: opacity 0.3s;
-  }
-  .athome__tile:hover img {
-    opacity: 0.9;
-  }
-  .athome__label {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 0.6rem;
-    font-size: 0.95rem;
-  }
-  .athome__note {
-    margin-top: 1.25rem;
-    font-size: 0.8rem;
-    opacity: 0.65;
-  }
-  @media (max-width: 600px) {
-    .athome__grid {
-      display: flex;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-      margin-inline: calc(var(--gutter, 1.25rem) * -1);
-      padding-inline: var(--gutter, 1.25rem);
-      scroll-padding-inline: var(--gutter, 1.25rem);
-    }
-    .athome__tile {
-      flex: 0 0 72%;
-      scroll-snap-align: start;
-    }
-  }
   .kinds {
     padding-bottom: clamp(3.5rem, 8vw, 7rem);
   }
