@@ -58,9 +58,29 @@ export const sessionSlugs = (s) => (s.metadata?.slugs ? s.metadata.slugs.split('
 // Pieces bought on the site (sold) and pieces someone is paying for right
 // now (held for up to 30 minutes, while their checkout page is open).
 export async function stock() {
-  const [complete, open] = await Promise.all([sessions('complete'), sessions('open', 300)]);
+  const [complete, open, refunded] = await Promise.all([sessions('complete'), sessions('open', 300), refundedTotals()]);
+  // A fully refunded order puts its pieces back on sale.
+  const kept = complete.filter((s) => !(s.payment_intent && (refunded.get(s.payment_intent) ?? 0) >= s.amount_total));
   return {
-    sold: [...new Set(complete.flatMap((s) => s.slugs))],
+    sold: [...new Set(kept.flatMap((s) => s.slugs))],
     open,
   };
+}
+
+// How much has been refunded on each payment, from Stripe's list of refunds.
+async function refundedTotals(max = 1000) {
+  const totals = new Map();
+  let starting_after;
+  let seen = 0;
+  while (seen < max) {
+    const page = await stripe('GET', '/v1/refunds', { limit: 100, starting_after });
+    for (const r of page.data) {
+      if (r.status === 'failed' || r.status === 'canceled' || !r.payment_intent) continue;
+      totals.set(r.payment_intent, (totals.get(r.payment_intent) ?? 0) + r.amount);
+    }
+    seen += page.data.length;
+    if (!page.has_more || page.data.length === 0) break;
+    starting_after = page.data[page.data.length - 1].id;
+  }
+  return totals;
 }
