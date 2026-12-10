@@ -1,7 +1,8 @@
 ---
 // On phones, a slim bar with the piece's name, price and buy button stays at the bottom of the
 // screen once the main buy button has scrolled out of view. It does not buy anything itself: its
-// button presses the page's main buy button (.buy), so it always matches however checkout works.
+// button presses the page's main buy button (.buy), so it always matches however checkout works,
+// and it hides itself if that button is disabled or the piece has sold.
 interface Props {
   name: string;
   detail: string;
@@ -21,36 +22,52 @@ const { name, detail, price } = Astro.props;
 <script>
   const bar = document.querySelector<HTMLElement>('[data-buybar]');
   const go = document.querySelector<HTMLButtonElement>('[data-buybar-go]');
-  const main = document.querySelector<HTMLElement>('.buy');
+  const buys = Array.from(document.querySelectorAll<HTMLElement>('.buy'));
   const footer = document.querySelector('footer');
   const phone = window.matchMedia('(max-width: 900px)');
 
-  if (bar && go && main && 'IntersectionObserver' in window) {
-    // Short label: "Buy on Etsy · $44" becomes "Buy on Etsy"; the price is already in the bar.
-    const label = (main.textContent ?? '').split('·')[0].trim();
-    if (label && label.length <= 24) go.textContent = label;
+  // The page may hold more than one .buy (for example a checkout button and a hidden
+  // "shop more" link for when a piece has just sold). Use whichever one is showing.
+  const current = () => buys.find((b) => b.offsetParent !== null && !b.closest('[hidden]'));
 
-    let mainVisible = true;
+  if (bar && go && buys.length && 'IntersectionObserver' in window) {
+    const onScreen = new Set<Element>();
     let footerVisible = false;
     const update = () => {
-      const show = phone.matches && !mainVisible && !footerVisible;
+      const main = current();
+      const canBuy = !!main && !main.hasAttribute('data-sold-link') && !(main as HTMLButtonElement).disabled;
+      const show = phone.matches && canBuy && !onScreen.has(main!) && !footerVisible;
+      if (main) {
+        // Short label: "Buy on Etsy · $44" becomes "Buy on Etsy"; the price is already in the bar.
+        const label = (main.textContent ?? '').split('·')[0].trim();
+        go.textContent = label && label.length <= 24 ? label : 'Buy';
+      }
       bar.hidden = false;
       bar.classList.toggle('is-shown', show);
       bar.setAttribute('aria-hidden', String(!show));
       go.tabIndex = show ? 0 : -1;
     };
-    new IntersectionObserver(([e]) => {
-      mainVisible = e.isIntersecting;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) onScreen.add(e.target);
+        else onScreen.delete(e.target);
+      }
       update();
-    }).observe(main);
+    });
+    buys.forEach((b) => io.observe(b));
     if (footer) {
       new IntersectionObserver(([e]) => {
         footerVisible = e.isIntersecting;
         update();
       }).observe(footer);
     }
+    // Checkout code may swap or disable the buttons after the page loads.
+    const info = document.querySelector('.info');
+    if (info) {
+      new MutationObserver(update).observe(info, { subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
+    }
     phone.addEventListener('change', update);
-    go.addEventListener('click', () => main.click());
+    go.addEventListener('click', () => current()?.click());
   }
 </script>
 
