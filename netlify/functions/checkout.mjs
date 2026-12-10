@@ -84,7 +84,7 @@ export default async (req) => {
         metadata: { slug: piece.slug, number: piece.number, etsy: piece.etsy },
       },
       expires_at: Math.floor(Date.now() / 1000) + HOLD_MINUTES * 60,
-      success_url: `${origin}/thank-you/?piece=${piece.slug}`,
+      success_url: `${origin}/thank-you/?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: page,
     });
 

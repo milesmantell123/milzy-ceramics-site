@@ -10,7 +10,35 @@ import PageHead from '../components/PageHead.astro';
     lede="Thank you. Your piece will be wrapped by hand in the studio and sent with tracking. A receipt is on its way to your inbox, and the tracking number will follow as soon as it ships."
   />
   <div class="wrap thanks">
-    <p>
+    <section class="order" data-order hidden aria-label="Your order">
+      <div class="order__head">
+        <p class="eyebrow">Order <span data-f="order"></span></p>
+        <p class="order__email">Receipt sent to <strong data-f="email"></strong></p>
+      </div>
+      <a class="order__piece" data-f="piece-link">
+        <img data-f="image" alt="" width="570" height="713" />
+        <div>
+          <h2 class="order__name"><span data-f="name"></span></h2>
+          <p class="order__finish"><span data-f="finish"></span> &middot; No. <span data-f="number"></span></p>
+          <p class="order__one">One of one: the exact piece photographed</p>
+        </div>
+      </a>
+      <div class="order__cols">
+        <dl class="order__sums">
+          <div><dt>Piece</dt><dd data-f="subtotal"></dd></div>
+          <div><dt>Shipping</dt><dd data-f="shipping"></dd></div>
+          <div data-row="tax"><dt>Sales tax</dt><dd data-f="tax"></dd></div>
+          <div class="order__total"><dt>Total paid</dt><dd data-f="total"></dd></div>
+        </dl>
+        <div class="order__ship" data-row="ship">
+          <p class="eyebrow">Shipping to</p>
+          <address data-f="ship"></address>
+          <p class="order__fix">Something not right? <a href="/contact/" class="link">Tell the studio</a> and it will be fixed before it ships.</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="thanks__mark">
       Every piece is signed with an MM carved by hand into the foot. Turn it over when it arrives.
     </p>
     <div class="thanks__links">
@@ -20,12 +48,156 @@ import PageHead from '../components/PageHead.astro';
   </div>
 </Base>
 
+<script>
+  type Order = {
+    found: boolean;
+    order: string;
+    email: string;
+    piece: { name: string; number: string; finish: string; image: string; url: string } | null;
+    amounts: { subtotal: number; shipping: number; tax: number; total: number };
+    shipTo: { name: string; lines: string[] } | null;
+  };
+  const id = new URLSearchParams(location.search).get('session_id');
+  const box = document.querySelector<HTMLElement>('[data-order]');
+  const money = (n: number) => (n === 0 ? 'Free' : n.toLocaleString('en-US', { style: 'currency', currency: 'USD' }));
+  const field = (name: string) => box!.querySelector<HTMLElement>(`[data-f="${name}"]`)!;
+  const set = (name: string, text: string) => (field(name).textContent = text);
+
+  if (id && box) {
+    fetch(`/api/order?session_id=${encodeURIComponent(id)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((o: Order | null) => {
+        if (!o?.found) return;
+        set('order', o.order);
+        set('email', o.email);
+        if (o.piece) {
+          set('name', o.piece.name);
+          set('finish', o.piece.finish);
+          set('number', o.piece.number);
+          (field('image') as HTMLImageElement).src = o.piece.image;
+          (field('piece-link') as HTMLAnchorElement).href = o.piece.url;
+        }
+        set('subtotal', money(o.amounts.subtotal));
+        set('shipping', money(o.amounts.shipping));
+        set('tax', money(o.amounts.tax));
+        set('total', o.amounts.total.toLocaleString('en-US', { style: 'currency', currency: 'USD' }));
+        if (!o.amounts.tax) box.querySelector<HTMLElement>('[data-row="tax"]')!.hidden = true;
+        if (o.shipTo) {
+          const addr = field('ship');
+          [o.shipTo.name, ...o.shipTo.lines].forEach((line, i) => {
+            if (i) addr.append(document.createElement('br'));
+            addr.append(line);
+          });
+        } else {
+          box.querySelector<HTMLElement>('[data-row="ship"]')!.hidden = true;
+        }
+        box.hidden = false;
+      })
+      .catch(() => {});
+  }
+</script>
+
 <style>
   .thanks {
     padding-bottom: 10rem;
-    max-width: 40rem;
   }
-  .thanks p {
+  .thanks > * {
+    max-width: 46rem;
+  }
+  .order {
+    margin-top: -0.5rem;
+    margin-bottom: 3rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .order__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .order__head .eyebrow,
+  .order__email {
+    margin: 0;
+  }
+  .order__email {
+    font-size: 0.88rem;
+    color: var(--stone);
+  }
+  .order__email strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .order__piece {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .order__piece img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--sand);
+  }
+  .order__name {
+    font-size: 1.5rem;
+  }
+  .order__finish,
+  .order__one {
+    margin: 0.3rem 0 0;
+    font-size: 0.9rem;
+    color: var(--stone);
+  }
+  .order__one {
+    font-size: 0.8rem;
+  }
+  .order__cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    padding-top: 1.5rem;
+  }
+  .order__sums {
+    margin: 0;
+  }
+  .order__sums div {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.3rem 0;
+    font-size: 0.92rem;
+  }
+  .order__sums dd {
+    margin: 0;
+  }
+  .order__sums .order__total {
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-weight: 500;
+    font-size: 1rem;
+  }
+  .order__ship .eyebrow {
+    margin: 0 0 0.6rem;
+  }
+  .order__ship address {
+    font-style: normal;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .order__fix {
+    margin: 1rem 0 0;
+    font-size: 0.82rem;
+    color: var(--stone);
+  }
+  .thanks__mark {
     color: var(--stone);
   }
   .thanks__links {
@@ -33,5 +205,10 @@ import PageHead from '../components/PageHead.astro';
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 2rem;
+  }
+  @media (max-width: 640px) {
+    .order__cols {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
