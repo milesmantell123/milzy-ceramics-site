@@ -162,4 +162,11 @@ const year = new Date().getFullYear();
       flex-direction: column;
     }
   }
+  @media (max-width: 600px) {
+    /* Roomier rows so each footer link is easy to tap. */
+    .footer__cols a {
+      min-height: 2.75rem;
+      margin-bottom: 0;
+    }
+  }
 </style>

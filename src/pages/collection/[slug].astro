@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ProductRail from '../../components/ProductRail.astro';
+import MobileBuyBar from '../../components/MobileBuyBar.astro';
 import { products, available, formatPrice, surfaceById, categorySlug, cover, type Product } from '../../data/products';
 
 export function getStaticPaths() {
@@ -140,6 +141,7 @@ const schema = {
       </div>
     </div>
   </article>
+  {!piece.sold && <MobileBuyBar name={piece.name} detail={`in ${surface.name}`} price={formatPrice(piece.price)} />}
 
   {sameSurface.length > 0 && (
     <section class="section more">

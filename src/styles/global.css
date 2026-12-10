@@ -338,3 +338,65 @@ p {
     transition: none;
   }
 }
+
+/* ---------- Phones ---------- */
+@media (max-width: 600px) {
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Shelves run to the edge of the screen, so the next piece peeks in and invites a swipe. */
+  .rail {
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0 var(--gutter);
+    scroll-padding: 0 var(--gutter);
+    grid-auto-columns: 74%;
+  }
+
+  .rail-head {
+    margin-bottom: 1.25rem;
+    gap: 1rem;
+  }
+  .rail-head .link {
+    white-space: nowrap;
+  }
+
+  /* Links and buttons are at least 44px tall to the touch. */
+  .link {
+    display: inline-block;
+    padding: 0.6rem 0;
+    margin: -0.6rem 0;
+  }
+  .button {
+    min-height: 3.25rem;
+  }
+  .button:active {
+    transform: scale(0.98);
+  }
+
+  /* Keep iPhone from zooming in when a form field is tapped. */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .prose {
+    font-size: 1.05rem;
+  }
+  .prose blockquote {
+    font-size: 1.3rem;
+    padding-left: 1.1rem;
+    margin: 2rem 0;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Breadcrumbs ("Shop / Mugs", "← Learn") get a taller touch area without moving the text. */
+  .crumbs a,
+  a.eyebrow {
+    display: inline-block;
+    padding: 0.85rem 0;
+    margin: -0.85rem 0;
+  }
+}

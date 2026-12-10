@@ -191,7 +191,7 @@ const schema = {
         <a href="/studio/" class="button">About the studio</a>
       </div>
       <figure class="reel__clip">
-        <video src="/video/throwing.mp4" poster="/video/throwing.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Miles throwing a vase on the potter's wheel" data-autoplay></video>
+        <video data-src="/video/throwing.mp4" poster="/video/throwing.jpg" muted loop playsinline preload="none" aria-label="Miles throwing a vase on the potter's wheel" data-autoplay></video>
         <figcaption>Thrown on the wheel</figcaption>
       </figure>
       <figure class="reel__clip">
@@ -216,7 +216,7 @@ const schema = {
       <div class="turntable__row">
         {spins.map((s) => (
           <a href={s.href} class="turntable__item">
-            <video src={s.src} poster={s.poster} autoplay muted loop playsinline preload="metadata" aria-label={s.alt} data-autoplay></video>
+            <video data-src={s.src} poster={s.poster} muted loop playsinline preload="none" aria-label={s.alt} data-autoplay></video>
             <span>{s.label} &rarr;</span>
           </a>
         ))}
@@ -260,12 +260,40 @@ const schema = {
 </Base>
 
 <script>
-  // Respect reduced motion: stop looping clips for people who ask for less movement.
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((v) => {
-      v.removeAttribute('autoplay');
-      v.pause();
+  // The looping clips only download when they come near the screen, and pause when they leave it,
+  // so a phone on mobile data is not loading several videos at once.
+  const clips = Array.from(document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]'));
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const load = (v: HTMLVideoElement) => {
+    if (v.dataset.src && !v.src) v.src = v.dataset.src;
+  };
+  if (calm) {
+    // Respect reduced motion: show the clips with controls instead of looping them.
+    clips.forEach((v) => {
       v.controls = true;
+      v.preload = 'metadata';
+      load(v);
+    });
+  } else if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) {
+            load(v);
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+    clips.forEach((v) => io.observe(v));
+  } else {
+    clips.forEach((v) => {
+      load(v);
+      v.autoplay = true;
     });
   }
 </script>
@@ -732,6 +760,57 @@ const schema = {
     .journal__grid,
     .words__grid {
       grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    /* Hero: a shorter photo so the headline and the Shop button sit on the first screen. */
+    .hero__media img {
+      aspect-ratio: auto;
+      height: min(104vw, 52svh);
+      object-position: 50% 45%;
+    }
+    .hero__text {
+      margin-top: -2.25rem;
+    }
+    .hero .eyebrow {
+      margin-bottom: 0.75rem;
+      font-size: 0.7rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.6rem, 12vw, 3.25rem);
+    }
+    .hero__copy {
+      font-size: 1rem;
+      margin: 0.9rem 0 1.25rem;
+    }
+    .hero__ctas {
+      gap: 1.25rem;
+    }
+    .hero__ctas .button {
+      flex: 1 1 auto;
+    }
+
+    /* New arrivals: one clear button; the kinds are already in the header row. */
+    .new__links .link {
+      display: none;
+    }
+    .new__links .button {
+      width: 100%;
+    }
+
+    .closeup__tile figcaption {
+      font-size: 0.8rem;
+      line-height: 1.35;
+      padding: 2rem 0.75rem 0.7rem;
+    }
+    .journal .rail-head {
+      align-items: baseline;
+    }
+    .turntable__row {
+      margin: 0 calc(-1 * var(--gutter));
+      padding: 0 var(--gutter);
+      scroll-padding: 0 var(--gutter);
+      scrollbar-width: none;
     }
   }
 </style>

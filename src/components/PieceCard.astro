@@ -48,6 +48,7 @@ const second = cover(piece, 1);
   .card {
     display: block;
     min-width: 0;
+    container-type: inline-size;
   }
   .card__media {
     position: relative;
@@ -130,5 +131,30 @@ const second = cover(piece, 1);
     color: var(--stone);
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  @container (max-width: 240px) {
+    /* Narrow cards (two to a row on a phone): name on top, price beneath, so long names never squeeze. */
+    .card__meta {
+      flex-direction: column;
+      gap: 0.15rem;
+      padding-top: 0.7rem;
+    }
+    .card__name {
+      font-size: 1.05rem;
+      line-height: 1.2;
+    }
+    .card__price {
+      font-size: 0.9rem;
+    }
+    .card__surface {
+      font-size: 0.8rem;
+      margin-top: 0.2rem;
+    }
+    .card__finish {
+      display: none;
+    }
+  }
+  .card:active .card__media img {
+    opacity: 0.88;
   }
 </style>
