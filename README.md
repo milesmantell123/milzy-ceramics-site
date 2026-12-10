@@ -50,9 +50,12 @@ The site is connected to Netlify (settings in `netlify.toml`). Every pull reques
 
 ## Checkout (Stripe)
 
-"Buy now" on a piece page posts to `/api/checkout` (`netlify/functions/checkout.mjs`),
-which opens a Stripe Checkout page for that one piece at the price in
-`src/data/pieces.json`. Shipping price, label and countries are in `src/data/shop.json`.
+"Add to bag" keeps pieces in a bag in the browser (`src/components/Bag.astro`).
+"Check out" in the bag, or "Buy now" on a piece page, posts to `/api/checkout`,
+which opens one Stripe Checkout page for those pieces at the prices in
+`src/data/pieces.json`. All shop endpoints are one Netlify function
+(`netlify/functions/shop.mjs`, code in `netlify/lib/`), and piece pages ping
+`/api/warm` so it is ready when someone buys. Shipping price, label and countries are in `src/data/shop.json`.
 
 - **Turn it on:** add `STRIPE_SECRET_KEY` in Netlify (Site configuration > Environment
   variables), then redeploy. Until then the button sends buyers to the Etsy listing.

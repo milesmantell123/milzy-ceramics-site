@@ -7,7 +7,7 @@ import PageHead from '../components/PageHead.astro';
   <PageHead
     eyebrow="Order confirmed"
     title="It’s yours."
-    lede="Thank you. Your piece will be wrapped by hand in the studio and sent with tracking. A receipt is on its way to your inbox, and the tracking number will follow as soon as it ships."
+    lede="Thank you. Your order will be wrapped by hand in the studio and sent with tracking. A receipt is on its way to your inbox, and the tracking number will follow as soon as it ships."
   />
   <div class="wrap thanks">
     <section class="order" data-order hidden aria-label="Your order">
@@ -15,17 +15,23 @@ import PageHead from '../components/PageHead.astro';
         <p class="eyebrow">Order <span data-f="order"></span></p>
         <p class="order__email">Receipt sent to <strong data-f="email"></strong></p>
       </div>
-      <a class="order__piece" data-f="piece-link">
-        <img data-f="image" alt="" width="570" height="713" />
-        <div>
-          <h2 class="order__name"><span data-f="name"></span></h2>
-          <p class="order__finish"><span data-f="finish"></span> &middot; No. <span data-f="number"></span></p>
-          <p class="order__one">One of one: the exact piece photographed</p>
-        </div>
-      </a>
+      <ul class="order__pieces" data-f="pieces"></ul>
+      <template data-piece-row>
+        <li>
+          <a class="order__piece" data-p="link">
+            <img data-p="image" alt="" width="570" height="713" />
+            <div>
+              <h2 class="order__name" data-p="name"></h2>
+              <p class="order__finish"><span data-p="finish"></span> &middot; No. <span data-p="number"></span></p>
+              <p class="order__one">One of one: the exact piece photographed</p>
+            </div>
+            <p class="order__price" data-p="price"></p>
+          </a>
+        </li>
+      </template>
       <div class="order__cols">
         <dl class="order__sums">
-          <div><dt>Piece</dt><dd data-f="subtotal"></dd></div>
+          <div><dt data-f="subtotal-label">Piece</dt><dd data-f="subtotal"></dd></div>
           <div><dt>Shipping</dt><dd data-f="shipping"></dd></div>
           <div data-row="tax"><dt>Sales tax</dt><dd data-f="tax"></dd></div>
           <div class="order__total"><dt>Total paid</dt><dd data-f="total"></dd></div>
@@ -53,7 +59,7 @@ import PageHead from '../components/PageHead.astro';
     found: boolean;
     order: string;
     email: string;
-    piece: { name: string; number: string; finish: string; image: string; url: string } | null;
+    pieces: { slug: string; name: string; number: string; finish: string; price: number; image: string; url: string }[];
     amounts: { subtotal: number; shipping: number; tax: number; total: number };
     shipTo: { name: string; lines: string[] } | null;
   };
@@ -70,13 +76,22 @@ import PageHead from '../components/PageHead.astro';
         if (!o?.found) return;
         set('order', o.order);
         set('email', o.email);
-        if (o.piece) {
-          set('name', o.piece.name);
-          set('finish', o.piece.finish);
-          set('number', o.piece.number);
-          (field('image') as HTMLImageElement).src = o.piece.image;
-          (field('piece-link') as HTMLAnchorElement).href = o.piece.url;
-        }
+        const tpl = box.querySelector<HTMLTemplateElement>('[data-piece-row]')!;
+        field('pieces').replaceChildren(
+          ...o.pieces.map((p) => {
+            const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+            const f = (k: string) => li.querySelector<HTMLElement>(`[data-p="${k}"]`)!;
+            (f('link') as HTMLAnchorElement).href = p.url;
+            (f('image') as HTMLImageElement).src = p.image;
+            f('name').textContent = p.name;
+            f('finish').textContent = p.finish;
+            f('number').textContent = p.number;
+            f('price').textContent = money(p.price);
+            return li;
+          }),
+        );
+        if (o.pieces.length > 1) set('subtotal-label', `${o.pieces.length} pieces`);
+        dispatchEvent(new CustomEvent('milzy:bought', { detail: o.pieces.map((p) => p.slug) }));
         set('subtotal', money(o.amounts.subtotal));
         set('shipping', money(o.amounts.shipping));
         set('tax', money(o.amounts.tax));
@@ -132,9 +147,19 @@ import PageHead from '../components/PageHead.astro';
     font-weight: 500;
     color: var(--ink);
   }
+  .order__pieces {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .order__price {
+    margin: 0;
+    align-self: start;
+    padding-top: 0.4rem;
+  }
   .order__piece {
     display: grid;
-    grid-template-columns: 6.5rem 1fr;
+    grid-template-columns: 6.5rem 1fr auto;
     gap: 1.25rem;
     align-items: center;
     padding: 1.5rem 0;
