@@ -9,5 +9,5 @@
   "countries": [
     "US"
   ],
-  "automaticTax": true
+  "automaticTax": false
 }
