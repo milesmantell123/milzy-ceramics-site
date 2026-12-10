@@ -4,10 +4,11 @@ import { categories, surfaces, available, ETSY_SHOP, cover } from '../data/produ
 import Mark from './Mark.astro';
 
 const path = Astro.url.pathname;
+// Each message has a short form that fits on one line on a phone.
 const messages = [
-  'Fresh from the soda kiln: new mugs, cups and bowls are in the shop',
-  'Every piece is one of a kind, signed with a hand-carved MM on the foot',
-  'Food, microwave and dishwasher safe. Made in Southern California.',
+  { long: 'Fresh from the soda kiln: new mugs, cups and bowls are in the shop', short: 'New mugs, cups and bowls, fresh from the kiln' },
+  { long: 'Every piece is one of a kind, signed with a hand-carved MM on the foot', short: 'One of a kind, signed by hand on the foot' },
+  { long: 'Food, microwave and dishwasher safe. Made in Southern California.', short: 'Food, microwave and dishwasher safe' },
 ];
 const quick = [
   { href: '/collection/?sort=new', label: 'New' },
@@ -23,7 +24,11 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
 <div class="announce" role="region" aria-label="Announcements">
   <button class="announce__arrow" data-announce="-1" aria-label="Previous message">&lsaquo;</button>
   <div class="announce__track">
-    {messages.map((m, i) => <p class:list={['announce__msg', { 'is-active': i === 0 }]}>{m}</p>)}
+    {messages.map((m, i) => (
+      <p class:list={['announce__msg', { 'is-active': i === 0 }]}>
+        <span class="announce__long">{m.long}</span><span class="announce__short">{m.short}</span>
+      </p>
+    ))}
   </div>
   <button class="announce__arrow" data-announce="1" aria-label="Next message">&rsaquo;</button>
 </div>
@@ -76,6 +81,8 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
         <a href="/surfaces/">About the surfaces</a>
         <a href="/care/">Care and questions</a>
         <a href="/studio/">Our story</a>
+        <a href="/learn/">All Learn articles</a>
+        <a href="/contact/">Commissions</a>
       </div>
       <div class="mega__promos">
         {[{ p: promo, label: 'New mugs', href: '/collection/?category=mugs' }, { p: promo2, label: 'Vases and jars', href: '/collection/?category=vases-and-jars' }].map(({ p, label, href }) => (
@@ -115,7 +122,20 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
 
   // As you scroll down, the name tucks away and the carved MM mark takes its place.
   const header = document.querySelector<HTMLElement>('.header');
-  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 120);
+  // On a phone the row of quick links folds away while you scroll down and comes back when you
+  // scroll up, so the header takes less of the screen.
+  let lastY = window.scrollY;
+  const onScroll = () => {
+    const y = window.scrollY;
+    header?.classList.toggle('is-scrolled', y > 120);
+    // Ignore the rubber-band bounce at the very top and bottom of the page.
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (y < 0 || y > max - 4) return;
+    if (Math.abs(y - lastY) > 12) {
+      header?.classList.toggle('is-tucked', y > lastY && y > 200);
+      lastY = y;
+    }
+  };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
@@ -126,6 +146,16 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
     if (!toggle || !mega) return;
     toggle.setAttribute('aria-expanded', String(open));
     mega.hidden = !open;
+    // On a phone the menu fills the screen, so stop the page behind it from scrolling.
+    if (open) {
+      // The quick-link row always shows while the menu is open, so the panel starts below it.
+      const bar = document.querySelector('.header')?.getBoundingClientRect().bottom ?? 0;
+      const quick = document.querySelector<HTMLElement>('.quick');
+      const quickFloats = quick && getComputedStyle(quick).position === 'absolute';
+      const bottom = bar + (quickFloats ? quick.offsetHeight : 0) - 1;
+      mega.style.setProperty('--mega-top', `${Math.round(bottom)}px`);
+    }
+    document.documentElement.classList.toggle('menu-open', open);
   };
   toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
@@ -168,6 +198,9 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
   }
   .announce__msg.is-active {
     opacity: 1;
+  }
+  .announce__short {
+    display: none;
   }
   .announce__arrow {
     background: none;
@@ -360,6 +393,9 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
   }
 
   @media (max-width: 900px) {
+    .header {
+      -webkit-tap-highlight-color: transparent;
+    }
     .hide-sm {
       display: none;
     }
@@ -381,14 +417,118 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
       grid-column: 1 / -1;
     }
     .announce {
-      font-size: 0.72rem;
-      height: 2.8rem;
-      gap: 0.25rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.01em;
+      height: 2.5rem;
+      gap: 0;
+      padding: 0;
     }
-    .announce__msg {
-      white-space: normal;
-      line-height: 1.25;
-      text-align: center;
+    .announce__arrow {
+      width: 2.75rem;
+      height: 100%;
+      flex: none;
+      padding: 0;
+    }
+    .announce__long {
+      display: none;
+    }
+    .announce__short {
+      display: inline;
+    }
+
+    /* Bigger touch targets for the Shop button and the bag. */
+    .shop-toggle,
+    .header__right .bag {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+      border-bottom: 0;
+    }
+    .header__right .bag {
+      justify-content: flex-end;
+    }
+
+    /* Quick links: tall enough to tap, with a soft fade that hints the row scrolls.
+       The row floats just under the header (its space is kept by the header's bottom margin), so
+       folding it away slides it under the bar without changing the page's height. Changing the
+       height made the page jump at the bottom when iPhone's scroll bounced. */
+    .header {
+      margin-bottom: calc(2.75rem + 1px);
+    }
+    .header__bar {
+      background: var(--cream);
+    }
+    .quick {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      z-index: -1;
+      background: var(--cream);
+      border-top: 0;
+      border-bottom: 1px solid var(--line);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .header.is-tucked:not(:has(.shop-toggle[aria-expanded='true'])) .quick {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .quick__inner {
+      gap: 0;
+      padding-right: 2.5rem;
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+    }
+    .quick a {
+      display: inline-flex;
+      align-items: center;
+      height: 2.75rem;
+      padding: 0 0.7rem;
+      font-size: 0.88rem;
+    }
+    .quick a:first-child {
+      padding-left: 0;
+    }
+
+    /* The Shop menu becomes a full-height panel with roomy rows. */
+    .mega {
+      position: fixed;
+      top: var(--mega-top, 7rem);
+      bottom: 0;
+      max-height: none;
+      overscroll-behavior: contain;
+    }
+    .mega__inner {
+      padding-top: 1.75rem;
+      padding-bottom: 3rem;
+    }
+    .mega__col {
+      gap: 0;
+    }
+    .mega__col a {
+      min-height: 2.75rem;
+    }
+    /* Lock the body, not <html>: locking <html> turns the body into its own scroller,
+       which unsticks the header. */
+    :global(html.menu-open body) {
+      overflow: hidden;
+    }
+  }
+  @media (max-width: 420px) {
+    .mega__inner {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+    .mega__col .eyebrow {
+      margin-bottom: 0.25rem;
+    }
+    .mega__col:nth-child(2) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 1rem;
+    }
+    .mega__col:nth-child(2) .eyebrow {
+      grid-column: 1 / -1;
     }
   }
 </style>
