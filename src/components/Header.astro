@@ -49,12 +49,13 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
     <div class="header__right">
       <a href="/care/" class="hide-sm">Help</a>
       <a href="/contact/" class="hide-sm">Commissions</a>
-      <a href={ETSY_SHOP} rel="noopener" class="bag" aria-label="Shop on Etsy">
+      <button type="button" class="bag" data-bag-open data-bag-label aria-label="Bag">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
           <path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
         </svg>
-        <span class="hide-sm">Etsy</span>
-      </a>
+        <span class="hide-sm">Bag</span>
+        <span class="bag__count" data-bag-count hidden>0</span>
+      </button>
     </div>
   </div>
 
@@ -309,9 +310,29 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
     }
   }
   .bag {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .bag__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--cream);
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1;
   }
 
   .mega {
@@ -395,6 +416,14 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
   @media (max-width: 900px) {
     .header {
       -webkit-tap-highlight-color: transparent;
+    }
+    .bag__count {
+      position: absolute;
+      top: -0.35rem;
+      right: -0.6rem;
+      min-width: 1.05rem;
+      height: 1.05rem;
+      font-size: 0.62rem;
     }
     .hide-sm {
       display: none;

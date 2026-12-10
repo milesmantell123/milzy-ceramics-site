@@ -96,10 +96,23 @@ const schema = {
       ) : (
         <div class="checkout" data-checkout data-slug={piece.slug}>
           <p class="checkout__note" data-checkout-note role="status" hidden></p>
-          <form method="post" action="/api/checkout" data-buy-form>
-            <input type="hidden" name="slug" value={piece.slug} />
-            <button type="submit" class="button button--solid buy">Buy now &middot; {formatPrice(piece.price)}</button>
-          </form>
+          <div data-buy-area>
+            <button
+              type="button"
+              class="button button--solid buy"
+              data-bag-add
+              data-slug={piece.slug}
+              data-name={piece.name}
+              data-detail={`${surface.name} · ${piece.finish}`}
+              data-price={piece.price}
+              data-image={cover(piece)}
+              data-url={`/collection/${piece.slug}/`}
+            >Add to bag &middot; {formatPrice(piece.price)}</button>
+            <form method="post" action="/api/checkout" data-buy-form>
+              <input type="hidden" name="slug" value={piece.slug} />
+              <button type="submit" class="button buy-now">Buy now</button>
+            </form>
+          </div>
           <a href={`/collection/?surface=${surface.id}`} class="button button--solid buy" data-sold-link hidden>Shop more in {surface.name}</a>
           <p class="checkout__alt" data-etsy-link>
             Prefer Etsy? <a href={piece.etsy} class="link" rel="noopener">This piece is also listed there</a>
@@ -176,7 +189,7 @@ const schema = {
       note.hidden = false;
     };
     const markSold = () => {
-      box.querySelector<HTMLElement>('[data-buy-form]')!.hidden = true;
+      box.querySelector<HTMLElement>('[data-buy-area]')!.hidden = true;
       box.querySelector<HTMLElement>('[data-etsy-link]')!.hidden = true;
       box.querySelector<HTMLElement>('[data-sold-link]')!.hidden = false;
       document.querySelector<HTMLElement>('[data-sold-badge]')!.hidden = false;
@@ -203,6 +216,8 @@ const schema = {
         }
       })
       .catch(() => {});
+    // Wake the checkout function as soon as the page opens, so Buy now is quick.
+    fetch('/api/warm', { cache: 'no-store' }).catch(() => {});
     box.querySelector('[data-buy-form]')?.addEventListener('submit', (e) => {
       const btn = (e.currentTarget as HTMLFormElement).querySelector('button')!;
       btn.disabled = true;
@@ -364,6 +379,18 @@ const schema = {
   }
   .checkout form {
     margin: 0;
+  }
+  .checkout .buy-now {
+    width: 100%;
+    margin-top: 0.6rem;
+    padding: 1.05rem 1.5rem;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .checkout .buy-now:disabled {
+    opacity: 0.7;
+    cursor: progress;
   }
   .checkout button.buy {
     cursor: pointer;

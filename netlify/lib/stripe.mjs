@@ -47,15 +47,20 @@ async function sessions(status, max = 1000) {
     if (!page.has_more || page.data.length === 0) break;
     starting_after = page.data[page.data.length - 1].id;
   }
-  return all.filter((s) => s.metadata?.source === 'milzy-site' && s.metadata?.slug);
+  return all
+    .filter((s) => s.metadata?.source === 'milzy-site' && (s.metadata?.slugs || s.metadata?.slug))
+    .map((s) => ({ ...s, slugs: sessionSlugs(s) }));
 }
+
+// The pieces in a checkout: several when bought from the bag, one from Buy now.
+export const sessionSlugs = (s) => (s.metadata?.slugs ? s.metadata.slugs.split(',') : [s.metadata?.slug]).filter(Boolean);
 
 // Pieces bought on the site (sold) and pieces someone is paying for right
 // now (held for up to 30 minutes, while their checkout page is open).
 export async function stock() {
   const [complete, open] = await Promise.all([sessions('complete'), sessions('open', 300)]);
   return {
-    sold: [...new Set(complete.map((s) => s.metadata.slug))],
+    sold: [...new Set(complete.flatMap((s) => s.slugs))],
     open,
   };
 }

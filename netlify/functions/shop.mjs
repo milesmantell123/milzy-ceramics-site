@@ -1,0 +1,37 @@
+// One function for the whole shop, so a visit to any piece keeps it warm
+// and Buy now doesn't wait for a cold start.
+//   /api/checkout  start a Stripe checkout for one piece or a whole bag
+//   /api/stock     which pieces have sold, or are in someone's checkout
+//   /api/order     order details for the thank-you page
+//   /api/warm      does nothing; pages call it so the function is ready
+import { checkout } from '../lib/checkout.mjs';
+import { order } from '../lib/order.mjs';
+import { stock, stripeKey } from '../lib/stripe.mjs';
+
+async function stockResponse() {
+  let body = { sold: [], held: [] };
+  if (stripeKey()) {
+    try {
+      const { sold, open } = await stock();
+      body = { sold, held: [...new Set(open.flatMap((s) => s.slugs))] };
+    } catch (err) {
+      console.error(err);
+    }
+  }
+  return Response.json(body, {
+    headers: {
+      'Cache-Control': 'public, max-age=0, must-revalidate',
+      'Netlify-CDN-Cache-Control': 'public, s-maxage=20, stale-while-revalidate=40',
+    },
+  });
+}
+
+export default async (req) => {
+  const path = new URL(req.url).pathname.replace(/\/$/, '');
+  if (path === '/api/checkout') return checkout(req);
+  if (path === '/api/order') return order(req);
+  if (path === '/api/stock') return stockResponse();
+  return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+};
+
+export const config = { path: ['/api/checkout', '/api/stock', '/api/order', '/api/warm'] };
