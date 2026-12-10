@@ -1,4 +1,5 @@
 ---
+import fullPhotos from '../../data/full-photos.json';
 import Base from '../../layouts/Base.astro';
 import ProductRail from '../../components/ProductRail.astro';
 import MobileBuyBar from '../../components/MobileBuyBar.astro';
@@ -17,8 +18,10 @@ const others = available.filter((p) => p.slug !== piece.slug);
 const sameSurface = others.filter((p) => p.surface === piece.surface).slice(0, 10);
 const sameKind = others.filter((p) => p.category === piece.category && p.surface !== piece.surface).slice(0, 10);
 
-// Photos: our own copy first (always loads), Etsy's larger copies after.
-const gallery = piece.images.map((src, i) => ({ src, local: piece.cards[i] }));
+// Photos: full-size studio originals (from Miles's own shoot) when we have them,
+// then our small copy, with Etsy's larger copies as the fallback.
+const full = (fullPhotos as Record<string, Record<string, string>>)[piece.slug] ?? {};
+const gallery = piece.images.map((src, i) => ({ src, local: piece.cards[i], full: full[String(i + 1)] }));
 const paragraphs = piece.description.split(/\n\n+/);
 const buyerWords = reviewsFor(piece.category);
 
@@ -53,8 +56,8 @@ const schema = {
       <div class="gallery__main">
         {gallery.map((g, i) => (
           <img
-            src={g.local ?? g.src}
-            srcset={g.local ? `${g.local} 570w, ${g.src} 1080w` : undefined}
+            src={g.full ?? g.local ?? g.src}
+            srcset={g.full ? `${g.local ?? g.full} 570w, ${g.full} 1200w` : g.local ? `${g.local} 570w, ${g.src} 1080w` : undefined}
             sizes="(max-width: 900px) 100vw, 58vw"
             alt={`${piece.name} in ${surface.name}, photo ${i + 1} of ${gallery.length}`}
             loading={i === 0 ? 'eager' : 'lazy'}
