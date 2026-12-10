@@ -60,3 +60,10 @@ which opens a Stripe Checkout page for that one piece at the price in
 - **One of one:** a piece is held while someone is in checkout (30 minutes), and
   `/api/stock` reports pieces sold through the site so pages show them as sold right away.
   After a sale, deactivate the Etsy listing and mark the piece sold in `pieces.json`.
+
+## Keeping sold pieces in step with Etsy
+
+`"sold": true` in `src/data/pieces.json` is the one switch: the piece shows Sold, loses
+its Buy button, sorts last, and checkout refuses it. When something sells on Etsy, set
+it there. A listing whose Etsy page says "sold out" or "This item is unavailable" should
+be marked sold here, so nobody can buy it twice. Last full check against Etsy: Dec 10, 2026.
