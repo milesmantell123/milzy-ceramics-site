@@ -62,8 +62,8 @@ const schema = {
 
   <section class="wrap results">
     <div class="results__bar">
-      <p data-count>{available.length} pieces</p>
-      <label class="toggle"><input type="checkbox" data-sold /> Show sold pieces</label>
+      <p data-count>{products.length} pieces</p>
+      <label class="toggle"><input type="checkbox" data-sold checked /> Show sold pieces</label>
     </div>
     <div class="grid" data-grid>
       {products.map((p, i) => <PieceCard piece={p} eager={i < 4} />)}
@@ -95,7 +95,7 @@ const schema = {
     category: params.get('category') ?? '',
     surface: params.get('surface') ?? '',
     sort: params.get('sort') ?? 'new',
-    sold: params.get('sold') === '1',
+    sold: params.get('sold') !== '0',
   };
 
   function render() {
@@ -132,7 +132,7 @@ const schema = {
     if (state.category) q.set('category', state.category);
     if (state.surface) q.set('surface', state.surface);
     if (state.sort !== 'new') q.set('sort', state.sort);
-    if (state.sold) q.set('sold', '1');
+    if (!state.sold) q.set('sold', '0');
     history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
   }
 
@@ -143,7 +143,7 @@ const schema = {
   sortSel.addEventListener('change', () => ((state.sort = sortSel.value), render()));
   soldBox.addEventListener('change', () => ((state.sold = soldBox.checked), render()));
   document.querySelector('[data-reset]')?.addEventListener('click', () => {
-    Object.assign(state, { category: '', surface: '', sold: false });
+    Object.assign(state, { category: '', surface: '', sold: true });
     render();
   });
   render();
