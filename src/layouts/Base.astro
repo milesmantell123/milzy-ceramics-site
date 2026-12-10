@@ -56,14 +56,15 @@ const ogImage = image ? new URL(image, Astro.site) : undefined;
     {SEARCH_CONSOLE_VERIFICATION && <meta name="google-site-verification" content={SEARCH_CONSOLE_VERIFICATION} />}
     {GA_MEASUREMENT_ID && (
       <>
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}></script>
+        <script async src={GA_MEASUREMENT_ID.startsWith('GTM-') ? `https://www.googletagmanager.com/gtm.js?id=${GA_MEASUREMENT_ID}` : `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}></script>
         <script is:inline define:vars={{ id: GA_MEASUREMENT_ID }}>
           window.dataLayer = window.dataLayer || [];
           window.gtag = function () {
             dataLayer.push(arguments);
           };
           gtag('js', new Date());
-          gtag('config', id);
+          if (!id.startsWith('GTM-')) gtag('config', id);
+          else dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
         </script>
       </>
     )}
