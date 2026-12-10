@@ -11,3 +11,7 @@ export const GA_MEASUREMENT_ID = '';
 export const SEARCH_CONSOLE_VERIFICATION = '';
 
 export const INSTAGRAM = '';
+
+// Kit (kit.com) newsletter form. Signups go to Kit (the mailing list) and to
+// Netlify Forms (a backup copy). Not secret: it is the public form number.
+export const KIT_FORM_ID = '10315306';

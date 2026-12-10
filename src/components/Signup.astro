@@ -1,5 +1,6 @@
 ---
-// Email signup. Netlify Forms stores each address (Netlify > Forms > newsletter),
+// Email signup. Each address goes to the Kit mailing list (KIT_FORM_ID in site.ts)
+// and to Netlify Forms as a backup (Netlify > Forms > newsletter),
 // and can email each new signup to the studio. Export as CSV any time.
 interface Props {
   source: string;
@@ -9,6 +10,7 @@ interface Props {
 }
 const { source, dark = false, label = 'Email address', button = 'Sign up' } = Astro.props;
 const id = `email-${source}`;
+import { KIT_FORM_ID } from '../data/site';
 ---
 
 <form
@@ -18,7 +20,7 @@ const id = `email-${source}`;
   action="/subscribed/"
   data-netlify="true"
   netlify-honeypot="company"
-  data-signup
+  data-signup data-kit={KIT_FORM_ID}
 >
   <input type="hidden" name="form-name" value="newsletter" />
   <input type="hidden" name="source" value={source} />
@@ -36,7 +38,8 @@ const id = `email-${source}`;
   document.querySelectorAll<HTMLFormElement>('[data-signup]').forEach((form) => {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const body = new URLSearchParams(new FormData(form) as any).toString();
+      const data = new FormData(form);
+      const body = new URLSearchParams(data as any).toString();
       const btn = form.querySelector('button')!;
       btn.disabled = true;
       try {
@@ -46,6 +49,15 @@ const id = `email-${source}`;
           body,
         });
         if (!res.ok) throw new Error(String(res.status));
+        // Add them to the Kit mailing list (skips bots that fill the hidden field).
+        const kit = form.dataset.kit;
+        if (kit && !data.get('company')) {
+          fetch(`https://app.kit.com/forms/${kit}/subscriptions`, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: new URLSearchParams({ email_address: String(data.get('email') || '') }),
+          }).catch(() => {});
+        }
         form.querySelector<HTMLElement>('.signup__row')!.hidden = true;
         form.querySelector<HTMLElement>('.signup__done')!.hidden = false;
         (window as any).gtag?.('event', 'sign_up', { method: 'newsletter' });
