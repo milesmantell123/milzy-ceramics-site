@@ -115,7 +115,7 @@ const schema = {
     <div class="wrap float__inner">
       <div class="float__text">
         <p class="eyebrow">From the soda kiln</p>
-        <h2 class="display" id="float-title">Held by<br /><em>the fire</em></h2>
+        <h2 class="display" id="float-title">Held by <br /><em>the fire</em></h2>
         <p>
           A wide bowl, thrown on the wheel and left to the flame. Turn it slowly and you can follow
           where the fire ran: amber across the inside, rust where it lingered.
@@ -597,6 +597,66 @@ const schema = {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     align-items: center;
     gap: clamp(2rem, 5vw, 5rem);
+  }
+  /* Laptop: the bowl hangs in the middle of a full-height beam of light. The beam repeats the
+     film's own backdrop, column for column, so the edges of the film disappear. */
+  @media (min-width: 901px) {
+    .float {
+      --beam: min(30rem, 36vw, 50vh);
+      padding: clamp(3rem, 6vh, 5rem) 0;
+      background: linear-gradient(
+        to right,
+      rgb(31 29 30) calc(50% + var(--beam) * -0.50),
+      rgb(40 38 39) calc(50% + var(--beam) * -0.42),
+      rgb(47 45 46) calc(50% + var(--beam) * -0.33),
+      rgb(52 50 51) calc(50% + var(--beam) * -0.25),
+      rgb(56 54 55) calc(50% + var(--beam) * -0.17),
+      rgb(58 56 57) calc(50% + var(--beam) * 0.00),
+      rgb(56 54 55) calc(50% + var(--beam) * 0.17),
+      rgb(52 50 51) calc(50% + var(--beam) * 0.25),
+      rgb(47 45 46) calc(50% + var(--beam) * 0.33),
+      rgb(40 38 39) calc(50% + var(--beam) * 0.42),
+      rgb(32 30 31) calc(50% + var(--beam) * 0.50)
+      );
+      text-align: center;
+    }
+    .float__inner {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 0;
+    }
+    .float__media {
+      order: 0;
+      width: var(--beam);
+      max-width: none;
+      margin: -1rem 0 -2rem;
+    }
+    .float__media video {
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+      mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+    }
+    .float__text {
+      display: contents;
+    }
+    .float__text .eyebrow {
+      order: -2;
+      color: #d2ccc6;
+    }
+    .float__text h2 {
+      order: -1;
+      font-size: clamp(2.6rem, 4.4vw, 4.25rem);
+    }
+    .float__text h2 br {
+      display: none;
+    }
+    .float__text p:not(.eyebrow) {
+      order: 1;
+      margin: 0 auto 1.75rem;
+      color: #e2dcd5;
+    }
+    .float__text .button {
+      order: 2;
+    }
   }
   .float h2 em {
     font-style: italic;
