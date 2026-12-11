@@ -1,14 +1,14 @@
-# Rebuilds the live site every Tuesday morning so that the next dated Learn
+# Rebuilds the live site every Tuesday and Friday morning so that the next dated Learn
 # article (see src/data/articles.ts) goes live on its publish date.
 #
 # Needs one repository secret, NETLIFY_BUILD_HOOK: a build hook URL from
 # Netlify (Site configuration > Build & deploy > Build hooks).
-name: Weekly article release
+name: Article release (Tue and Fri)
 
 on:
   schedule:
-    # 15:00 UTC on Tuesdays = 7 AM in California (8 AM in summer time).
-    - cron: '0 15 * * 2'
+    # 15:00 UTC on Tuesdays and Fridays = 7 AM in California (8 AM in summer time).
+    - cron: '0 15 * * 2,5'
   workflow_dispatch:
 
 jobs:
