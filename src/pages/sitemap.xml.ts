@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { products } from '../data/products';
-import { articles } from '../data/articles';
+import { liveArticles as articles } from '../data/articles';
 
 export const GET: APIRoute = ({ site }) => {
   const paths = [

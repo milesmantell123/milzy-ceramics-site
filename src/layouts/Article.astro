@@ -1,16 +1,22 @@
 ---
 import Base from './Base.astro';
-import { articles } from '../data/articles';
+import { articles, liveArticles } from '../data/articles';
 import ProductRail from '../components/ProductRail.astro';
 import Signup from '../components/Signup.astro';
 import { available, type Product } from '../data/products';
+import { photo } from '../data/photos';
+import { smart, smartHtml, slugify } from '../data/typography';
+import Mark from '../components/Mark.astro';
+import '../styles/article.css';
 
 interface Props {
   slug: string;
 }
 const { slug } = Astro.props;
 const article = articles.find((a) => a.slug === slug)!;
-const next = articles[(articles.indexOf(article) + 1) % articles.length];
+// Suggest another live article, never one that has not been released yet.
+const here = liveArticles.findIndex((a) => a.slug === slug);
+const next = liveArticles[(here + 1) % liveArticles.length];
 
 // Each article ends with pieces that show what it talks about.
 const matches: Record<string, { title: string; href: string; pick: (p: Product) => boolean }> = {
@@ -22,35 +28,193 @@ const matches: Record<string, { title: string; href: string; pick: (p: Product) 
   'tea-vessels': { title: 'Tea cups and matcha bowls', href: '/collection/?category=cups-and-tea', pick: (p) => p.category === 'Cups & Tea' },
   'potters-to-know': { title: 'From this studio', href: '/collection/', pick: (p) => p.category === 'Vases & Jars' || p.category === 'Bowls' },
   'choosing-a-mug': { title: 'Mugs in the shop', href: '/collection/?category=mugs', pick: (p) => p.category === 'Mugs' },
+  'is-handmade-pottery-food-safe': { title: 'Made to be used every day', href: '/collection/?category=mugs', pick: (p) => p.category === 'Mugs' || p.category === 'Cups & Tea' },
+  'dishwasher-and-microwave-safe-pottery': { title: 'Mugs and bowls for daily use', href: '/collection/?category=mugs', pick: (p) => p.category === 'Mugs' || p.category === 'Bowls' },
+  'why-handmade-mugs-cost-more': { title: 'Mugs in the shop', href: '/collection/?category=mugs', pick: (p) => p.category === 'Mugs' },
+  'how-to-choose-a-matcha-bowl': { title: 'Matcha bowls and tea cups', href: '/collection/?category=cups-and-tea', pick: (p) => /matcha|tea bowl/i.test(p.name) },
+  'crazing-in-mugs': { title: 'Surfaces from the fire', href: '/surfaces/', pick: (p) => p.category === 'Mugs' || p.category === 'Cups & Tea' },
+  'can-stoneware-go-in-the-oven': { title: 'Bowls for oven to table', href: '/collection/?category=bowls', pick: (p) => p.category === 'Bowls' },
+  'pottery-gifts': { title: 'One of one gifts', href: '/collection/', pick: () => true },
+  'stoneware-vs-ceramic-vs-porcelain': { title: 'Stoneware for every day', href: '/collection/', pick: (p) => p.category === 'Mugs' || p.category === 'Bowls' },
+  'how-to-tell-if-pottery-is-handmade': { title: 'Thrown by hand', href: '/collection/', pick: () => true },
+  'remove-stains-from-ceramic-mugs': { title: 'Mugs in the shop', href: '/collection/?category=mugs', pick: (p) => p.category === 'Mugs' },
+  'choosing-a-vase-for-flowers': { title: 'Vases and jars', href: '/collection/?category=vases-and-jars', pick: (p) => p.category === 'Vases & Jars' },
 };
 const match = matches[slug] ?? matches['soda-firing'];
 let related = available.filter(match.pick);
 if (related.length < 4) related = [...related, ...available.filter((p) => !related.includes(p))].slice(0, 8);
 related = related.slice(0, 10);
 
-const schema = {
-  '@context': 'https://schema.org',
+// Articles link to each other. A link to one that is not out yet would be a
+// dead end, so until its date it is shown as plain text instead.
+const unreleased = articles.filter((a) => !liveArticles.includes(a)).map((a) => a.slug);
+let body = await Astro.slots.render('default');
+for (const s of unreleased) {
+  body = body.replace(new RegExp(`<a href="/learn/${s}/"[^>]*>([\\s\\S]*?)</a>`, 'g'), '$1');
+}
+body = smartHtml(body);
+
+// The closing "From the studio" section becomes a signed note from Miles.
+let note = '';
+const noteAt = body.search(/<h2[^>]*>\s*From the studio\s*<\/h2>/);
+if (noteAt >= 0) {
+  note = body.slice(noteAt).replace(/<h2[^>]*>[\s\S]*?<\/h2>/, '');
+  body = body.slice(0, noteAt);
+}
+
+// Each section heading gets an anchor, listed in "In this article".
+const toc: { id: string; text: string }[] = [];
+body = body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_m, attrs: string, text: string) => {
+  const id = slugify(text);
+  toc.push({ id, text: text.replace(/<[^>]+>/g, '') });
+  return `<h2${attrs} id="${id}">${text}</h2>`;
+});
+const showToc = toc.length >= 4;
+
+const hero = photo(article.hero);
+const shortAnswer = article.short ?? article.faqs?.[0]?.a;
+const published = article.published
+  ? new Date(`${article.published}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  : null;
+const nextHero = photo(next.hero);
+const portrait = photo('/video/throwing.jpg');
+
+const pageTitle = article.seoTitle ?? `${article.title}: ${article.subtitle}`;
+const description = article.description ?? article.summary;
+const url = new URL(`/learn/${slug}/`, Astro.site).toString();
+const articleSchema = {
   '@type': 'Article',
-  headline: `${article.title}: ${article.subtitle}`,
-  description: article.summary,
-  author: { '@type': 'Organization', name: 'Milzy Ceramics' },
-  publisher: { '@type': 'Organization', name: 'Milzy Ceramics' },
+  headline: pageTitle,
+  description,
+  url,
+  mainEntityOfPage: url,
+  ...(article.published && { datePublished: article.published, dateModified: article.published }),
+  image: new URL(hero.src, Astro.site).toString(),
+  author: { '@type': 'Person', name: 'Miles', jobTitle: 'Potter', url: 'https://milzyceramics.com/studio/', worksFor: { '@type': 'Organization', name: 'Milzy Ceramics' } },
+  publisher: { '@type': 'Organization', name: 'Milzy Ceramics', url: 'https://milzyceramics.com' },
 };
+const faqs = article.faqs ?? [];
+const schema = faqs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@graph': [
+        articleSchema,
+        {
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+        },
+      ],
+    }
+  : { '@context': 'https://schema.org', ...articleSchema };
 ---
 
-<Base title={`${article.title}: ${article.subtitle}`} description={article.summary} schema={schema}>
-  <header class="ahead">
-    <div class="wrap narrow">
-      <a href="/learn/" class="eyebrow">&larr; Learn</a>
-      <p class="eyebrow ahead__sub">{article.subtitle} &middot; {article.minutes} minute read</p>
-      <h1 class="display">{article.title}</h1>
-      <p class="lede">{article.summary}</p>
-    </div>
-  </header>
+<Base title={pageTitle} description={description} schema={schema} image={hero.src}>
+  <div class="progress" aria-hidden="true"><span></span></div>
 
-  <div class="wrap narrow prose">
-    <slot />
-  </div>
+  <article class="art">
+    <header class="ahead wrap">
+      <div class="ahead__text">
+        <nav class="ahead__crumbs eyebrow" aria-label="Breadcrumb">
+          <a href="/learn/">Learn</a><span aria-hidden="true">/</span><span>{smart(article.subtitle)}</span>
+        </nav>
+        <h1 class="ahead__title">{smart(article.title)}</h1>
+        <p class="ahead__lede">{smart(article.summary)}</p>
+        <div class="byline">
+          <Mark class="byline__mark" />
+          <div>
+            <p class="byline__who">By <a href="/studio/">Miles</a>, potter</p>
+            <p class="byline__meta">
+              {published ? <time datetime={article.published}>{published}</time> : <span>Studio essay</span>}
+              <span aria-hidden="true">&middot;</span>
+              <span>{article.minutes} min read</span>
+            </p>
+          </div>
+        </div>
+      </div>
+      <figure class="ahead__media">
+        {hero.credit?.price ? (
+          <a href={hero.credit.href}><img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} fetchpriority="high" decoding="async" /></a>
+        ) : (
+          <img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} fetchpriority="high" decoding="async" />
+        )}
+        {hero.credit && (
+          <figcaption>
+            {hero.credit.price ? (
+              <a href={hero.credit.href}>{hero.credit.name} <span>{hero.credit.price}</span></a>
+            ) : (
+              <span>{hero.credit.name} <span>Sold</span></span>
+            )}
+          </figcaption>
+        )}
+      </figure>
+    </header>
+
+    <div class="art__body wrap">
+      {(shortAnswer || showToc) && (
+        <div class="primer">
+          {shortAnswer && (
+            <div class="primer__short">
+              <p class="primer__label">The short answer</p>
+              <p class="primer__text">{smart(shortAnswer)}</p>
+            </div>
+          )}
+          {showToc && (
+            <details class="toc" open={!shortAnswer}>
+              <summary class="primer__label">In this article <span class="toc__count">{toc.length}</span></summary>
+              <ol>
+                {toc.map((t) => (
+                  <li><a href={`#${t.id}`}>{smart(t.text)}</a></li>
+                ))}
+              </ol>
+            </details>
+          )}
+        </div>
+      )}
+
+      <div class="prose prose--article">
+        <Fragment set:html={body} />
+      </div>
+
+      {note && (
+        <aside class="note" aria-label="From the studio">
+          <p class="note__label">From the studio</p>
+          <div class="note__body"><Fragment set:html={note} /></div>
+          <p class="note__sign"><Mark class="note__mark" /> <span>Miles</span></p>
+        </aside>
+      )}
+    </div>
+
+    {faqs.length > 0 && (
+      <section class="qa wrap" aria-labelledby="qa-title">
+        <div class="qa__head">
+          <p class="eyebrow">Quick answers</p>
+          <h2 id="qa-title" class="qa__title">Questions people ask</h2>
+        </div>
+        <dl class="qa__list">
+          {faqs.map((f) => (
+            <div class="qa__item">
+              <dt>{smart(f.q)}</dt>
+              <dd>{smart(f.a)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
+
+    <section class="maker wrap" aria-label="About the maker">
+      <div class="maker__inner">
+        <img class="maker__img" src={portrait.src} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="lazy" decoding="async" />
+        <div>
+          <p class="eyebrow">About the maker</p>
+          <p class="maker__text">
+            Miles throws, carves and soda fires every piece at Milzy Ceramics in Southern California, mixing each glaze by
+            hand. Every pot is one of one, signed with an MM carved into the foot.
+          </p>
+          <a href="/studio/" class="link">The studio story</a>
+        </div>
+      </div>
+    </section>
+  </article>
 
   <section class="section shop-the-story">
     <ProductRail title={match.title} pieces={related} href={match.href} linkLabel="Shop all">
@@ -58,68 +222,37 @@ const schema = {
     </ProductRail>
   </section>
 
-  <section class="section">
-    <div class="wrap narrow end">
-      <div class="end__signup">
-        <p class="eyebrow">Kiln openings</p>
-        <p class="end__signup-text">Get first look at new pieces after every firing.</p>
-        <Signup source={`learn-${slug}`} />
+  <section class="section"><div class="wrap after">
+    <a href={`/learn/${next.slug}/`} class="after__next">
+      <img src={nextHero.src} alt="" width={nextHero.width} height={nextHero.height} loading="lazy" decoding="async" />
+      <div>
+        <p class="eyebrow">Read next</p>
+        <p class="after__title">{smart(next.title)}</p>
+        <p class="after__sum">{smart(next.summary)}</p>
       </div>
-      <hr class="rule" />
-      <div class="end__row">
-        <div>
-          <p class="eyebrow">Continue reading</p>
-          <a href={`/learn/${next.slug}/`} class="end__next">{next.title}</a>
-        </div>
-        <a href="/collection/" class="button button--solid">Shop the collection</a>
-      </div>
+    </a>
+    <div class="after__signup">
+      <p class="eyebrow">Kiln openings</p>
+      <p class="after__signup-text">Get first look at new pieces after every firing.</p>
+      <Signup source={`learn-${slug}`} />
     </div>
-  </section>
+  </div></section>
 </Base>
 
-<style>
-  .ahead {
-    padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(2.5rem, 5vw, 4rem);
+<script>
+  // A thin line at the top of the screen that fills as you read.
+  const bar = document.querySelector<HTMLElement>('.progress span');
+  const art = document.querySelector<HTMLElement>('.art');
+  if (bar && art) {
+    let ticking = false;
+    const update = () => {
+      const r = art.getBoundingClientRect();
+      const total = r.height - window.innerHeight;
+      const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+      bar.style.transform = `scaleX(${p})`;
+      ticking = false;
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
   }
-  .ahead__sub {
-    margin: 3rem 0 1.5rem;
-  }
-  .ahead .display {
-    font-size: clamp(3rem, 7vw, 5.5rem);
-  }
-  .ahead .lede {
-    margin-top: 2rem;
-    color: var(--stone);
-  }
-  .end__row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 2rem;
-    padding-top: 3rem;
-    flex-wrap: wrap;
-  }
-  .end__row .eyebrow {
-    margin-bottom: 0.75rem;
-  }
-  .rail-sub {
-    color: var(--stone);
-    margin: 0.4rem 0 0;
-    font-size: 0.95rem;
-  }
-  .end__signup {
-    padding-bottom: 3rem;
-  }
-  .end__signup .eyebrow {
-    margin-bottom: 0.5rem;
-  }
-  .end__signup-text {
-    font-family: var(--serif);
-    font-size: 1.6rem;
-    margin: 0 0 1.25rem;
-  }
-  .end__next {
-    font-family: var(--serif);
-    font-size: 2rem;
-  }
-</style>
+</script>

@@ -1,5 +1,6 @@
 ---
 import Article from '../../layouts/Article.astro';
+import Figure from '../../components/Figure.astro';
 ---
 
 <Article slug="reading-the-surface">
@@ -19,6 +20,8 @@ import Article from '../../layouts/Article.astro';
     flashing</a> if you want the chemistry.
   </p>
 
+  <Figure photo="mug-tidepool-4" n="2" caption="Flashing: warm rust on one side of the pot, paler where it was shielded." />
+
   <h2>Orange peel</h2>
   <p>
     Where the soda lands heavily, it melts into a thin glaze with a dimpled texture, a lot like
@@ -27,6 +30,8 @@ import Article from '../../layouts/Article.astro';
     soda kilns. More on that in the
     <a href="https://digitalfire.com/glossary/orange+peel" rel="noopener">Digitalfire glossary</a>.
   </p>
+
+  <Figure photo="/images/macro/soda.jpg" caption="Orange peel up close, where the soda melted into the clay." />
 
   <h2>Shadows and directions</h2>
   <p>
@@ -44,6 +49,8 @@ import Article from '../../layouts/Article.astro';
     <a href="/collection/?surface=tidepool">Tidepool</a> piece and you will see both at once.
   </p>
 
+  <Figure pair={["matcha-bowl-oribe-3", "tumbler-cobalt-2"]} caption="Glaze breaking over carved edges and pooling in the hollows." />
+
   <h2>Marks on the foot</h2>
   <p>
     Pots in a soda kiln sit on small pads of refractory clay, called wadding, so the melting soda
@@ -51,6 +58,8 @@ import Article from '../../layouts/Article.astro';
     round marks on the foot. Next to them you will find my MM, carved into the clay by hand before
     the piece goes in.
   </p>
+
+  <Figure photo="/images/studio/stamp.jpg" caption="The foot, with the MM carved by hand." size="wide" />
 
   <h2>Further reading</h2>
   <ul>
