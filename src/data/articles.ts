@@ -24,6 +24,10 @@ export interface ArticleEntry {
   description?: string;
   /** YYYY-MM-DD. The article is not built before this date (UTC). */
   published?: string;
+  /** The photo at the top: a piece's slug, or a studio photo path (see src/data/photos.ts). */
+  hero: string;
+  /** "The short answer" box at the top. Defaults to the first quick answer. */
+  short?: string;
   /** Short answers shown at the end of the article and marked up for Google. */
   faqs?: Faq[];
 }
@@ -31,6 +35,7 @@ export interface ArticleEntry {
 export const articles: ArticleEntry[] = [
   {
     slug: 'soda-firing',
+    hero: '/images/studio/learn-soda.jpg',
     title: 'What the fire does',
     subtitle: 'Soda firing, explained',
     summary:
@@ -39,6 +44,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'faceting',
+    hero: '/images/studio/learn-facet.jpg',
     title: 'Cut while soft',
     subtitle: 'The craft of faceting',
     summary:
@@ -47,6 +53,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'stoneware',
+    hero: '/images/studio/learn-stoneware.jpg',
     title: 'Stoneware at cone 10',
     subtitle: 'What the numbers mean',
     summary:
@@ -55,6 +62,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'reading-the-surface',
+    hero: 'handleless-cup-tidepool-2',
     title: 'How to read a pot',
     subtitle: 'The marks of the fire',
     summary:
@@ -63,6 +71,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'oribe-and-shino',
+    hero: 'matcha-bowl-oribe-2',
     title: 'Oribe, four hundred years on',
     subtitle: 'Where the green glaze comes from',
     summary:
@@ -71,6 +80,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'tea-vessels',
+    hero: '/images/studio/hero-tea-bowl.jpg',
     title: 'Yunomi and chawan',
     subtitle: 'A guide to Japanese tea vessels',
     summary:
@@ -79,6 +89,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'potters-to-know',
+    hero: '/images/studio/studio-tilt.jpg',
     title: 'Potters worth knowing',
     subtitle: 'The tradition behind the work',
     summary:
@@ -87,6 +98,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'choosing-a-mug',
+    hero: '/images/studio/hero-mug.jpg',
     title: 'Choosing a handmade mug',
     subtitle: 'What to look for',
     summary:
@@ -97,6 +109,7 @@ export const articles: ArticleEntry[] = [
   // Buyer questions, released every Tuesday and Friday. Keep them in date order.
   {
     slug: 'is-handmade-pottery-food-safe',
+    hero: 'mug-bone-3',
     title: 'Is handmade pottery food safe?',
     subtitle: 'Lead, glaze and what to ask',
     seoTitle: 'Is Handmade Pottery Food Safe? Lead, Glazes and What to Ask',
@@ -115,6 +128,9 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'dishwasher-and-microwave-safe-pottery',
+    hero: 'mug-cobalt-4',
+    short:
+      'High-fired stoneware and porcelain, from a potter who says so, can usually go in both the dishwasher and the microwave. Low-fired pottery, pieces with metallic glazes or gold lustre, and anything the maker has not tested are the exceptions. When in doubt, ask, and when you cannot ask, hand wash and use the kettle.',
     title: 'Can handmade mugs go in the dishwasher and microwave?',
     subtitle: 'Everyday care, plainly',
     seoTitle: 'Is Handmade Pottery Dishwasher and Microwave Safe?',
@@ -133,6 +149,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'why-handmade-mugs-cost-more',
+    hero: 'mug-ember',
     title: 'Why do handmade mugs cost more?',
     subtitle: 'And are they worth it',
     seoTitle: 'Why Are Handmade Mugs So Expensive? A Potter Explains',
@@ -150,6 +167,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'how-to-choose-a-matcha-bowl',
+    hero: 'matcha-bowl-tidepool-2',
     title: 'How to choose a matcha bowl',
     subtitle: 'Size, shape and what to look for',
     seoTitle: 'How to Choose a Matcha Bowl: Size, Shape and Material',
@@ -168,6 +186,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'crazing-in-mugs',
+    hero: 'yunomi-ash',
     title: 'Crazing: what are the fine lines in my mug?',
     subtitle: 'And is it still safe',
     seoTitle: 'Crazing in Mugs and Pottery: What It Is and Is It Safe?',
@@ -185,6 +204,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'can-stoneware-go-in-the-oven',
+    hero: 'serving-bowl-bone',
     title: 'Can stoneware go in the oven?',
     subtitle: 'Heat, cold and how to avoid cracks',
     seoTitle: 'Can Stoneware Go in the Oven? How to Avoid Cracks',
@@ -203,6 +223,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'pottery-gifts',
+    hero: 'canister-cobalt-2',
     title: 'Handmade pottery gifts',
     subtitle: 'Including the ninth anniversary',
     seoTitle: 'Handmade Pottery Gifts: Ideas for Him, Her and the 9th Anniversary',
@@ -220,6 +241,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'stoneware-vs-ceramic-vs-porcelain',
+    hero: 'tumbler-oribe-2',
     title: 'Stoneware vs ceramic vs porcelain',
     subtitle: 'A buyer’s comparison',
     seoTitle: 'Stoneware vs Ceramic vs Porcelain: Which Is Best for Everyday Use?',
@@ -237,6 +259,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'how-to-tell-if-pottery-is-handmade',
+    hero: 'handleless-cup-oribe',
     title: 'How to tell if pottery is handmade',
     subtitle: 'Seven things to look for',
     seoTitle: 'How to Tell if Pottery Is Handmade: 7 Signs to Look For',
@@ -254,6 +277,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'remove-stains-from-ceramic-mugs',
+    hero: 'mug-bone',
     title: 'How to remove coffee and tea stains from ceramic mugs',
     subtitle: 'Gentle methods that work',
     seoTitle: 'How to Remove Coffee and Tea Stains From Ceramic Mugs',
@@ -271,6 +295,7 @@ export const articles: ArticleEntry[] = [
   },
   {
     slug: 'choosing-a-vase-for-flowers',
+    hero: 'small-vase-ash',
     title: 'Choosing a ceramic vase for flowers',
     subtitle: 'Height, opening and shape',
     seoTitle: 'How to Choose a Ceramic Vase for Flowers: Size and Shape Guide',

@@ -1,3 +1,7 @@
+---
+import Figure from '../components/Figure.astro';
+---
+
 <p>
   If you are buying dishes, mugs or bowls, the labels can be confusing. Stoneware, ceramic,
   porcelain, earthenware, bone china. Which is the most durable, which is safest, and which is worth
@@ -14,11 +18,18 @@
 </p>
 
 <h2>The three types at a glance</h2>
-<ul>
-  <li><strong>Earthenware</strong> is fired lowest, around 1,800 to 2,100&deg;F. It stays slightly porous, chips more easily, and is often thicker and lighter in weight. Terracotta is earthenware.</li>
-  <li><strong>Stoneware</strong> is fired high, around 2,150 to 2,350&deg;F. The clay becomes dense and close to waterproof. It is sturdy, holds heat well, and has an earthy, substantial feel.</li>
-  <li><strong>Porcelain</strong> is fired high too, from a fine white clay. It can be thin, white and even translucent, and is very hard but can be brittle at the edges.</li>
-</ul>
+<table class="compare">
+  <thead>
+    <tr><th scope="col">Type</th><th scope="col">Fired to</th><th scope="col">What it is like</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Earthenware</th><td>1,800 to 2,100&deg;F</td><td>Slightly porous and chips more easily. Often thicker, and lighter in weight. Terracotta is earthenware.</td></tr>
+    <tr><th scope="row">Stoneware</th><td>2,150 to 2,350&deg;F</td><td>Dense and close to waterproof. Sturdy, holds heat well, with an earthy, substantial feel.</td></tr>
+    <tr><th scope="row">Porcelain</th><td>High fire, fine white clay</td><td>Can be thin, white and even translucent. Very hard, but can be brittle at the edges.</td></tr>
+  </tbody>
+</table>
+
+<Figure photo="shallow-dish-bone" caption="Stoneware: dense, sturdy and close to waterproof, made for every day." />
 
 <h2>Which is most durable?</h2>
 <p>
@@ -44,6 +55,8 @@
   <a href="/learn/dishwasher-and-microwave-safe-pottery/">dishwasher and microwave safe pottery</a>
   and <a href="/learn/can-stoneware-go-in-the-oven/">can stoneware go in the oven</a>.
 </p>
+
+<Figure pair={["tumbler-oribe", "mug-bone-2"]} caption="Stoneware has an earthy, substantial feel, and holds heat well." />
 
 <h2>Weight and feel</h2>
 <p>

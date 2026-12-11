@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import { liveArticles as articles } from '../../data/articles';
+import { photo } from '../../data/photos';
+import { smart } from '../../data/typography';
 ---
 
 <Base
@@ -20,11 +22,13 @@ import { liveArticles as articles } from '../../data/articles';
         <a href={`/learn/${a.slug}/`} class="item reveal">
           <span class="item__no">{String(i + 1).padStart(2, "0")}</span>
           <div>
-            <p class="eyebrow">{a.subtitle}</p>
-            <h2 class="item__title">{a.title}</h2>
-            <p class="item__sum">{a.summary}</p>
+            <p class="eyebrow">{smart(a.subtitle)} <span class="item__read">&middot; {a.minutes} min read</span></p>
+            <h2 class="item__title">{smart(a.title)}</h2>
+            <p class="item__sum">{smart(a.summary)}</p>
           </div>
-          <span class="item__read eyebrow">{a.minutes} min</span>
+          <div class="item__img">
+            <img src={photo(a.hero).src} alt="" width={photo(a.hero).width} height={photo(a.hero).height} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+          </div>
         </a>
       ))
     }
@@ -37,9 +41,9 @@ import { liveArticles as articles } from '../../data/articles';
   }
   .item {
     display: grid;
-    grid-template-columns: 6rem 1fr auto;
+    grid-template-columns: 6rem 1fr 11rem;
     gap: 2rem;
-    padding: 3rem 0;
+    padding: 2.5rem 0;
     border-top: 1px solid var(--line);
     align-items: start;
   }
@@ -60,6 +64,19 @@ import { liveArticles as articles } from '../../data/articles';
   .item:hover .item__title {
     color: var(--rust);
   }
+  .item__img {
+    overflow: hidden;
+    background: var(--sand);
+  }
+  .item__img img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .item:hover .item__img img {
+    transform: scale(1.04);
+  }
   .item__sum {
     max-width: 38rem;
     color: var(--stone);
@@ -67,8 +84,23 @@ import { liveArticles as articles } from '../../data/articles';
   }
   @media (max-width: 640px) {
     .item {
-      grid-template-columns: 1fr;
-      gap: 0.5rem;
+      grid-template-columns: 1fr 6.5rem;
+      gap: 0.5rem 1.25rem;
+      padding: 1.75rem 0;
+    }
+    .item__no {
+      display: none;
+    }
+    .item__title {
+      font-size: 1.65rem;
+      margin: 0.5rem 0 0.6rem;
+    }
+    .item__sum {
+      font-size: 0.95rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .item__read {
       display: none;
