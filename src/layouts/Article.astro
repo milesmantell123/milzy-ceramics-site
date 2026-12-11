@@ -1,6 +1,6 @@
 ---
 import Base from './Base.astro';
-import { articles } from '../data/articles';
+import { articles, liveArticles } from '../data/articles';
 import ProductRail from '../components/ProductRail.astro';
 import Signup from '../components/Signup.astro';
 import { available, type Product } from '../data/products';
@@ -10,7 +10,9 @@ interface Props {
 }
 const { slug } = Astro.props;
 const article = articles.find((a) => a.slug === slug)!;
-const next = articles[(articles.indexOf(article) + 1) % articles.length];
+// Suggest another live article, never one that has not been released yet.
+const here = liveArticles.findIndex((a) => a.slug === slug);
+const next = liveArticles[(here + 1) % liveArticles.length];
 
 // Each article ends with pieces that show what it talks about.
 const matches: Record<string, { title: string; href: string; pick: (p: Product) => boolean }> = {
@@ -22,23 +24,60 @@ const matches: Record<string, { title: string; href: string; pick: (p: Product) 
   'tea-vessels': { title: 'Tea cups and matcha bowls', href: '/collection/?category=cups-and-tea', pick: (p) => p.category === 'Cups & Tea' },
   'potters-to-know': { title: 'From this studio', href: '/collection/', pick: (p) => p.category === 'Vases & Jars' || p.category === 'Bowls' },
   'choosing-a-mug': { title: 'Mugs in the shop', href: '/collection/?category=mugs', pick: (p) => p.category === 'Mugs' },
+  'is-handmade-pottery-food-safe': { title: 'Made to be used every day', href: '/collection/?category=mugs', pick: (p) => p.category === 'Mugs' || p.category === 'Cups & Tea' },
+  'dishwasher-and-microwave-safe-pottery': { title: 'Mugs and bowls for daily use', href: '/collection/?category=mugs', pick: (p) => p.category === 'Mugs' || p.category === 'Bowls' },
+  'why-handmade-mugs-cost-more': { title: 'Mugs in the shop', href: '/collection/?category=mugs', pick: (p) => p.category === 'Mugs' },
+  'how-to-choose-a-matcha-bowl': { title: 'Matcha bowls and tea cups', href: '/collection/?category=cups-and-tea', pick: (p) => /matcha|tea bowl/i.test(p.name) },
+  'crazing-in-mugs': { title: 'Surfaces from the fire', href: '/surfaces/', pick: (p) => p.category === 'Mugs' || p.category === 'Cups & Tea' },
+  'can-stoneware-go-in-the-oven': { title: 'Bowls for oven to table', href: '/collection/?category=bowls', pick: (p) => p.category === 'Bowls' },
+  'pottery-gifts': { title: 'One of one gifts', href: '/collection/', pick: () => true },
+  'stoneware-vs-ceramic-vs-porcelain': { title: 'Stoneware for every day', href: '/collection/', pick: (p) => p.category === 'Mugs' || p.category === 'Bowls' },
+  'how-to-tell-if-pottery-is-handmade': { title: 'Thrown by hand', href: '/collection/', pick: () => true },
+  'remove-stains-from-ceramic-mugs': { title: 'Mugs in the shop', href: '/collection/?category=mugs', pick: (p) => p.category === 'Mugs' },
+  'choosing-a-vase-for-flowers': { title: 'Vases and jars', href: '/collection/?category=vases-and-jars', pick: (p) => p.category === 'Vases & Jars' },
 };
 const match = matches[slug] ?? matches['soda-firing'];
 let related = available.filter(match.pick);
 if (related.length < 4) related = [...related, ...available.filter((p) => !related.includes(p))].slice(0, 8);
 related = related.slice(0, 10);
 
-const schema = {
-  '@context': 'https://schema.org',
+// Articles link to each other. A link to one that is not out yet would be a
+// dead end, so until its date it is shown as plain text instead.
+const unreleased = articles.filter((a) => !liveArticles.includes(a)).map((a) => a.slug);
+let body = await Astro.slots.render('default');
+for (const s of unreleased) {
+  body = body.replace(new RegExp(`<a href="/learn/${s}/"[^>]*>([\\s\\S]*?)</a>`, 'g'), '$1');
+}
+
+const pageTitle = article.seoTitle ?? `${article.title}: ${article.subtitle}`;
+const description = article.description ?? article.summary;
+const url = new URL(`/learn/${slug}/`, Astro.site).toString();
+const articleSchema = {
   '@type': 'Article',
-  headline: `${article.title}: ${article.subtitle}`,
-  description: article.summary,
-  author: { '@type': 'Organization', name: 'Milzy Ceramics' },
-  publisher: { '@type': 'Organization', name: 'Milzy Ceramics' },
+  headline: pageTitle,
+  description,
+  url,
+  mainEntityOfPage: url,
+  ...(article.published && { datePublished: article.published, dateModified: article.published }),
+  author: { '@type': 'Organization', name: 'Milzy Ceramics', url: 'https://milzyceramics.com/studio/' },
+  publisher: { '@type': 'Organization', name: 'Milzy Ceramics', url: 'https://milzyceramics.com' },
 };
+const faqs = article.faqs ?? [];
+const schema = faqs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@graph': [
+        articleSchema,
+        {
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+        },
+      ],
+    }
+  : { '@context': 'https://schema.org', ...articleSchema };
 ---
 
-<Base title={`${article.title}: ${article.subtitle}`} description={article.summary} schema={schema}>
+<Base title={pageTitle} description={description} schema={schema}>
   <header class="ahead">
     <div class="wrap narrow">
       <a href="/learn/" class="eyebrow">&larr; Learn</a>
@@ -49,8 +88,20 @@ const schema = {
   </header>
 
   <div class="wrap narrow prose">
-    <slot />
+    <Fragment set:html={body} />
   </div>
+
+  {faqs.length > 0 && (
+    <section class="wrap narrow qa">
+      <p class="eyebrow">Quick answers</p>
+      {faqs.map((f) => (
+        <div class="qa__item">
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </div>
+      ))}
+    </section>
+  )}
 
   <section class="section shop-the-story">
     <ProductRail title={match.title} pieces={related} href={match.href} linkLabel="Shop all">
@@ -78,6 +129,25 @@ const schema = {
 </Base>
 
 <style>
+  .qa {
+    padding-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  .qa .eyebrow {
+    margin-bottom: 1rem;
+  }
+  .qa__item {
+    border-top: 1px solid var(--line);
+    padding: 1.4rem 0 0.4rem;
+  }
+  .qa__item h3 {
+    font-size: 1.3rem;
+    margin: 0 0 0.6rem;
+  }
+  .qa__item p {
+    color: var(--stone);
+    margin: 0 0 1rem;
+    line-height: 1.65;
+  }
   .ahead {
     padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(2.5rem, 5vw, 4rem);
   }

@@ -1,0 +1,27 @@
+# Rebuilds the live site every Tuesday morning so that the next dated Learn
+# article (see src/data/articles.ts) goes live on its publish date.
+#
+# Needs one repository secret, NETLIFY_BUILD_HOOK: a build hook URL from
+# Netlify (Site configuration > Build & deploy > Build hooks).
+name: Weekly article release
+
+on:
+  schedule:
+    # 15:00 UTC on Tuesdays = 7 AM in California (8 AM in summer time).
+    - cron: '0 15 * * 2'
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger a Netlify rebuild
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "NETLIFY_BUILD_HOOK secret is not set yet, so nothing was rebuilt."
+            exit 1
+          fi
+          curl --fail -sS -X POST -d '{}' "$HOOK"
+          echo "Rebuild requested."
