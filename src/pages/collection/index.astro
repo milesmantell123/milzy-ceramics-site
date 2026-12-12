@@ -40,7 +40,7 @@ const schema = {
         {categories.map((c) => <button class="chip" data-value={c.slug} data-name={c.name}>{c.name}</button>)}
       </div>
       <div class="filters__right">
-        <div class="swatches" data-group="surface" aria-label="Surface">
+        <div class="swatches" data-group="surface" role="group" aria-label="Surface">
           {surfaces.map((s) => (
             <button class="swatch-btn" data-value={s.id} data-name={s.name} title={s.name} aria-pressed="false">
               <span class="swatch" style={`background:${s.swatch}`}></span>

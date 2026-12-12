@@ -8,6 +8,7 @@
 // listings. Tokens and the sync results live in Netlify Blobs.
 import { getStore } from '@netlify/blobs';
 import pieces from '../../src/data/pieces.json' with { type: 'json' };
+import { alert } from './alert.mjs';
 
 const API = 'https://api.etsy.com/v3';
 const SHOP_NAME = 'MilzyCeramics';
@@ -33,8 +34,13 @@ async function etsy(method, path, { token, body } = {}) {
 }
 
 // Step 1 of connecting: send Miles to Etsy to approve the site.
+// Anyone can open this address, so it only works while the shop is not
+// connected (the first time, or after Etsy stops accepting the saved
+// connection). Otherwise a stranger could swap in their own Etsy account.
 export async function connect(req) {
-  if (!etsyConfigured()) return new Response('Add ETSY_API_KEY and ETSY_SHARED_SECRET in Netlify first.', { status: 500 });
+  if (!etsyConfigured()) return page('Add ETSY_API_KEY and ETSY_SHARED_SECRET in Netlify first.', 500);
+  const saved = await store().get('tokens', { type: 'json' });
+  if (saved && !saved.broken) return page('Etsy is already connected, so there is nothing to do here.', 403);
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
   const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
@@ -73,6 +79,18 @@ export async function callback(req) {
   });
   const data = await res.json();
   if (!res.ok) return page(`Etsy refused the connection: ${data.error_description ?? data.error}.`, 400);
+  // Only the Milzy Ceramics shop owner's Etsy account may connect. Etsy
+  // access tokens start with the user's id.
+  try {
+    const shop = await etsy('GET', `/application/shops/${await shopId()}`);
+    const userId = String(data.access_token).split('.')[0];
+    if (String(shop.user_id) !== userId) {
+      await alert('etsy-wrong-account', 'Someone tried to connect an Etsy account that does not own the Milzy Ceramics shop. It was refused and nothing changed.');
+      return page('That Etsy account does not own the Milzy Ceramics shop, so it was not connected.', 403);
+    }
+  } catch (err) {
+    return page(`Could not check the Etsy account: ${err.message}. Try again in a minute.`, 502);
+  }
   await saveTokens(data);
   await store().delete('pkce');
   return page('Etsy is connected. The site and your Etsy shop now stay in sync every 10 minutes. You can close this page.');
@@ -88,15 +106,20 @@ async function saveTokens(t) {
 
 async function accessToken() {
   const t = await store().get('tokens', { type: 'json' });
-  if (!t) return null;
+  if (!t || t.broken) return null;
   if (Date.now() < t.expires) return t.access;
   const res = await fetch(`${API}/public/oauth/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'refresh_token', client_id: process.env.ETSY_API_KEY, refresh_token: t.refresh }),
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(`Etsy token refresh failed: ${data.error_description ?? data.error}`);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // A refused refresh token means the connection is gone for good: let
+    // /api/etsy/connect work again so Miles can reconnect.
+    if (res.status === 400 || res.status === 401) await store().setJSON('tokens', { ...t, broken: true });
+    throw new Error(`Etsy token refresh failed: ${data.error_description ?? data.error ?? res.status}`);
+  }
   await saveTokens(data);
   return data.access_token;
 }
@@ -180,13 +203,17 @@ export async function sync(siteSold = []) {
   return result;
 }
 
+// A public health check: whether the sync is connected and when it last
+// ran, without the details.
 export async function status() {
   if (!etsyConfigured()) return { configured: false };
   const s = store();
+  const tokens = await s.get('tokens', { type: 'json' });
+  const last = await s.get('last-run', { type: 'json' });
   return {
     configured: true,
-    connected: !!(await s.get('tokens')),
-    lastRun: (await s.get('last-run', { type: 'json' })) ?? null,
+    connected: !!tokens && !tokens.broken,
+    lastRun: last?.at ?? null,
   };
 }
 

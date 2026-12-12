@@ -133,16 +133,20 @@ const schema = faqs.length
       </div>
       <figure class="ahead__media">
         {hero.credit?.price ? (
-          <a href={hero.credit.href}><img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} fetchpriority="high" decoding="async" /></a>
+          <a href={hero.credit.href} data-fig-piece={hero.credit.slug}><img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} fetchpriority="high" decoding="async" /></a>
         ) : (
           <img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} fetchpriority="high" decoding="async" />
         )}
         {hero.credit && (
           <figcaption>
             {hero.credit.price ? (
-              <a href={hero.credit.href}>{hero.credit.name} <span>{hero.credit.price}</span></a>
+              <span class="fig__credit" data-fig-piece={hero.credit.slug} data-similar={hero.credit.similar}>
+                <a href={hero.credit.href}>{hero.credit.name} <span>{hero.credit.price}</span></a>
+              </span>
             ) : (
-              <span>{hero.credit.name} <span>Sold</span></span>
+              <span class="fig__credit">
+                {hero.credit.name} <span>Sold</span> <a class="fig__similar" href={hero.credit.similar}>Shop similar</a>
+              </span>
             )}
           </figcaption>
         )}
@@ -207,8 +211,8 @@ const schema = faqs.length
         <div>
           <p class="eyebrow">About the maker</p>
           <p class="maker__text">
-            Miles throws, carves and soda fires every piece at Milzy Ceramics in Southern California, mixing each glaze by
-            hand. Every pot is one of one, signed by hand with an MM on the foot.
+            Miles throws, carves and fires every piece at Milzy Ceramics in Southern California, with glazes mixed by hand
+            in the studio. Every pot is one of one, signed by hand with an MM on the foot.
           </p>
           <a href="/studio/" class="link">The studio story</a>
         </div>

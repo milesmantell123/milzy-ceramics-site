@@ -4,6 +4,7 @@
 // else's checkout, then send the buyer to one Stripe Checkout page for all of
 // them. Each piece is one of one, so every quantity is 1.
 import shop from '../../src/data/shop.json' with { type: 'json' };
+import { alert } from './alert.mjs';
 import { findPiece, stock, stripe, stripeKey } from './stripe.mjs';
 
 const HOLD_MINUTES = 31; // Stripe's shortest checkout window is 30 minutes.
@@ -133,7 +134,7 @@ export async function checkout(req) {
 
     return redirect(session.url, `${COOKIE}=${session.id}; Path=/; Max-Age=${HOLD_MINUTES * 60}; HttpOnly; Secure; SameSite=Lax`);
   } catch (err) {
-    console.error(err);
+    await alert('checkout', 'A shopper pressed Buy now or Check out and the Stripe checkout page could not be opened. They saw a "try again" message.', err);
     return bounce('error');
   }
 }
