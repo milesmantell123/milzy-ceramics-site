@@ -23,7 +23,7 @@ const studio: Record<string, { width: number; height: number; alt: string }> = {
   '/images/studio/hero-tea-bowl.jpg': { width: 1000, height: 1250, alt: 'A tea bowl with a black interior and blue rim' },
   '/images/studio/hero-bowl.jpg': { width: 1000, height: 1250, alt: 'A wide bowl with a black interior' },
   '/images/studio/studio-tilt.jpg': { width: 900, height: 1125, alt: 'A carved bowl with a green interior, tilted on its side' },
-  '/images/studio/stamp.jpg': { width: 1600, height: 1280, alt: 'The foot of a piece, bare clay with the MM carved by hand' },
+  '/images/studio/stamp.jpg': { width: 1600, height: 1280, alt: 'The foot of a piece, bare clay with the MM signed by hand' },
   '/images/macro/soda.jpg': { width: 800, height: 800, alt: 'Close up of a speckled soda fired surface' },
   '/images/macro/drip.jpg': { width: 800, height: 800, alt: 'Close up of glaze running down over bare clay' },
   '/images/macro/carved.jpg': { width: 800, height: 800, alt: 'Close up of carved lines and rust flashing' },
