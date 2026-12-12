@@ -1,0 +1,18 @@
+---
+// Builds the dated buyer-question articles, but only once their publish date
+// has arrived. Their text lives in src/articles/<slug>.astro.
+import Article from '../../layouts/Article.astro';
+import { articles, isLive } from '../../data/articles';
+
+export function getStaticPaths() {
+  return articles.filter((a) => a.published && isLive(a)).map((a) => ({ params: { slug: a.slug } }));
+}
+
+const bodies = import.meta.glob('../../articles/*.astro', { eager: true }) as Record<string, { default: any }>;
+const { slug } = Astro.params;
+const Body = bodies[`../../articles/${slug}.astro`].default;
+---
+
+<Article slug={slug!}>
+  <Body />
+</Article>

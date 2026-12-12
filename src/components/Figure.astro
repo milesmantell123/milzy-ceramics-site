@@ -1,0 +1,61 @@
+---
+// A photograph inside a Learn article, with a caption.
+//
+// `photo` is a piece's slug (its full-size studio shot, credited with a link
+// to the piece while it is for sale) or the path of a studio photo listed in
+// src/data/photos.ts. Give two in `pair` to set them side by side.
+import { photo as getPhoto } from '../data/photos';
+
+interface Props {
+  photo?: string;
+  /** Which of the piece's photos, 1 or 2. */
+  n?: 1 | 2;
+  pair?: [string, string];
+  alt?: string;
+  caption?: string;
+  /** text: the reading column. wide: breaks out past it. */
+  size?: 'text' | 'wide';
+}
+
+const { photo, n = 1, pair, alt, caption, size = 'text' } = Astro.props;
+const items = pair ? pair.map((s) => getPhoto(s)) : [getPhoto(photo!, n, alt)];
+const credits = items.filter((it) => it.credit).map((it) => it.credit!);
+---
+
+<figure class:list={['fig', pair ? 'fig--pair' : `fig--${size}`, { 'fig--free': !pair && items[0].width >= items[0].height }]}>
+  <div class="fig__frames">
+    {
+      items.map((it) =>
+        it.credit?.price ? (
+          <a class="fig__frame" href={it.credit.href}>
+            <img src={it.src} alt={it.alt} width={it.width} height={it.height} loading="lazy" decoding="async" />
+          </a>
+        ) : (
+          <div class="fig__frame">
+            <img src={it.src} alt={it.alt} width={it.width} height={it.height} loading="lazy" decoding="async" />
+          </div>
+        ),
+      )
+    }
+  </div>
+  {
+    (caption || credits.length > 0) && (
+      <figcaption>
+        {caption && <span class="fig__cap">{caption}</span>}
+        {credits.length > 0 && (
+          <span class="fig__credits">
+            {credits.map((c) =>
+              c.price ? (
+                <a class="fig__credit" href={c.href}>
+                  {c.name} <span>{c.price}</span>
+                </a>
+              ) : (
+                <span class="fig__credit">{c.name} <span>Sold</span></span>
+              ),
+            )}
+          </span>
+        )}
+      </figcaption>
+    )
+  }
+</figure>

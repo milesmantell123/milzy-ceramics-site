@@ -1,5 +1,6 @@
 ---
 import Article from '../../layouts/Article.astro';
+import Figure from '../../components/Figure.astro';
 ---
 
 <Article slug="choosing-a-mug">
@@ -23,12 +24,16 @@ import Article from '../../layouts/Article.astro';
     coffee, a handleless <a href="/learn/tea-vessels/">yunomi style cup</a> may suit you better.
   </p>
 
+  <Figure pair={["mug-tidepool-2", "mug-bone-2"]} caption="Two handles, two grips: room for one finger or for three." />
+
   <h2>The lip</h2>
   <p>
     The rim is the part you actually touch with your mouth, so it matters more than it looks. A
     slightly rounded, smooth lip is the most comfortable to drink from. In a soda kiln the rim
     often catches extra flashing, which is one of the nicest places to see the fire's colour.
   </p>
+
+  <Figure photo="mug-cobalt-3" n="2" caption="The rim is where you touch the mug, and where the fire often leaves its strongest colour." />
 
   <h2>Volume</h2>
   <p>
@@ -43,6 +48,8 @@ import Article from '../../layouts/Article.astro';
     your coffee or tea. A dark one, like <a href="/collection/?surface=char">Char</a>, hides stains
     and looks dramatic against the outside. Neither is better. It is just personal.
   </p>
+
+  <Figure pair={["mug-char-2", "mug-bone-3"]} caption="Inside colour: dark Char hides tea stains, pale Bone shows you the colour of your coffee." />
 
   <h2>Care</h2>
   <p>

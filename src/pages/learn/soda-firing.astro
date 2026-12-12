@@ -1,5 +1,6 @@
 ---
 import Article from '../../layouts/Article.astro';
+import Figure from '../../components/Figure.astro';
 ---
 
 <Article slug="soda-firing">
@@ -23,6 +24,8 @@ import Article from '../../layouts/Article.astro';
     words, the clay becomes part of its own glaze.
   </p>
 
+  <Figure photo="/images/macro/soda.jpg" caption="Soda that landed thick melts into a speckled, dimpled skin, a lot like orange peel." />
+
   <h2>Why the colour moves</h2>
   <p>
     Because the vapour travels with the flame, it does not settle evenly. The side of a pot that
@@ -37,6 +40,8 @@ import Article from '../../layouts/Article.astro';
     it sat and how the fire moved past it.
   </p>
 
+  <Figure pair={["serving-bowl-cobalt", "mug-ember"]} caption="Rust where the flame reached, pale clay where it did not. Two pieces, two different paths through the same kiln." />
+
   <h2>A descendant of salt glaze</h2>
   <p>
     Soda firing grew out of salt glazing, a technique used in Germany since the Middle Ages, in
@@ -45,6 +50,8 @@ import Article from '../../layouts/Article.astro';
     carbonate and sodium bicarbonate, which give a related surface while being far kinder to the
     potter and the air.
   </p>
+
+  <Figure photo="/images/macro/drip.jpg" caption="Glaze running over bare, flashed clay." />
 
   <h2>Half me, half accident</h2>
   <p>

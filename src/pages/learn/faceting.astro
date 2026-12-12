@@ -1,5 +1,6 @@
 ---
 import Article from '../../layouts/Article.astro';
+import Figure from '../../components/Figure.astro';
 ---
 
 <Article slug="faceting">
@@ -21,6 +22,8 @@ import Article from '../../layouts/Article.astro';
     rather than a machine.
   </p>
 
+  <Figure photo="/images/macro/carved.jpg" caption="Cut lines and planes, each edge catching a little more of the fire." />
+
   <h2>Edges for the fire to find</h2>
   <p>
     Facets matter most in the kiln. Every edge is a place where glaze thins and breaks, revealing
@@ -28,6 +31,8 @@ import Article from '../../layouts/Article.astro';
     shows more contrast than a smooth one: deep colour pooled in the flat faces, bright rust
     flashing along the ridges.
   </p>
+
+  <Figure pair={["tumbler-oribe-2", "handleless-cup-tidepool"]} caption="Green and teal glazes break lighter over every cut edge and pool darker between them." />
 
   <h2>In the hand</h2>
   <p>
