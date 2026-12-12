@@ -8,7 +8,7 @@ const path = Astro.url.pathname;
 const messages = [
   { long: 'Free shipping anywhere in the US, on every piece', short: 'Free US shipping on every piece', href: '/shipping-returns/' },
   { long: 'Fresh from the soda kiln: new mugs, cups and bowls are in the shop', short: 'New mugs, cups and bowls, fresh from the kiln' },
-  { long: 'Every piece is one of a kind, signed with a hand-carved MM on the foot', short: 'One of a kind, signed by hand on the foot' },
+  { long: 'Every piece is one of a kind, signed by hand with an MM on the foot', short: 'One of a kind, signed by hand on the foot' },
   { long: 'Food, microwave and dishwasher safe. Made in Southern California.', short: 'Food, microwave and dishwasher safe' },
 ];
 const quick = [
@@ -126,7 +126,7 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
     }),
   );
 
-  // As you scroll down, the name tucks away and the carved MM mark takes its place.
+  // As you scroll down, the name tucks away and the MM mark takes its place.
   const header = document.querySelector<HTMLElement>('.header');
   // On a phone the row of quick links folds away while you scroll down and comes back when you
   // scroll up, so the header takes less of the screen.

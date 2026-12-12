@@ -272,7 +272,7 @@ export const articles: ArticleEntry[] = [
     faqs: [
       { q: 'How can you tell if pottery is handmade?', a: 'Look at the foot for trimming marks and a maker’s mark, feel for throwing lines inside, check for mould seams, and compare pieces: handmade ones vary slightly in size, weight and glaze.' },
       { q: 'What is slip cast pottery?', a: 'Pottery made by pouring liquid clay into a plaster mould. It produces identical pieces and is how most factory ceramics are made.' },
-      { q: 'Is the Milzy Ceramics work handmade?', a: 'Yes. Every piece is thrown on the wheel by hand, trimmed, carved with the MM mark by hand, and soda fired to cone 10 in Southern California.' },
+      { q: 'Is the Milzy Ceramics work handmade?', a: 'Yes. Every piece is thrown on the wheel by hand, trimmed, signed by hand with the MM mark, and soda fired to cone 10 in Southern California.' },
     ],
   },
   {
