@@ -70,3 +70,24 @@ which opens one Stripe Checkout page for those pieces at the prices in
 its Buy button, sorts last, and checkout refuses it. When something sells on Etsy, set
 it there. A listing whose Etsy page says "sold out" or "This item is unavailable" should
 be marked sold here, so nobody can buy it twice. Last full check against Etsy: Dec 10, 2026.
+
+## Facebook and Instagram Shop
+
+The site publishes a product feed for Meta Commerce Manager at
+`https://milzyceramics.com/api/meta-feed.csv` (code in `netlify/lib/feed.mjs`).
+It lists every piece in `pieces.json` with its price, photos and a link to its
+piece page. A piece shows as "out of stock" as soon as it is marked
+`"sold": true` here or sells through the site's Stripe checkout, so Facebook
+stops showing it. Buyers on Facebook or Instagram tap through to the piece page
+and pay with the site's own checkout.
+
+Setup in Meta, once:
+
+1. **Verify the domain.** Meta Business Settings > Brand safety > Domains: add
+   `milzyceramics.com`, choose Meta-tag verification, paste the `content` value
+   into `FACEBOOK_DOMAIN_VERIFICATION` in `src/data/site.ts`, merge, then press
+   Verify in Meta.
+2. **Add the catalog.** Commerce Manager > Catalog > Data sources > Data feed:
+   use the feed URL above with a scheduled update (hourly or daily).
+3. **Create the Shop** on the Milzy Ceramics Facebook Page with that catalog,
+   and choose checkout on your website.
