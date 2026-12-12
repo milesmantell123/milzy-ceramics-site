@@ -8,7 +8,7 @@
 //   WELCOME_FROM     default: Miles at Milzy Ceramics <studio@milzyceramics.com>
 //   WELCOME_REPLY_TO default: the studio email in src/data/site.ts
 // Without RESEND_API_KEY it does nothing, so signups keep working.
-import { getStore } from '@netlify/blobs';
+import { connectLambda, getStore } from '@netlify/blobs';
 import { welcomeEmail } from '../lib/welcome-email.mjs';
 
 const STUDIO_EMAIL = 'milzyceramics@gmail.com';
@@ -28,8 +28,18 @@ export const handler = async (event) => {
   if (!key || !EMAIL_RE.test(email) || payload.data?.company) return { statusCode: 200 };
 
   // Send each address the welcome only once, even if they sign up twice.
-  const sent = globalThis.__welcomeTestStore ?? getStore('welcome-sent'); // test hook
-  if (await sent.get(email)) return { statusCode: 200 };
+  // If the store is unavailable, send anyway rather than lose the welcome.
+  let sent = globalThis.__welcomeTestStore ?? null; // test hook
+  try {
+    if (!sent) {
+      connectLambda(event); // this older-style function must hand Blobs its credentials
+      sent = getStore('welcome-sent');
+    }
+    if (await sent.get(email)) return { statusCode: 200 };
+  } catch (err) {
+    console.error('Welcome store unavailable', err.message);
+    sent = null;
+  }
 
   const reply = process.env.WELCOME_REPLY_TO || STUDIO_EMAIL;
   const unsubscribe = `mailto:${reply}?subject=Unsubscribe`;
@@ -52,7 +62,7 @@ export const handler = async (event) => {
     console.error('Welcome email failed', res.status, await res.text());
     return { statusCode: 200 };
   }
-  await sent.set(email, new Date().toISOString());
+  await sent?.set(email, new Date().toISOString()).catch(() => {});
   console.log('Welcome email sent');
   return { statusCode: 200 };
 };
