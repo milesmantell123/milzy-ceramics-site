@@ -4,11 +4,13 @@
 //   /api/stock     which pieces have sold, or are in someone's checkout
 //   /api/order     order details for the thank-you page
 //   /api/warm      does nothing; pages call it so the function is ready
+//   /feeds/google.xml  the product feed for Google Shopping (feed.mjs)
 //   /api/etsy/...  connect the Etsy shop once, and check the sync (etsy.mjs)
 import { checkout } from '../lib/checkout.mjs';
 import { order } from '../lib/order.mjs';
 import { stock, stripeKey } from '../lib/stripe.mjs';
 import { callback, connect, status } from '../lib/etsy.mjs';
+import { googleFeed } from '../lib/feed.mjs';
 
 async function stockResponse() {
   let body = { sold: [], held: [] };
@@ -33,6 +35,7 @@ export default async (req) => {
   if (path === '/api/checkout') return checkout(req);
   if (path === '/api/order') return order(req);
   if (path === '/api/stock') return stockResponse();
+  if (path === '/feeds/google.xml') return googleFeed();
   if (path === '/api/etsy/connect') return connect(req);
   if (path === '/api/etsy/callback') return callback(req);
   if (path === '/api/etsy/status') return Response.json(await status(), { headers: { 'Cache-Control': 'no-store' } });
@@ -40,5 +43,5 @@ export default async (req) => {
 };
 
 export const config = {
-  path: ['/api/checkout', '/api/stock', '/api/order', '/api/warm', '/api/etsy/connect', '/api/etsy/callback', '/api/etsy/status'],
+  path: ['/api/checkout', '/api/stock', '/api/order', '/api/warm', '/api/etsy/connect', '/api/etsy/callback', '/api/etsy/status', '/feeds/google.xml'],
 };

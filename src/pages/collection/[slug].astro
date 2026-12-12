@@ -1,5 +1,6 @@
 ---
 import fullPhotos from '../../data/full-photos.json';
+import { sizeNote as sizeNoteOf } from '../../data/seo.mjs';
 import Base from '../../layouts/Base.astro';
 import ProductRail from '../../components/ProductRail.astro';
 import MobileBuyBar from '../../components/MobileBuyBar.astro';
@@ -27,15 +28,7 @@ const buyerWords = reviewsFor(piece.category);
 
 // What Google shows. The page itself keeps the simple name ("Mug"); the
 // search title adds the number, colours and size so no two pieces look alike.
-const sizeNote = (() => {
-  const t = piece.size ?? '';
-  const oz = t.match(/(\d+(?:\.\d+)?)\s*oz/i);
-  if (oz) return `${oz[1]} oz`;
-  const tall = t.match(/(\d+(?:\.\d+)?)\s*in\.?\s*tall/i);
-  if (tall) return `${tall[1]} in tall`;
-  const wide = t.match(/(\d+(?:\.\d+)?)\s*in\.?\s*(?:wide|opening)/i);
-  return wide ? `${wide[1]} in wide` : '';
-})();
+const sizeNote = sizeNoteOf(piece.size);
 const seoTitle = [`${piece.name} No. ${piece.number}`, piece.finish, sizeNote].filter(Boolean).join(', ');
 const seoDescription =
   `Handmade ${piece.name.toLowerCase()} in ${surface.name}: ${piece.finish.toLowerCase()}${sizeNote ? `, ${sizeNote}` : ''}. ` +
