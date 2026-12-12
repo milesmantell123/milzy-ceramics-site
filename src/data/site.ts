@@ -11,6 +11,11 @@ export const GA_MEASUREMENT_ID = 'GTM-KX4TMDXJ';
 // "HTML tag" verification method. Leave empty until you have one.
 export const SEARCH_CONSOLE_VERIFICATION = '';
 
+// Facebook (Meta) domain verification, for the Facebook and Instagram Shop.
+// In Meta Business Settings > Brand safety > Domains, add milzyceramics.com,
+// choose "Meta-tag verification" and paste only the content="..." value here.
+export const FACEBOOK_DOMAIN_VERIFICATION = '';
+
 export const INSTAGRAM = '';
 
 // Kit (kit.com) newsletter form. Signups go to Kit (the mailing list) and to

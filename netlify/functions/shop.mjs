@@ -4,7 +4,9 @@
 //   /api/stock     which pieces have sold, or are in someone's checkout
 //   /api/order     order details for the thank-you page
 //   /api/warm      does nothing; pages call it so the function is ready
+//   /api/meta-feed.csv  product feed for the Facebook and Instagram Shop
 import { checkout } from '../lib/checkout.mjs';
+import { metaFeed } from '../lib/feed.mjs';
 import { order } from '../lib/order.mjs';
 import { stock, stripeKey } from '../lib/stripe.mjs';
 
@@ -31,7 +33,8 @@ export default async (req) => {
   if (path === '/api/checkout') return checkout(req);
   if (path === '/api/order') return order(req);
   if (path === '/api/stock') return stockResponse();
+  if (path === '/api/meta-feed.csv') return metaFeed();
   return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 };
 
-export const config = { path: ['/api/checkout', '/api/stock', '/api/order', '/api/warm'] };
+export const config = { path: ['/api/checkout', '/api/stock', '/api/order', '/api/warm', '/api/meta-feed.csv'] };
