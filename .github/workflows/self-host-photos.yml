@@ -1,0 +1,48 @@
+# Copies piece photos from Etsy into the site (public/pieces/photos/) and
+# points src/data/pieces.json at the copies, so the site never depends on
+# Etsy's image servers. Runs on any branch except main whenever pieces.json
+# changes (for example after new pieces are imported), and commits the photos
+# back to that branch so they ship in the same pull request.
+name: Self-host piece photos
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - src/data/pieces.json
+      - scripts/self-host-photos.mjs
+      - .github/workflows/self-host-photos.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: self-host-photos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the image tool
+        run: npm install --no-save --no-audit --no-fund sharp@0.34
+      - name: Copy any Etsy photos into the site
+        run: node scripts/self-host-photos.mjs
+      - name: Commit the copies
+        run: |
+          git add public/pieces/photos src/data/pieces.json src/data/photo-sources.json
+          if git diff --cached --quiet; then
+            echo "Every photo is already on the site."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Copy piece photos from Etsy onto the site"
+          git push
