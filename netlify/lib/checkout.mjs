@@ -75,7 +75,9 @@ export async function checkout(req) {
     const session = await stripe('POST', '/v1/checkout/sessions', {
       mode: 'payment',
       line_items: pieces.map((p) => {
-        const image = p.images[0] ?? (p.cards[0] ? `${origin}${p.cards[0]}` : undefined);
+        // Our own JPEG card photo (Stripe shows it at checkout and on receipts).
+        const src = p.cards[0] ?? p.images[0];
+        const image = src ? new URL(src, origin).href : undefined;
         return {
           quantity: 1,
           price_data: {

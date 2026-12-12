@@ -8,6 +8,10 @@
 // a short form name ("Tall Mug", "Matcha Bowl") plus a named surface
 // ("Tidepool", "Oribe"). To rename a piece by hand, add it to
 // src/data/name-overrides.json and run the import again.
+//
+// The gallery photos come out as Etsy links. Push the result to a branch and
+// the "Self-host piece photos" GitHub Action copies them onto the site
+// (scripts/self-host-photos.mjs) and commits the copies to that branch.
 import fs from 'node:fs';
 import path from 'node:path';
 

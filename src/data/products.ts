@@ -123,7 +123,11 @@ export const ETSY_SHOP = 'https://www.etsy.com/shop/MilzyCeramics';
 
 export const formatPrice = (n: number) => `$${n.toLocaleString('en-US')}`;
 
-// The cover photo used on cards, with the Etsy copy as a fallback.
-export const cover = (p: Product, i = 0) => p.cards[i] ?? p.images[i]?.replace('il_1080xN', 'il_570xN');
+// Each gallery photo in public/pieces/photos/ has a 600px twin for phones
+// and thumbnails: photo.webp -> photo-600.webp.
+export const small = (src: string) => src.replace(/\.webp$/, '-600.webp');
+
+// The cover photo used on cards, with the gallery photo as a fallback.
+export const cover = (p: Product, i = 0) => p.cards[i] ?? (p.images[i] ? small(p.images[i]) : undefined);
 
 export const fullName = (p: Product) => `${p.name} in ${surfaceById[p.surface].name}`;
