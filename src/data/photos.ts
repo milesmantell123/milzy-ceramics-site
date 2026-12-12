@@ -1,15 +1,16 @@
 // Miles's own photographs, for the Learn articles.
 // `photo('mug-bone-3')` gives the full-size studio shot of a piece, with a
-// credit that links to it while it is for sale.
+// credit that links to it while it is for sale, and to similar pieces once
+// it has sold.
 import fullPhotos from './full-photos.json';
-import { products, formatPrice, fullName } from './products';
+import { products, formatPrice, fullName, categorySlug } from './products';
 
 export interface Photo {
   src: string;
   alt: string;
   width: number;
   height: number;
-  credit: { name: string; price: string | null; href: string } | null;
+  credit: { slug: string; name: string; price: string | null; href: string; similar: string } | null;
 }
 
 const photos = fullPhotos as Record<string, Record<string, string>>;
@@ -45,6 +46,14 @@ export const photo = (ref: string, n = 1, alt?: string): Photo => {
     alt: alt ?? (p ? `${fullName(p)}, soda fired stoneware by Milzy Ceramics` : ''),
     width: 1200,
     height: 1800,
-    credit: p ? { name: fullName(p), price: p.sold ? null : formatPrice(p.price), href: `/collection/${p.slug}/` } : null,
+    credit: p
+      ? {
+          slug: p.slug,
+          name: fullName(p),
+          price: p.sold ? null : formatPrice(p.price),
+          href: `/collection/${p.slug}/`,
+          similar: `/collection/?category=${categorySlug(p.category)}`,
+        }
+      : null,
   };
 };

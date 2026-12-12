@@ -127,8 +127,17 @@
   margin-left: 0.35rem;
 }
 .ahead__media figcaption a:hover,
-a.fig__credit:hover {
+.fig__credit a:hover {
   color: var(--rust);
+}
+.fig__credit a {
+  color: inherit;
+}
+.fig__credit .fig__similar,
+.prose--article .fig .fig__similar {
+  margin-left: 0.35rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* ---------- Body ---------- */

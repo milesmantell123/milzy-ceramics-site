@@ -5,6 +5,7 @@ import ProductRail from '../components/ProductRail.astro';
 import { available, products, categories, surfaces, ETSY_SHOP, cover, formatPrice } from '../data/products';
 import { articles } from '../data/articles';
 import { reviews, reviewStats, ETSY_REVIEWS_URL } from '../data/reviews';
+import { STUDIO_EMAIL } from '../data/site';
 const featured = reviews.filter((r) => r.featured);
 const rest = reviews.filter((r) => !r.featured);
 
@@ -41,15 +42,31 @@ const learnImages: Record<string, string> = {
   stoneware: '/images/studio/learn-stoneware.jpg',
 };
 
+// WebSite tells Google the site's name ("Milzy Ceramics", not the bare
+// domain) for search results; Organization gives it the maker's mark as logo.
 const schema = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'Milzy Ceramics',
-  url: 'https://milzyceramics.com',
-  description: 'Soda fired, wheel-thrown stoneware made by hand in Southern California.',
-  sameAs: [ETSY_SHOP],
-};
----
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': 'https://milzyceramics.com/#website',
+      name: 'Milzy Ceramics',
+      alternateName: 'Milzy',
+      url: 'https://milzyceramics.com/',
+      publisher: { '@id': 'https://milzyceramics.com/#org' },
+    },
+    {
+      '@type': 'Organization',
+      '@id': 'https://milzyceramics.com/#org',
+      name: 'Milzy Ceramics',
+      url: 'https://milzyceramics.com/',
+      logo: 'https://milzyceramics.com/icon-512.png',
+      email: STUDIO_EMAIL,
+      description: 'Soda fired, wheel-thrown stoneware made by hand in Southern California.',
+      sameAs: [ETSY_SHOP],
+    },
+  ],
+};---
 
 <Base schema={schema}>
   <section class="hero">

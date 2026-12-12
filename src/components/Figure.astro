@@ -2,7 +2,8 @@
 // A photograph inside a Learn article, with a caption.
 //
 // `photo` is a piece's slug (its full-size studio shot, credited with a link
-// to the piece while it is for sale) or the path of a studio photo listed in
+// to the piece while it is for sale, and to similar pieces once it has
+// sold; Base.astro updates this in the browser if it sold after the build) or the path of a studio photo listed in
 // src/data/photos.ts. Give two in `pair` to set them side by side.
 import { photo as getPhoto } from '../data/photos';
 
@@ -27,7 +28,7 @@ const credits = items.filter((it) => it.credit).map((it) => it.credit!);
     {
       items.map((it) =>
         it.credit?.price ? (
-          <a class="fig__frame" href={it.credit.href}>
+          <a class="fig__frame" href={it.credit.href} data-fig-piece={it.credit.slug}>
             <img src={it.src} alt={it.alt} width={it.width} height={it.height} loading="lazy" decoding="async" />
           </a>
         ) : (
@@ -46,11 +47,13 @@ const credits = items.filter((it) => it.credit).map((it) => it.credit!);
           <span class="fig__credits">
             {credits.map((c) =>
               c.price ? (
-                <a class="fig__credit" href={c.href}>
-                  {c.name} <span>{c.price}</span>
-                </a>
+                <span class="fig__credit" data-fig-piece={c.slug} data-similar={c.similar}>
+                  <a href={c.href}>{c.name} <span>{c.price}</span></a>
+                </span>
               ) : (
-                <span class="fig__credit">{c.name} <span>Sold</span></span>
+                <span class="fig__credit">
+                  {c.name} <span>Sold</span> <a class="fig__similar" href={c.similar}>Shop similar</a>
+                </span>
               ),
             )}
           </span>

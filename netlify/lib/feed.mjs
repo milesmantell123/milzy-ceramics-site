@@ -8,6 +8,7 @@ import fullPhotos from '../../src/data/full-photos.json' with { type: 'json' };
 import shop from '../../src/data/shop.json' with { type: 'json' };
 import { sizeNote } from '../../src/data/seo.mjs';
 import { stock, stripeKey } from './stripe.mjs';
+import { alert } from './alert.mjs';
 
 const SITE = 'https://milzyceramics.com';
 
@@ -123,7 +124,7 @@ export async function forSale() {
     try {
       ({ sold } = await stock());
     } catch (err) {
-      console.error(err);
+      await alert('feed', 'The Google Shopping feed could not check Stripe for sold pieces, so Google may briefly list a piece that has sold.', err);
     }
   }
   const gone = new Set(sold);

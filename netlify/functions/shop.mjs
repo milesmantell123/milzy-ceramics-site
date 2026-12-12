@@ -11,6 +11,7 @@ import { order } from '../lib/order.mjs';
 import { stock, stripeKey } from '../lib/stripe.mjs';
 import { callback, connect, status } from '../lib/etsy.mjs';
 import { googleFeed } from '../lib/feed.mjs';
+import { alert } from '../lib/alert.mjs';
 
 async function stockResponse() {
   let body = { sold: [], held: [] };
@@ -19,7 +20,7 @@ async function stockResponse() {
       const { sold, open } = await stock();
       body = { sold, held: [...new Set(open.flatMap((s) => s.slugs))] };
     } catch (err) {
-      console.error(err);
+      await alert('stock', 'The website could not ask Stripe which pieces have sold. Until this works, a piece sold in the last few days may still look available on the website.', err);
     }
   }
   return Response.json(body, {
