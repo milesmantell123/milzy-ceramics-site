@@ -1,0 +1,110 @@
+---
+// Where Kit sends new subscribers after they click "confirm" in the
+// welcome email. Kit form settings > Incentive > redirect to /welcome/.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ProductRail from '../components/ProductRail.astro';
+import { available } from '../data/products';
+
+const newest = available.slice(0, 10);
+---
+
+<Base title="Welcome to the studio" description="Thank you for joining the Milzy Ceramics list." noindex>
+  <PageHead
+    eyebrow="You're confirmed"
+    title="Welcome to the studio"
+    lede="Thank you for joining. You'll hear about each kiln opening first."
+  />
+
+  <section class="wrap welcome">
+    <img
+      class="welcome__image"
+      src="/images/studio/studio-tilt.jpg"
+      alt="A tilted cup with rust red soda fired clay, a carved panel and a green glazed interior"
+      width="900"
+      height="1125"
+      loading="eager"
+    />
+    <div class="welcome__text">
+      <p class="lede">
+        I'm Miles. I make every piece here by myself in a small studio in Southern California:
+        thrown on the wheel, often cut into facets while the clay is soft, then fired to cone 10
+        in a soda kiln.
+      </p>
+      <p class="quote">&ldquo;Half me, half accident.&rdquo;</p>
+      <p>
+        The form, the cuts and the glaze are my decisions. The rust, the flashing and the drips
+        are the fire's reply. Nothing is repeated, so when a piece is gone, it's gone. That's why
+        the list hears first.
+      </p>
+      <h2 class="eyebrow">What to expect</h2>
+      <ul class="expect">
+        <li><strong>Kiln openings.</strong> A short note when new work comes out of the fire, before it goes on sale.</li>
+        <li><strong>The occasional story.</strong> How a firing went, what's on the wheel, and how soda firing works.</li>
+        <li><strong>Nothing else.</strong> A few emails a season. Unsubscribe in one click whenever you like.</li>
+      </ul>
+      <div class="actions">
+        <a href="/collection/" class="button button--solid">See the current pieces</a>
+        <a href="/learn/soda-firing/" class="link">How soda firing works</a>
+      </div>
+    </div>
+  </section>
+
+  <ProductRail title="On the shelf now" pieces={newest} href="/collection/" />
+  <div style="height: clamp(4rem, 10vw, 8rem)"></div>
+</Base>
+
+<style>
+  .welcome {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2.5rem, 7vw, 7rem);
+    padding-bottom: clamp(4rem, 10vw, 8rem);
+    align-items: start;
+  }
+  .welcome__image {
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+  .welcome__text .lede {
+    margin-bottom: 2rem;
+  }
+  .quote {
+    font-family: var(--serif);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    color: var(--rust);
+    margin: 0 0 1.5rem;
+  }
+  .welcome__text h2 {
+    margin-top: 2.5rem;
+  }
+  .expect {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .expect li {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--stone);
+  }
+  .expect strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    margin-top: 2.5rem;
+  }
+  @media (max-width: 860px) {
+    .welcome {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
