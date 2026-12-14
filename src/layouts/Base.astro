@@ -68,7 +68,6 @@ const ogImage = new URL(image ?? '/images/share.jpg', Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
 
-    <link rel="preconnect" href="https://i.etsystatic.com" />
 
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
 
