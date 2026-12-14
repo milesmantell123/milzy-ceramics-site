@@ -6,9 +6,10 @@
 name: Article release (Tue and Fri)
 
 on:
-  schedule:
-    # 15:00 UTC on Tuesdays and Fridays = 7 AM in California (8 AM in summer time).
-    - cron: '0 15 * * 2,5'
+  # Schedule paused while the articles are rewritten (each rebuild uses Netlify
+  # credits). To resume, add back:
+  # schedule:
+  #   - cron: '0 15 * * 2,5'
   workflow_dispatch:
 
 jobs:
