@@ -34,11 +34,16 @@ node scripts/import-etsy.mjs path/to/listings-full.json path/to/photo-folder
 
 It keeps active and sold listings, gives each a short website name ("Tall Mug", "Matcha Bowl") and a named surface (Ember, Bone, Char, Ash, Oribe, Cobalt, Tidepool), and copies the first two photos of each into `public/pieces/`. To rename a piece by hand, add it to `src/data/name-overrides.json`, keyed by Etsy listing id, for example `{ "4605252088": { "name": "Footed Mug" } }`, then run the import again.
 
-Card photos are served from the site. The larger gallery photos on each piece page come from Etsy's image server.
 
 ### Newsletter
 
-Paste a signup form address (Buttondown, Kit or Mailchimp) into `NEWSLETTER_ACTION` in `src/components/Footer.astro` and the footer shows an email signup. Until then it links to the Etsy shop.
+Signups go to Kit (form id in `src/data/site.ts`) with a backup copy in Netlify Forms. New subscribers get the welcome email from `netlify/functions/submission-created.mjs` through Resend.
+
+## Alerts and automatic updates
+
+- **Alerts:** if the Etsy sync, the Stripe stock check, a checkout or the Google feed fails, `netlify/lib/alert.mjs` emails the studio through Resend (needs `RESEND_API_KEY`; at most one email per problem every 12 hours).
+- **Sold pieces:** every Netlify build reads `/api/stock` (`src/data/live-sold.mjs`), so pieces sold on the site or on Etsy show as sold in the built pages. The Etsy sync asks for a rebuild when the sold list changes, if `NETLIFY_BUILD_HOOK` is set in Netlify's environment variables. Between builds, pages mark sold pieces in the browser.
+- **Etsy connection:** `/api/etsy/connect` only works while the shop isn't connected, and only the shop owner's Etsy account is accepted.
 
 ## Hosting
 

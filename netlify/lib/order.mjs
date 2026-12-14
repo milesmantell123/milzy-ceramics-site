@@ -1,6 +1,7 @@
 // The thank-you page asks here for the buyer's order details, using the
 // checkout id Stripe adds to the link. Only finished checkouts from the
 // last week are shown, and only to someone holding that long random id.
+import { alert } from './alert.mjs';
 import { findPiece, sessionSlugs, stripe, stripeKey } from './stripe.mjs';
 
 const WEEK = 7 * 24 * 60 * 60;
@@ -51,7 +52,8 @@ export async function order(req) {
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (err) {
-    console.error(err);
+    if (/^Stripe 404/.test(err?.message)) return none(); // a made-up or mistyped order link
+    await alert('order', 'A buyer finished paying but the thank-you page could not load their order details from Stripe. The payment itself went through; check Stripe for the order.', err);
     return none();
   }
 }

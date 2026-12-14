@@ -1,7 +1,8 @@
 // Every piece on the site. The list itself lives in pieces.json, which is
 // made from the Etsy shop by scripts/import-etsy.mjs. Card photos are in
-// public/pieces/; the larger gallery photos are served by Etsy.
+// public/pieces/.
 import pieces from './pieces.json';
+import { liveSold } from './live-sold.mjs';
 
 export type Category = 'Mugs' | 'Cups & Tea' | 'Bowls' | 'Vases & Jars' | 'Objects';
 export type SurfaceId = 'ember' | 'bone' | 'char' | 'ash' | 'oribe' | 'cobalt' | 'tidepool';
@@ -112,9 +113,10 @@ export const categories: { name: Category; slug: string; blurb: string }[] = [
 
 export const categorySlug = (c: Category) => categories.find((x) => x.name === c)!.slug;
 
-// Newest first, with sold pieces last.
+// Newest first, with sold pieces last. A piece counts as sold if it is
+// marked sold in pieces.json or the live shop says it has sold since.
 export const products: Product[] = (pieces as Product[])
-  .slice()
+  .map((p) => (!p.sold && liveSold.has(p.slug) ? { ...p, sold: true } : p))
   .sort((a, b) => Number(a.sold) - Number(b.sold) || b.created - a.created || b.id - a.id);
 
 export const available = products.filter((p) => !p.sold);
