@@ -65,6 +65,9 @@ const second = cover(piece, 1);
     height: 100%;
     object-fit: cover;
     transition: opacity 0.45s ease, transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+    /* Taps and long presses go to the link, not the photo. */
+    pointer-events: none;
+    -webkit-user-drag: none;
   }
   .card__alt {
     opacity: 0;
@@ -92,8 +95,12 @@ const second = cover(piece, 1);
     opacity: 0;
     transition: opacity 0.3s ease;
   }
-  .card:hover .card__badge--one {
-    opacity: 1;
+  /* Hover effects only for a mouse. On a phone, iOS treats a hover change as
+     the first tap, so the card would need a second tap to open the piece. */
+  @media (hover: hover) {
+    .card:hover .card__badge--one {
+      opacity: 1;
+    }
   }
   .card__meta {
     display: flex;
