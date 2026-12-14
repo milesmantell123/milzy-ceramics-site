@@ -36,11 +36,23 @@ export const articles: ArticleEntry[] = [
   {
     slug: 'soda-firing',
     hero: '/images/studio/learn-soda.jpg',
-    title: 'What the fire does',
-    subtitle: 'Soda firing, explained',
+    title: 'What is soda firing?',
+    subtitle: 'Soda-fired pottery, explained',
+    seoTitle: 'What Is Soda Firing? Soda-Fired Pottery and Ceramics Explained',
     summary:
-      'How a cloud of vaporised soda turns bare clay into glaze, and why no two pieces from the same kiln ever look alike.',
-    minutes: 6,
+      'How a cloud of vaporised soda turns bare clay into glaze, what soda-fired ceramics look like, and why no two pieces from the same kiln are alike.',
+    description:
+      'What is soda firing? A potter explains how soda-fired ceramics are made, what the orange flashing and glassy surface come from, soda vs salt and wood firing, and how to care for it.',
+    short:
+      'Soda firing is a way of firing pottery where soda ash is sprayed into a kiln at its hottest, around 2,350\u00b0F. The soda turns to vapour, rides the flame through the kiln, and melts into the clay surface as a thin glaze, leaving glossy patches and warm orange flashing wherever the fire reached. No two soda-fired pieces come out alike.',
+    minutes: 8,
+    faqs: [
+      { q: 'What is soda firing?', a: 'A high-temperature firing in which soda ash (sodium carbonate) or baking soda is introduced into the kiln near its peak temperature. The vapour reacts with the silica in the clay to form a thin, glassy glaze, unevenly, wherever the flame carries it.' },
+      { q: 'What does soda-fired pottery look like?', a: 'Glossy, orange-peel textured patches where soda landed thickly, warm orange and rust flashing on bare clay, and drier, paler areas where the flame did not reach. The pattern follows the path of the fire, so every piece is different.' },
+      { q: 'What is the difference between salt and soda firing?', a: 'Both add sodium to a hot kiln to glaze the clay. Salt firing uses common salt and gives off chlorine fumes. Soda firing uses sodium carbonate or bicarbonate, which avoids those fumes and tends to give a softer, more varied surface.' },
+      { q: 'Is soda-fired pottery food safe?', a: 'Soda-fired stoneware is fired to around cone 10, which makes the clay dense and the surface well melted. Pieces are food safe when the maker uses stable, lead-free glazes on surfaces food touches. Every Milzy Ceramics piece is food, dishwasher and microwave safe.' },
+      { q: 'Why is soda-fired pottery more expensive?', a: 'The firings are long and hands-on, a potter has to watch and feed the kiln for many hours, and results are unpredictable, so some pieces do not come out well enough to sell. Every successful piece is one of a kind.' },
+    ],
   },
   {
     slug: 'faceting',
