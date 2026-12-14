@@ -23,11 +23,32 @@ export const listingId = (piece) => (String(piece.etsy ?? '').match(/listing\/(\
 const b64url = (buf) => Buffer.from(buf).toString('base64url');
 const callbackUrl = (req) => `${new URL(req.url).origin}/api/etsy/callback`;
 
+// Etsy's servers sometimes answer with a brief "Server Error" (a 5xx) or
+// "slow down" (429). Those pass in seconds, so try again a couple of times
+// before giving up. Any other answer comes back straight away.
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const retryDelays = () => globalThis.__etsyTestRetryDelays ?? [2000, 5000]; // test hook
+
+async function fetchWithRetry(url, init) {
+  const delays = retryDelays();
+  for (let attempt = 0; ; attempt++) {
+    let res;
+    try {
+      res = await fetch(url, init);
+    } catch (err) {
+      if (attempt >= delays.length) throw err; // network hiccup
+    }
+    if (res && res.status < 500 && res.status !== 429) return res;
+    if (attempt >= delays.length) return res;
+    await wait(delays[attempt]);
+  }
+}
+
 async function etsy(method, path, { token, body } = {}) {
   const headers = { 'x-api-key': apiKey() };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body) headers['Content-Type'] = 'application/x-www-form-urlencoded';
-  const res = await fetch(`${API}${path}`, { method, headers, body: body ? new URLSearchParams(body) : undefined });
+  const res = await fetchWithRetry(`${API}${path}`, { method, headers, body: body ? new URLSearchParams(body) : undefined });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(`Etsy ${res.status} ${path}: ${data.error ?? JSON.stringify(data).slice(0, 200)}`);
   return data;
@@ -108,7 +129,7 @@ async function accessToken() {
   const t = await store().get('tokens', { type: 'json' });
   if (!t || t.broken) return null;
   if (Date.now() < t.expires) return t.access;
-  const res = await fetch(`${API}/public/oauth/token`, {
+  const res = await fetchWithRetry(`${API}/public/oauth/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'refresh_token', client_id: process.env.ETSY_API_KEY, refresh_token: t.refresh }),
@@ -117,7 +138,10 @@ async function accessToken() {
   if (!res.ok) {
     // A refused refresh token means the connection is gone for good: let
     // /api/etsy/connect work again so Miles can reconnect.
-    if (res.status === 400 || res.status === 401) await store().setJSON('tokens', { ...t, broken: true });
+    if (res.status === 400 || res.status === 401) {
+      await store().setJSON('tokens', { ...t, broken: true });
+      throw Object.assign(new Error(`Etsy refused the saved connection: ${data.error_description ?? data.error ?? res.status}`), { disconnected: true });
+    }
     throw new Error(`Etsy token refresh failed: ${data.error_description ?? data.error ?? res.status}`);
   }
   await saveTokens(data);

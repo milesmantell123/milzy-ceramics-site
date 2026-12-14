@@ -1,6 +1,9 @@
 // Every 10 minutes: turn off Etsy listings for pieces sold on the site, and
 // note pieces that sold on Etsy so the site shows them as sold. Anything
-// that goes wrong is emailed to the studio (see lib/alert.mjs).
+// that goes wrong is emailed to the studio (see lib/alert.mjs), but only once
+// it has failed 3 runs in a row (about 30 minutes): Etsy has short outages
+// that fix themselves, and those aren't worth an email. A lost Etsy
+// connection is emailed straight away, since only Miles can fix it.
 //
 // When the list of sold pieces changes, it also asks Netlify to rebuild the
 // site, so pages, article captions and Google's data show the piece as sold
@@ -17,6 +20,7 @@ export default async () => {
     const { sold } = stripeKey() ? await siteStock() : { sold: [] };
     const result = await sync(sold);
     console.log(JSON.stringify(result));
+    await getStore('etsy-sync').delete('failures');
     await rebuildIfSoldChanged([...sold, ...(result.etsySold ?? [])]);
     if (!result.connected && result.log.length) {
       await alert(
@@ -26,13 +30,37 @@ export default async () => {
       );
     }
   } catch (err) {
+    if (err?.disconnected) {
+      await alert(
+        'etsy-disconnected',
+        'Etsy is no longer connected to the website. Until you reconnect, a piece sold on the website stays listed on Etsy. To fix it, sign in to Etsy, then open https://milzyceramics.com/api/etsy/connect and press Allow.',
+        err,
+      );
+      return;
+    }
+    const failures = await countFailure();
+    console.error(`Etsy sync failed (${failures} in a row)`, err);
+    if (failures < ALERT_AFTER) return;
     await alert(
       'etsy-sync',
-      'The Etsy sync failed. Until it works again, a piece sold on the website stays listed on Etsy, and an Etsy sale does not show as sold on the website.',
+      'The Etsy sync has been failing for over 30 minutes. Until it works again, a piece sold on the website stays listed on Etsy, and an Etsy sale does not show as sold on the website.',
       err,
     );
   }
 };
+
+const ALERT_AFTER = 3; // failed runs in a row before emailing
+
+async function countFailure() {
+  try {
+    const store = getStore('etsy-sync');
+    const n = ((await store.get('failures', { type: 'json' })) ?? 0) + 1;
+    await store.setJSON('failures', n);
+    return n;
+  } catch {
+    return ALERT_AFTER; // can't keep count, so don't stay quiet
+  }
+}
 
 async function rebuildIfSoldChanged(list) {
   const hook = process.env.NETLIFY_BUILD_HOOK;
