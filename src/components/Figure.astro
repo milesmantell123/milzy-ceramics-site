@@ -20,45 +20,35 @@ interface Props {
 
 const { photo, n = 1, pair, alt, caption, size = 'text' } = Astro.props;
 const items = pair ? pair.map((s) => getPhoto(s)) : [getPhoto(photo!, n, alt)];
-const credits = items.filter((it) => it.credit).map((it) => it.credit!);
 ---
 
 <figure class:list={['fig', pair ? 'fig--pair' : `fig--${size}`, { 'fig--free': !pair && items[0].width >= items[0].height }]}>
   <div class="fig__frames">
     {
-      items.map((it) =>
-        it.credit?.price ? (
-          <a class="fig__frame" href={it.credit.href} data-fig-piece={it.credit.slug}>
-            <img src={it.src} alt={it.alt} width={it.width} height={it.height} loading="lazy" decoding="async" />
-          </a>
-        ) : (
-          <div class="fig__frame">
-            <img src={it.src} alt={it.alt} width={it.width} height={it.height} loading="lazy" decoding="async" />
-          </div>
-        ),
-      )
+      items.map((it) => (
+        <div class="fig__item">
+          {it.credit?.price ? (
+            <a class="fig__frame" href={it.credit.href} data-fig-piece={it.credit.slug}>
+              <img src={it.src} alt={it.alt} width={it.width} height={it.height} loading="lazy" decoding="async" />
+            </a>
+          ) : (
+            <div class="fig__frame">
+              <img src={it.src} alt={it.alt} width={it.width} height={it.height} loading="lazy" decoding="async" />
+            </div>
+          )}
+          {it.credit &&
+            (it.credit.price ? (
+              <span class="fig__credit" data-fig-piece={it.credit.slug} data-similar={it.credit.similar}>
+                <a href={it.credit.href}>{it.credit.name} <span>{it.credit.price}</span></a>
+              </span>
+            ) : (
+              <span class="fig__credit">
+                {it.credit.name} <span>Sold</span> <a class="fig__similar" href={it.credit.similar}>Shop similar</a>
+              </span>
+            ))}
+        </div>
+      ))
     }
   </div>
-  {
-    (caption || credits.length > 0) && (
-      <figcaption>
-        {caption && <span class="fig__cap">{caption}</span>}
-        {credits.length > 0 && (
-          <span class="fig__credits">
-            {credits.map((c) =>
-              c.price ? (
-                <span class="fig__credit" data-fig-piece={c.slug} data-similar={c.similar}>
-                  <a href={c.href}>{c.name} <span>{c.price}</span></a>
-                </span>
-              ) : (
-                <span class="fig__credit">
-                  {c.name} <span>Sold</span> <a class="fig__similar" href={c.similar}>Shop similar</a>
-                </span>
-              ),
-            )}
-          </span>
-        )}
-      </figcaption>
-    )
-  }
+  {caption && <figcaption>{caption}</figcaption>}
 </figure>
