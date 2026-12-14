@@ -389,31 +389,24 @@ a.fig__frame:hover img {
 .fig--pair .fig__frames {
   grid-template-columns: 1fr 1fr;
 }
-.fig--pair figcaption,
-.fig--wide figcaption {
-  max-width: var(--measure);
-  margin-left: auto;
-  margin-right: auto;
-}
+/* Every photo reads the same way: the piece's name and price sit under
+   its own photo, and any description runs underneath, all left-aligned. */
 .fig figcaption {
   font-family: var(--sans);
   font-size: 0.82rem;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.3rem 1.5rem;
+  margin-top: 0.6rem;
   text-wrap: pretty;
 }
-.fig__cap {
-  flex: 1 1 18rem;
-  font-style: normal;
+.fig__item {
+  min-width: 0;
 }
-.fig__credits {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.15rem;
-  white-space: nowrap;
+.fig__item .fig__credit {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  margin-top: 0.6rem;
 }
 .prose--article .fig a {
   text-decoration: none;
@@ -652,17 +645,22 @@ a.fig__frame:hover img {
   .fig--text .fig__frames {
     max-width: none;
   }
-  .fig figcaption {
+  .fig figcaption,
+  .fig--text .fig__credit,
+  .fig--wide .fig__credit {
     padding: 0 var(--gutter);
   }
   .fig--pair .fig__frames {
     gap: 0.35rem;
   }
+  .fig--pair .fig__item:first-child .fig__credit {
+    padding-left: var(--gutter);
+  }
+  .fig--pair .fig__item:last-child .fig__credit {
+    padding-right: var(--gutter);
+  }
   .fig--wide img {
     aspect-ratio: 4 / 5;
-  }
-  .fig__credits {
-    align-items: flex-start;
   }
   .prose--article {
     font-size: 1.15rem;
