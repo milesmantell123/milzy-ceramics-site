@@ -118,8 +118,7 @@ export const articles: ArticleEntry[] = [
     minutes: 4,
   },
 
-  // Buyer questions. ON HOLD (2099-12-31) while they are rewritten with Miles;
-  // set real dates when he approves the new versions.
+  // Buyer questions. All 11 released together on 2026-12-14 (Miles's choice).
   {
     slug: 'is-handmade-pottery-food-safe',
     hero: 'mug-bone-3',
@@ -131,7 +130,7 @@ export const articles: ArticleEntry[] = [
     description:
       'Is handmade pottery safe to eat and drink from? A potter explains lead in glazes, why firing temperature matters, and four questions to ask before you buy.',
     minutes: 6,
-    published: '2099-12-31',
+    published: '2026-12-14',
     faqs: [
       { q: 'Is handmade pottery safe to drink from?', a: 'Yes, when it is made with a stable, lead-free glaze and fired to the right temperature. High-fired stoneware and porcelain from a potter who can tell you what is in the glaze is as safe as any tableware.' },
       { q: 'Does handmade pottery have lead in it?', a: 'Most modern studio pottery in the US is lead free. Lead is mainly a concern with some old, imported, low-fired or decorative pottery. The simplest way to know is to ask the potter whether their glazes contain lead.' },
@@ -152,7 +151,7 @@ export const articles: ArticleEntry[] = [
     description:
       'Can handmade pottery go in the dishwasher or microwave? How to tell before you buy, why some mugs get hot in the microwave, and how to make them last.',
     minutes: 5,
-    published: '2099-12-31',
+    published: '2026-12-14',
     faqs: [
       { q: 'Can handmade mugs go in the dishwasher?', a: 'High-fired stoneware and porcelain mugs usually can, if the maker says so. Over many years a dishwasher can slowly dull a glaze, so hand washing the pieces you love most keeps them looking new longest.' },
       { q: 'Why does my mug get hot in the microwave?', a: 'The clay is absorbing moisture, or the glaze contains a lot of metal. Low-fired, porous clay heats up because of the water inside it. Well-fired stoneware absorbs almost nothing and behaves much like a shop-bought mug.' },
@@ -171,7 +170,7 @@ export const articles: ArticleEntry[] = [
     description:
       'Why is handmade pottery so expensive? A potter walks through every step of making a mug, the losses in the kiln, and what you get for the price.',
     minutes: 5,
-    published: '2099-12-31',
+    published: '2026-12-14',
     faqs: [
       { q: 'Why is handmade pottery so expensive?', a: 'Each piece is formed, trimmed, handled, glazed and fired by hand over several weeks, some pieces are lost in drying and firing, and high-temperature firing uses a lot of fuel. You are paying for skilled hours and a one-of-one object.' },
       { q: 'How much does a handmade mug cost?', a: 'Handmade mugs from independent potters commonly cost between about $40 and $100, depending on size, technique and firing. Wood and soda fired work often sits at the higher end because the firings are long and unpredictable.' },
@@ -189,7 +188,7 @@ export const articles: ArticleEntry[] = [
     description:
       'Choosing a matcha bowl (chawan)? What size to buy, wide vs tall shapes, spouts, the best material, and whether matcha bowls are dishwasher safe.',
     minutes: 5,
-    published: '2099-12-31',
+    published: '2026-12-14',
     faqs: [
       { q: 'Do you need a matcha bowl?', a: 'Not strictly, but it helps. A matcha bowl gives the bamboo whisk room to move, which makes smooth, frothy tea much easier than in a mug.' },
       { q: 'What size should a matcha bowl be?', a: 'Traditional chawan are around 4.5 to 5 inches across and about 3 inches tall. For matcha lattes, choose one that holds at least 8 ounces so there is room for milk.' },
@@ -208,7 +207,7 @@ export const articles: ArticleEntry[] = [
     description:
       'Fine lines in your mug glaze? What crazing is, how it differs from crackle glaze and a real crack, whether crazed pottery is safe, and how to care for it.',
     minutes: 5,
-    published: '2099-12-31',
+    published: '2026-12-14',
     faqs: [
       { q: 'What is crazing in pottery?', a: 'Crazing is a network of fine lines in the glaze, caused when the glaze shrinks more than the clay as a pot cools. The lines are in the glaze only, and the clay underneath is usually sound.' },
       { q: 'Is crazed pottery safe to drink from?', a: 'On dense, high-fired stoneware or porcelain that is washed in hot water, crazing is mainly a cleanliness consideration. On porous low-fired pottery, liquid can seep in, so those pieces are better kept for decoration. Retire any piece whose lines stain dark or smell after washing.' },
@@ -226,7 +225,7 @@ export const articles: ArticleEntry[] = [
     description:
       'Can stoneware go in the oven? Yes, with a few rules. How thermal shock cracks pottery and how to go from fridge to oven to table safely.',
     minutes: 4,
-    published: '2099-12-31',
+    published: '2026-12-14',
     faqs: [
       { q: 'Can stoneware go in the oven?', a: 'Yes, if the maker says it is oven safe. Stoneware is fired far hotter than any home oven. The risk is sudden temperature change, so start with the dish at room temperature.' },
       { q: 'Can stoneware go from the fridge to the oven?', a: 'Not directly. Let it sit out for 20 to 30 minutes first, and avoid putting a cold dish into a very hot oven.' },
@@ -245,7 +244,7 @@ export const articles: ArticleEntry[] = [
     description:
       'Handmade pottery gift ideas for coffee and tea lovers, cooks and hosts, plus why pottery is the traditional 9th anniversary gift and mistakes to avoid.',
     minutes: 4,
-    published: '2099-12-31',
+    published: '2026-12-14',
     faqs: [
       { q: 'What is the 9th anniversary gift?', a: 'Pottery is the traditional ninth wedding anniversary gift, sometimes paired with willow. A pair of handmade mugs or cups is a classic choice.' },
       { q: 'What is a good pottery gift for someone who has everything?', a: 'A vase. It needs no sizing, fits any home, and a handmade one is impossible to duplicate.' },
@@ -263,7 +262,7 @@ export const articles: ArticleEntry[] = [
     description:
       'Stoneware vs ceramic vs porcelain: durability, safety, weight, dishwasher and microwave use compared, and which to choose for everyday mugs and dishes.',
     minutes: 5,
-    published: '2099-12-31',
+    published: '2026-12-14',
     faqs: [
       { q: 'Is stoneware the same as ceramic?', a: 'Stoneware is a type of ceramic. Ceramic is the umbrella term for fired clay, which includes earthenware, stoneware and porcelain.' },
       { q: 'Which is more durable, stoneware or porcelain?', a: 'Both are far tougher than earthenware. Stoneware’s thicker walls make it the most forgiving of everyday knocks. Porcelain is very hard but thin rims can chip.' },
@@ -281,7 +280,7 @@ export const articles: ArticleEntry[] = [
     description:
       'How to tell handmade pottery from mass-produced: check the foot, throwing lines, seams, handle, glaze and weight, and what to ask the maker.',
     minutes: 4,
-    published: '2099-12-31',
+    published: '2026-12-14',
     faqs: [
       { q: 'How can you tell if pottery is handmade?', a: 'Look at the foot for trimming marks and a maker’s mark, feel for throwing lines inside, check for mould seams, and compare pieces: handmade ones vary slightly in size, weight and glaze.' },
       { q: 'What is slip cast pottery?', a: 'Pottery made by pouring liquid clay into a plaster mould. It produces identical pieces and is how most factory ceramics are made.' },
@@ -299,7 +298,7 @@ export const articles: ArticleEntry[] = [
     description:
       'Remove coffee and tea stains from ceramic mugs with baking soda, an oxygen soak or vinegar. What works, what damages glaze, and how to prevent stains.',
     minutes: 4,
-    published: '2099-12-31',
+    published: '2026-12-14',
     faqs: [
       { q: 'How do you get coffee stains out of a ceramic mug?', a: 'Rub the inside with a paste of baking soda and a little water, leave it a few minutes, then rinse. For heavy stains, soak overnight in hot water with an oxygen-based cleaner or a denture tablet.' },
       { q: 'Does vinegar clean coffee stains?', a: 'Vinegar is best for chalky white mineral film from hard water. For brown coffee and tea stains, baking soda or an oxygen soak works better.' },
@@ -317,7 +316,7 @@ export const articles: ArticleEntry[] = [
     description:
       'How to choose a vase for flowers: the height rule florists use, opening sizes, which shapes suit tulips, branches and bunches, and does ceramic hold water.',
     minutes: 4,
-    published: '2099-12-31',
+    published: '2026-12-14',
     faqs: [
       { q: 'How tall should flowers be compared to the vase?', a: 'A common rule is that flowers should stand about one and a half to two times the height of the vase.' },
       { q: 'Do ceramic vases hold water?', a: 'Glazed or high-fired stoneware vases hold water. Low-fired unglazed pottery can slowly seep, so test it on a plate first and use a felt pad on wood.' },
