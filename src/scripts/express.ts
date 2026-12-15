@@ -64,7 +64,7 @@ export async function mountExpress(o: Options) {
     buttonHeight: 52,
     buttonType: { applePay: 'buy', googlePay: 'buy' },
     buttonTheme: { applePay: 'black', googlePay: 'black' },
-    layout: { maxColumns: 1, maxRows: 2, overflow: 'never' },
+    layout: { maxColumns: 1, overflow: 'never' },
     // Only the two wallets on the live site. Test previews also show Link,
     // so a payment can be tried on a computer with no wallet set up.
     paymentMethods: {
