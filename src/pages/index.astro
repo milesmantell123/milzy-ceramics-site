@@ -66,7 +66,9 @@ const schema = {
       sameAs: [ETSY_SHOP],
     },
   ],
-};---
+};
+import UnderTheCloth from '../components/UnderTheCloth.astro';
+---
 
 <Base schema={schema}>
   <section class="hero">
@@ -279,6 +281,8 @@ const schema = {
       </div>
     </div>
   </section>
+
+  <UnderTheCloth />
 
   <section class="section words">
     <div class="wrap">
