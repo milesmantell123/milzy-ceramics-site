@@ -55,6 +55,34 @@ import PageHead from '../components/PageHead.astro';
 </Base>
 
 <script>
+  import { MERCHANT_CENTER_ID } from '../data/site';
+  import shop from '../data/shop.json';
+
+  // Google Customer Reviews: Google offers the buyer an optional survey about
+  // the order, emailed after it should have arrived. Shown once per order.
+  function offerReviewSurvey(o: { order: string; email: string }) {
+    if (!MERCHANT_CENTER_ID || !o.email || localStorage.getItem(`gcr-${o.order}`)) return;
+    localStorage.setItem(`gcr-${o.order}`, '1');
+    const arrives = new Date(Date.now() + (shop.shipping.maxDays + 2) * 86400000).toISOString().slice(0, 10);
+    (window as any).renderOptIn = () => {
+      const gapi = (window as any).gapi;
+      gapi.load('surveyoptin', () => {
+        gapi.surveyoptin.render({
+          merchant_id: Number(MERCHANT_CENTER_ID),
+          order_id: o.order,
+          email: o.email,
+          delivery_country: 'US',
+          estimated_delivery_date: arrives,
+          opt_in_style: 'BOTTOM_LEFT_DIALOG',
+        });
+      });
+    };
+    const tag = document.createElement('script');
+    tag.src = 'https://apis.google.com/js/platform.js?onload=renderOptIn';
+    tag.async = true;
+    document.head.append(tag);
+  }
+
   type Order = {
     found: boolean;
     order: string;
@@ -102,7 +130,7 @@ import PageHead from '../components/PageHead.astro';
             value: o.amounts.total,
             shipping: o.amounts.shipping,
             tax: o.amounts.tax,
-            items: o.pieces.map((p) => ({ item_id: p.number, item_name: p.name, price: p.price })),
+            items: o.pieces.map((p) => ({ item_id: `MILZY-${p.number}`, item_name: p.name, price: p.price })),
           });
         }
         set('subtotal', money(o.amounts.subtotal));
@@ -120,6 +148,7 @@ import PageHead from '../components/PageHead.astro';
           box.querySelector<HTMLElement>('[data-row="ship"]')!.hidden = true;
         }
         box.hidden = false;
+        offerReviewSurvey(o);
       })
       .catch(() => {});
   }
