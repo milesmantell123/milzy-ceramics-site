@@ -13,7 +13,8 @@
 export type ExpressPiece = { slug: string; name: string; price: number };
 
 type Options = {
-  // Where the buttons go. Starts hidden; shown once a wallet is ready.
+  // Where the buttons go. Must be visible (not hidden) while Stripe loads;
+  // it is hidden again if this device has no wallet.
   mount: HTMLElement;
   // The pieces being bought, read fresh each time (the bag can change).
   pieces: () => ExpressPiece[];
@@ -99,6 +100,7 @@ export async function mountExpress(o: Options) {
   ece.on('ready', ({ availablePaymentMethods }: any) => {
     const shown = !!availablePaymentMethods && Object.values(availablePaymentMethods).some(Boolean);
     o.mount.hidden = !shown;
+    o.mount.classList.toggle('is-shown', shown);
     o.onReady?.(shown);
   });
 

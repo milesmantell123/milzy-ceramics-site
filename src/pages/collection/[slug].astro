@@ -158,7 +158,7 @@ const schema = {
               data-image={cover(piece)}
               data-url={`/collection/${piece.slug}/`}
             >Add to bag &middot; {formatPrice(piece.price)}</button>
-            <div class="express" data-express hidden></div>
+            <div class="express" data-express></div>
             <form method="post" action="/api/checkout" data-buy-form>
               <input type="hidden" name="slug" value={piece.slug} />
               <button type="submit" class="button buy-now" data-wallet-label="Pay by card instead">Buy now</button>
@@ -551,10 +551,11 @@ const schema = {
     font-weight: 500;
   }
   /* Apple Pay / Google Pay, under Add to bag. Stripe draws the button. */
-  .express {
+  .express.is-shown {
     margin-top: 0.6rem;
-    min-height: 52px;
   }
+  /* Stripe only reports which wallets work once its button is on screen,
+     so the box starts visible (and empty) and is hidden if none do. */
   /* With a wallet button showing, Buy now steps back to a quiet text link. */
   .has-wallet .buy-now {
     margin-top: 0.35rem;

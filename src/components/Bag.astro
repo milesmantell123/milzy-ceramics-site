@@ -36,7 +36,7 @@ const freeShipping = shop.shipping.price === 0;
       <input type="hidden" name="from" value="" data-bag-from />
       <button type="submit" class="button button--solid bag-panel__checkout" data-bag-checkout>Check out</button>
     </form>
-    <div class="bag-panel__express" data-bag-express hidden></div>
+    <div class="bag-panel__express" data-bag-express></div>
     <p class="bag-panel__small">Secure checkout by Stripe: card, Apple Pay or Google Pay. Every piece is one of one, and card checkout holds it for you for 30 minutes while you pay.</p>
   </footer>
 
@@ -488,10 +488,11 @@ const freeShipping = shop.shipping.price === 0;
     font-size: 1rem;
     font-weight: 500;
   }
-  .bag-panel__express {
+  .bag-panel__express.is-shown {
     margin-top: 0.6rem;
-    min-height: 52px;
   }
+  /* Stripe only reports which wallets work once its button is on screen,
+     so the box starts visible (and empty) and is hidden if none do. */
   .bag-panel__checkout:disabled {
     opacity: 0.7;
     cursor: progress;
