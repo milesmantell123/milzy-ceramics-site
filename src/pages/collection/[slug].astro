@@ -257,7 +257,7 @@ const schema = {
     const note = box.querySelector<HTMLElement>('[data-checkout-note]')!;
     const say = (text: string) => {
       note.textContent = text;
-      note.hidden = false;
+      note.hidden = !text;
     };
     const markSold = () => {
       box.querySelector<HTMLElement>('[data-buy-area]')!.hidden = true;
@@ -290,11 +290,13 @@ const schema = {
     // Wake the checkout function as soon as the page opens, so Buy now is quick.
     fetch('/api/warm', { cache: 'no-store' }).catch(() => {});
 
-    // Apple Pay / Google Pay: load Stripe once the page has settled, so the
-    // photos come first. On phones without a wallet nothing appears. With a
+    // Apple Pay / Google Pay. On phones without a wallet nothing appears.
+    // On Apple devices that can pay, room is kept for the button from the
+    // start, so nothing jumps when it appears. With a
     // wallet, Buy now becomes a quieter "Pay by card instead".
     const wallet = box.querySelector<HTMLElement>('[data-express]');
     if (wallet && expressAvailable()) {
+      if ((window as any).ApplePaySession?.canMakePayments?.()) wallet.classList.add('is-expected');
       const start = () =>
         mountExpress({
           mount: wallet,
@@ -309,9 +311,9 @@ const schema = {
             if (btn && shown) btn.textContent = btn.dataset.walletLabel!;
           },
         });
-      const later = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 1200));
-      if (document.readyState === 'complete') later();
-      else addEventListener('load', later, { once: true });
+      // Start straight away (Stripe.js loads in the background), so the
+      // button is ready by the time someone reaches for it.
+      start();
     }
     box.querySelector('[data-buy-form]')?.addEventListener('submit', (e) => {
       const btn = (e.currentTarget as HTMLFormElement).querySelector('button')!;
@@ -551,8 +553,12 @@ const schema = {
     font-weight: 500;
   }
   /* Apple Pay / Google Pay, under Add to bag. Stripe draws the button. */
-  .express.is-shown {
+  .express.is-shown,
+  .express.is-expected {
     margin-top: 0.6rem;
+  }
+  .express.is-expected:not(.is-shown) {
+    min-height: 52px;
   }
   /* Stripe only reports which wallets work once its button is on screen,
      so the box starts visible (and empty) and is hidden if none do. */

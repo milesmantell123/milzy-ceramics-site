@@ -101,14 +101,14 @@ export async function mountExpress(o: Options) {
     const shown = !!availablePaymentMethods && Object.values(availablePaymentMethods).some(Boolean);
     o.mount.hidden = !shown;
     o.mount.classList.toggle('is-shown', shown);
+    o.mount.classList.remove('is-expected');
     o.onReady?.(shown);
   });
 
   ece.on('click', (event: any) => {
+    // Apple Pay only opens if this answers at once, inside the tap: no
+    // other work here (the amount is kept current by update()).
     quote = null;
-    o.say('');
-    if (!o.pieces().length) return;
-    elements.update({ amount: total() });
     event.resolve({
       lineItems: lines(),
       business: { name: 'Milzy Ceramics' },
