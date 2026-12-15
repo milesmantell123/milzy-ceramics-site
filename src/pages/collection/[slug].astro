@@ -144,7 +144,7 @@ const schema = {
           </div>
         </>
       ) : (
-        <div class="checkout" data-checkout data-slug={piece.slug}>
+        <div class="checkout" data-checkout data-slug={piece.slug} data-name={`${piece.name}, No. ${piece.number}`} data-price={piece.price}>
           <p class="checkout__note" data-checkout-note role="status" hidden></p>
           <div data-buy-area>
             <button
@@ -158,9 +158,10 @@ const schema = {
               data-image={cover(piece)}
               data-url={`/collection/${piece.slug}/`}
             >Add to bag &middot; {formatPrice(piece.price)}</button>
+            <div class="express" data-express hidden></div>
             <form method="post" action="/api/checkout" data-buy-form>
               <input type="hidden" name="slug" value={piece.slug} />
-              <button type="submit" class="button buy-now">Buy now</button>
+              <button type="submit" class="button buy-now" data-wallet-label="Pay by card instead">Buy now</button>
             </form>
           </div>
           <a href={`/collection/?surface=${surface.id}`} class="button button--solid buy" data-sold-link hidden>Shop more in {surface.name}</a>
@@ -247,6 +248,8 @@ const schema = {
 </Base>
 
 <script>
+  import { mountExpress, expressAvailable } from '../../scripts/express';
+
   // The page is built ahead of time, so check whether this piece has sold
   // on the site since, and show any message from a checkout that bounced.
   const box = document.querySelector<HTMLElement>('[data-checkout]');
@@ -286,18 +289,41 @@ const schema = {
       .catch(() => {});
     // Wake the checkout function as soon as the page opens, so Buy now is quick.
     fetch('/api/warm', { cache: 'no-store' }).catch(() => {});
+
+    // Apple Pay / Google Pay: load Stripe once the page has settled, so the
+    // photos come first. On phones without a wallet nothing appears. With a
+    // wallet, Buy now becomes a quieter "Pay by card instead".
+    const wallet = box.querySelector<HTMLElement>('[data-express]');
+    if (wallet && expressAvailable()) {
+      const start = () =>
+        mountExpress({
+          mount: wallet,
+          pieces: () => [{ slug, name: box.dataset.name!, price: Number(box.dataset.price) }],
+          say,
+          onTaken: (kind) => {
+            if (kind === 'sold') markSold();
+          },
+          onReady: (shown) => {
+            box.classList.toggle('has-wallet', shown);
+            const btn = box.querySelector<HTMLButtonElement>('[data-buy-form] button');
+            if (btn && shown) btn.textContent = btn.dataset.walletLabel!;
+          },
+        });
+      const later = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 1200));
+      if (document.readyState === 'complete') later();
+      else addEventListener('load', later, { once: true });
+    }
     box.querySelector('[data-buy-form]')?.addEventListener('submit', (e) => {
       const btn = (e.currentTarget as HTMLFormElement).querySelector('button')!;
       btn.disabled = true;
       btn.textContent = 'Opening secure checkout…';
     });
     // Coming back with the browser's back button: re-enable the button.
-    const label = box.querySelector('[data-buy-form] button')?.textContent ?? '';
     addEventListener('pageshow', () => {
       const btn = box.querySelector<HTMLButtonElement>('[data-buy-form] button');
       if (btn) {
         btn.disabled = false;
-        btn.textContent = label;
+        btn.textContent = box.classList.contains('has-wallet') ? btn.dataset.walletLabel! : 'Buy now';
       }
     });
   }
@@ -523,6 +549,28 @@ const schema = {
     font: inherit;
     font-size: 1rem;
     font-weight: 500;
+  }
+  /* Apple Pay / Google Pay, under Add to bag. Stripe draws the button. */
+  .express {
+    margin-top: 0.6rem;
+    min-height: 52px;
+  }
+  /* With a wallet button showing, Buy now steps back to a quiet text link. */
+  .has-wallet .buy-now {
+    margin-top: 0.35rem;
+    padding: 0.75rem 1rem;
+    border-color: transparent;
+    background: none;
+    color: var(--stone);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (hover: hover) {
+    .has-wallet .buy-now:hover {
+      background: none;
+      color: var(--ink);
+    }
   }
   .checkout .buy-now:disabled {
     opacity: 0.7;

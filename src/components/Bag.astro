@@ -36,6 +36,7 @@ const freeShipping = shop.shipping.price === 0;
       <input type="hidden" name="from" value="" data-bag-from />
       <button type="submit" class="button button--solid bag-panel__checkout" data-bag-checkout>Check out</button>
     </form>
+    <div class="bag-panel__express" data-bag-express hidden></div>
     <p class="bag-panel__small">Secure checkout by Stripe. Every piece is one of one, and is held for you for 30 minutes while you pay.</p>
   </footer>
 
@@ -54,6 +55,8 @@ const freeShipping = shop.shipping.price === 0;
 </aside>
 
 <script>
+  import { mountExpress, expressAvailable } from '../scripts/express';
+
   type Item = { slug: string; name: string; detail: string; price: number; image: string; url: string };
   const KEY = 'milzy-bag';
   const MAX = 10;
@@ -138,7 +141,30 @@ const freeShipping = shop.shipping.price === 0;
       form.append(input);
     });
     checkoutBtn.disabled = live.length === 0;
+    wallet?.update();
   }
+
+  // Apple Pay / Google Pay for the whole bag, loaded the first time the bag
+  // opens (so pages without the bag open never load Stripe).
+  const walletBox = panel.querySelector<HTMLElement>('[data-bag-express]')!;
+  let wallet: { update(): void } | null = null;
+  let walletStarted = false;
+  const startWallet = () => {
+    if (walletStarted || !expressAvailable()) return;
+    walletStarted = true;
+    mountExpress({
+      mount: walletBox,
+      pieces: () =>
+        read()
+          .filter((it) => !flags.has(it.slug))
+          .map((it) => ({ slug: it.slug, name: it.name, price: it.price })),
+      say,
+      onTaken: (kind, slugs) => {
+        slugs.forEach((s) => flags.set(s, kind));
+        render();
+      },
+    }).then((w) => (wallet = w));
+  };
 
   // Wake the checkout function and open a line to Stripe, so checkout is quick.
   let warmed = false;
@@ -185,6 +211,7 @@ const freeShipping = shop.shipping.price === 0;
     panel.focus();
     warm();
     refresh();
+    startWallet();
   }
   function close() {
     panel.classList.remove('is-open');
@@ -460,6 +487,10 @@ const freeShipping = shop.shipping.price === 0;
     font: inherit;
     font-size: 1rem;
     font-weight: 500;
+  }
+  .bag-panel__express {
+    margin-top: 0.6rem;
+    min-height: 52px;
   }
   .bag-panel__checkout:disabled {
     opacity: 0.7;
