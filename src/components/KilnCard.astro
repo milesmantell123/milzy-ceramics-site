@@ -2,7 +2,8 @@
 // The "kiln card": a small dark card that rises from the bottom corner once someone has
 // read about 40% of a page, offering first look at the next kiln (no discount).
 // It never shows on the first screen, on piece pages (people are buying there) or after
-// checkout, never to anyone already on the list, and stays away 30 days after it's closed.
+// checkout, never to anyone already on the list, on one page per visit at most, and stays
+// away 30 days after it's closed.
 // Add ?signup=card to any page to see it regardless (for checking how it looks).
 import Signup from './Signup.astro';
 import Mark from './Mark.astro';
@@ -33,8 +34,13 @@ const photo = '/pieces/full/tall-vase-ash-1.jpg';
   const skipPage = /^\/(collection\/[^/]+|thank-you|subscribed|welcome|message-sent)\/?$/.test(location.pathname);
   const subscribed = store('milzy-subscribed') === '1';
   const recentlyClosed = Date.now() - Number(store('milzy-card-closed') || 0) < 30 * 864e5;
+  // Show it on one page per visit at most, so it doesn't follow people around.
+  let seenThisVisit = false;
+  try {
+    seenThisVisit = sessionStorage.getItem('milzy-card-seen') === '1';
+  } catch {}
 
-  if (el && !skipPage && (forced || (!subscribed && !recentlyClosed))) {
+  if (el && !skipPage && (forced || (!subscribed && !recentlyClosed && !seenThisVisit))) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const start = Date.now();
     let shown = false;
@@ -48,6 +54,9 @@ const photo = '/pieces/full/tall-vase-ash-1.jpg';
       el.hidden = false;
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-in')));
       window.removeEventListener('scroll', check);
+      try {
+        sessionStorage.setItem('milzy-card-seen', '1');
+      } catch {}
       (window as any).gtag?.('event', 'kiln_card_shown');
     };
     window.addEventListener('scroll', check, { passive: true });
