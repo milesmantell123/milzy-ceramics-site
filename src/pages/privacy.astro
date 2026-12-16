@@ -4,17 +4,23 @@ import PageHead from '../components/PageHead.astro';
 import { STUDIO_EMAIL, GA_MEASUREMENT_ID } from '../data/site';
 ---
 
-<Base title="Privacy" description="How Milzy Ceramics handles your information.">
+<Base title="Privacy" description="How Milzy Ceramics handles your information: what is collected, which services help run the shop, and how to have your details removed.">
   <PageHead eyebrow="Help" title="Privacy" lede="A small studio that collects as little as it can." />
 
   <div class="wrap narrow prose policy">
+    <p class="policy__date">Effective December 16, 2026</p>
+    <p>
+      Milzy Ceramics is a one-person pottery studio in Southern California. This page explains what
+      information the site collects, why, and who helps handle it. Your information is never sold.
+    </p>
+
     <h2>When you buy</h2>
     <p>
       Payments are handled by <a href="https://stripe.com/privacy" rel="noopener">Stripe</a>. The
       studio never sees or stores your card number. Stripe shares your name, email, shipping address
-      and what you bought so your order can be packed and sent.
+      and what you bought so your order can be packed and sent. Shipping labels are made through
+      Parcelcraft and EasyPost, which pass your name and address to the carrier (usually USPS).
     </p>
-
     <p>
       After you order, you may be asked if you'd like a short survey from
       <a href="https://support.google.com/merchants/answer/7124319" rel="noopener">Google Customer Reviews</a>
@@ -25,26 +31,50 @@ import { STUDIO_EMAIL, GA_MEASUREMENT_ID } from '../data/site';
 
     <h2>When you join the email list</h2>
     <p>
-      Your email address is stored so the studio can tell you about new pieces and kiln openings. It
-      is never sold or shared. Every email has a way to unsubscribe, or you can email
-      <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a> to be removed.
+      Your email address is kept so the studio can tell you about new pieces and kiln openings. The
+      list is stored with <a href="https://kit.com/privacy" rel="noopener">Kit</a>, with a backup
+      copy in Netlify, which hosts this site. The welcome email is sent through
+      <a href="https://resend.com/legal/privacy-policy" rel="noopener">Resend</a>. Every email has a
+      link to unsubscribe, or you can email <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a> to
+      be removed.
     </p>
 
     <h2>When you send a message</h2>
-    <p>Messages from the contact form are kept only to answer you and any order that follows.</p>
+    <p>
+      Messages from the contact form are stored by Netlify and forwarded to the studio's inbox. They
+      are kept only to answer you and any order that follows.
+    </p>
 
-    <h2>Visit statistics</h2>
+    <h2>Visit statistics and cookies</h2>
     <p>
       {GA_MEASUREMENT_ID
         ? 'This site uses Google Analytics to count visits and see which pages are useful. It sets cookies and does not identify you by name.'
         : 'This site may count visits to see which pages are useful. It does not identify you by name.'}
       Your bag is saved in your own browser so it is still there when you come back.
     </p>
+    <p>
+      The site does not change how it works when a browser sends a "Do Not Track" signal. To stop
+      Google Analytics, you can use Google's
+      <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">opt-out add-on</a> or block
+      cookies in your browser; the shop still works.
+    </p>
 
-    <h2>Questions</h2>
+    <h2>Who the information is shared with</h2>
+    <p>
+      Only the services named above, and only so they can do their part: Stripe (payments),
+      Parcelcraft, EasyPost and the carrier (shipping), Kit and Resend (email), Netlify (hosting and
+      forms) and Google (visit statistics and the optional survey). The studio may also share
+      information if the law requires it.
+    </p>
+
+    <h2>Children</h2>
+    <p>The shop is meant for adults and does not knowingly collect information from children under 13.</p>
+
+    <h2>Your choices</h2>
     <p>
       Email <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a> to ask what information the
-      studio holds about you, or to have it deleted.
+      studio holds about you, to correct it, or to have it deleted. If this page changes, the new
+      version and its date will be posted here.
     </p>
   </div>
 </Base>
@@ -52,5 +82,9 @@ import { STUDIO_EMAIL, GA_MEASUREMENT_ID } from '../data/site';
 <style>
   .policy {
     padding-bottom: clamp(5rem, 12vw, 9rem);
+  }
+  .policy__date {
+    color: var(--stone);
+    font-size: 0.9rem;
   }
 </style>
