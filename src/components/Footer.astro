@@ -23,7 +23,7 @@ const year = new Date().getFullYear();
         <div>
           <p class="eyebrow">Shop</p>
           <a href="/collection/">Shop all</a>
-          {categories.map((c) => <a href={`/collection/?category=${c.slug}`}>{c.name}</a>)}
+          {categories.map((c) => <a href={`/collection/${c.slug}/`}>{c.name}</a>)}
         </div>
         <div>
           <p class="eyebrow">Surfaces</p>

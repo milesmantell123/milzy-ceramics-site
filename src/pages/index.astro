@@ -31,9 +31,9 @@ const macros = [
 
 // Spinning clips. Links go to the kind for now; point each at its own listing once matched.
 const spins = [
-  { src: '/video/spin-1945.mp4', poster: '/video/spin-1945.jpg', label: 'Carved cup', href: '/collection/?category=cups-and-tea', alt: 'A carved soda fired cup turning on a banding wheel' },
-  { src: '/video/spin-1948.mp4', poster: '/video/spin-1948.jpg', label: 'Faceted mug', href: '/collection/?category=mugs', alt: 'A faceted soda fired mug turning on a banding wheel' },
-  { src: '/video/spin-1946.mp4', poster: '/video/spin-1946.jpg', label: 'Faceted cup', href: '/collection/?category=cups-and-tea', alt: 'A faceted soda fired cup turning on a banding wheel' },
+  { src: '/video/spin-1945.mp4', poster: '/video/spin-1945.jpg', label: 'Carved cup', href: '/collection/cups-and-tea/', alt: 'A carved soda fired cup turning on a banding wheel' },
+  { src: '/video/spin-1948.mp4', poster: '/video/spin-1948.jpg', label: 'Faceted mug', href: '/collection/mugs/', alt: 'A faceted soda fired mug turning on a banding wheel' },
+  { src: '/video/spin-1946.mp4', poster: '/video/spin-1946.jpg', label: 'Faceted cup', href: '/collection/cups-and-tea/', alt: 'A faceted soda fired cup turning on a banding wheel' },
 ];
 
 const learnImages: Record<string, string> = {
@@ -71,7 +71,9 @@ const schema = {
 <Base schema={schema}>
   <section class="hero">
     <picture class="hero__media">
+      <source media="(max-width: 760px)" type="image/webp" srcset="/images/studio/hero-square-600.webp 600w, /images/studio/hero-square.webp 1200w" sizes="100vw" width="1200" height="1200" />
       <source media="(max-width: 760px)" srcset="/images/studio/hero-square.jpg" width="1200" height="1200" />
+      <source type="image/webp" srcset="/images/studio/hero-wide.webp" />
       <img
         src="/images/studio/hero-wide.jpg"
         alt="A carved soda fired vase with a blue rim, bone white clay and rust orange flashing"
@@ -107,7 +109,7 @@ const schema = {
         </p>
         <div class="new__links">
           <a href="/collection/?sort=new" class="button button--solid">Shop new</a>
-          {categories.slice(0, 4).map((c) => <a href={`/collection/?category=${c.slug}`} class="link">{c.name}</a>)}
+          {categories.slice(0, 4).map((c) => <a href={`/collection/${c.slug}/`} class="link">{c.name}</a>)}
         </div>
       </div>
     </div>
@@ -121,7 +123,7 @@ const schema = {
       <h2 class="title kinds__title">Shop by kind</h2>
       <div class="kinds__grid">
         {kindTiles.map((k) => (
-          <a href={`/collection/?category=${k.slug}`} class="kind reveal">
+          <a href={`/collection/${k.slug}/`} class="kind reveal">
             {k.piece && <img src={cover(k.piece)} alt="" loading="lazy" width="570" height="713" />}
             <span class="kind__label">{k.name}</span>
           </a>
@@ -139,7 +141,7 @@ const schema = {
           A wide bowl, thrown on the wheel and left to the flame. Turn it slowly and you can follow
           where the fire ran: amber across the inside, deep orange where it lingered.
         </p>
-        <a href="/collection/?category=bowls" class="button button--light">Shop bowls</a>
+        <a href="/collection/bowls/" class="button button--light">Shop bowls</a>
       </div>
       <figure class="float__media">
         <video data-src="/video/floating-bowl.mp4" poster="/video/floating-bowl.jpg" width="720" height="900" muted loop playsinline preload="none" aria-label="A wide soda fired bowl floating and slowly turning, orange and amber inside" data-autoplay></video>
@@ -155,7 +157,10 @@ const schema = {
     <div class="closeup__grid">
       {macros.map((m) => (
         <figure class="closeup__tile">
-          <img src={m.src} alt={m.alt} loading="lazy" width="800" height="800" />
+          <picture>
+            <source type="image/webp" srcset={`${m.src.replace('.jpg', '-600.webp')} 600w, ${m.src.replace('.jpg', '.webp')} 800w`} sizes="(max-width: 760px) 50vw, 25vw" />
+            <img src={m.src} alt={m.alt} loading="lazy" width="800" height="800" />
+          </picture>
           <figcaption>{m.caption}</figcaption>
         </figure>
       ))}
@@ -238,7 +243,7 @@ const schema = {
   </section>
 
   <section class="section">
-    <ProductRail title="The mug shelf" pieces={mugs} href="/collection/?category=mugs" linkLabel="Shop all mugs">
+    <ProductRail title="The mug shelf" pieces={mugs} href="/collection/mugs/" linkLabel="Shop all mugs">
       <p class="rail-sub">Carved, faceted and footed. Made to be held every morning.</p>
     </ProductRail>
   </section>

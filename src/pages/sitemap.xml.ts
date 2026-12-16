@@ -1,11 +1,12 @@
 import type { APIRoute } from 'astro';
-import { products } from '../data/products';
+import { products, categories } from '../data/products';
 import { liveArticles as articles } from '../data/articles';
 
 export const GET: APIRoute = ({ site }) => {
   const paths = [
     '/',
     '/collection/',
+    ...categories.map((c) => `/collection/${c.slug}/`),
     '/surfaces/',
     ...products.map((p) => `/collection/${p.slug}/`),
     '/learn/',
