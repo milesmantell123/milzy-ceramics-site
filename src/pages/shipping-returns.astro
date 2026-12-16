@@ -24,8 +24,7 @@ const free = shop.shipping.price === 0;
       <li>Most orders arrive {shop.shipping.minDays} to {shop.shipping.maxDays} days after you order. You get a receipt by email straight away and a tracking number once it ships.</li>
       {shop.priority && (
         <li>
-          <strong>Need it sooner?</strong> Choose Priority Mail at checkout for ${shop.priority.price}. Priority orders are packed first
-          and usually arrive {shop.priority.minDays} to {shop.priority.maxDays} business days after you order.
+          <strong>Need it sooner?</strong> Choose Priority Mail at checkout for ${shop.priority.price}. Priority orders usually arrive {shop.priority.minDays} to {shop.priority.maxDays} business days after you order.
           {shop.freePriorityOver > 0 && <> On orders of ${shop.freePriorityOver} or more, Priority Mail is free and chosen for you.</>}
         </li>
       )}
