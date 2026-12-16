@@ -91,14 +91,28 @@ import PageHead from '../components/PageHead.astro';
     amounts: { subtotal: number; shipping: number; tax: number; total: number };
     shipTo: { name: string; lines: string[] } | null;
   };
-  const id = new URLSearchParams(location.search).get('session_id');
+  // A Stripe checkout page sends session_id. Apple Pay / Google Pay leave
+  // the payment and its secret in this tab's storage (kept out of the
+  // address, so analytics never sees the secret), or in the address if a
+  // bank check sent the buyer away and back.
+  const q = new URLSearchParams(location.search);
+  let express: { id?: string; secret?: string } = {};
+  try {
+    express = JSON.parse(sessionStorage.getItem('milzy-express') ?? '{}');
+  } catch {}
+  const pi = q.get('payment_intent') ?? express.id;
+  const lookup = pi
+    ? `payment_intent=${encodeURIComponent(pi)}&payment_intent_client_secret=${encodeURIComponent(q.get('payment_intent_client_secret') ?? express.secret ?? '')}`
+    : q.get('session_id')
+      ? `session_id=${encodeURIComponent(q.get('session_id')!)}`
+      : '';
   const box = document.querySelector<HTMLElement>('[data-order]');
   const money = (n: number) => (n === 0 ? 'Free' : n.toLocaleString('en-US', { style: 'currency', currency: 'USD' }));
   const field = (name: string) => box!.querySelector<HTMLElement>(`[data-f="${name}"]`)!;
   const set = (name: string, text: string) => (field(name).textContent = text);
 
-  if (id && box) {
-    fetch(`/api/order?session_id=${encodeURIComponent(id)}`)
+  if (lookup && box) {
+    fetch(`/api/order?${lookup}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((o: Order | null) => {
         if (!o?.found) return;

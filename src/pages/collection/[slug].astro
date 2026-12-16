@@ -84,6 +84,14 @@ const schema = {
   image={cover(piece)}
   schema={schema}
 >
+  {!piece.sold && import.meta.env.PUBLIC_STRIPE_PUBLISHABLE_KEY && (
+    <Fragment slot="head">
+      {/* Apple Pay / Google Pay: start fetching Stripe while the page loads. */}
+      <link rel="preconnect" href="https://js.stripe.com" />
+      <link rel="preconnect" href="https://api.stripe.com" />
+      <link rel="preload" href="https://js.stripe.com/v3/" as="script" />
+    </Fragment>
+  )}
   <article class="wrap piece">
     <div class="gallery">
       <div class="gallery__main">
@@ -144,7 +152,7 @@ const schema = {
           </div>
         </>
       ) : (
-        <div class="checkout" data-checkout data-slug={piece.slug}>
+        <div class="checkout" data-checkout data-slug={piece.slug} data-name={`${piece.name}, No. ${piece.number}`} data-price={piece.price}>
           <p class="checkout__note" data-checkout-note role="status" hidden></p>
           <div data-buy-area>
             <button
@@ -158,9 +166,10 @@ const schema = {
               data-image={cover(piece)}
               data-url={`/collection/${piece.slug}/`}
             >Add to bag &middot; {formatPrice(piece.price)}</button>
+            <div class="express" data-express></div>
             <form method="post" action="/api/checkout" data-buy-form>
               <input type="hidden" name="slug" value={piece.slug} />
-              <button type="submit" class="button buy-now">Buy now</button>
+              <button type="submit" class="button buy-now" data-wallet-label="Pay by card instead">Buy now</button>
             </form>
           </div>
           <a href={`/collection/?surface=${surface.id}`} class="button button--solid buy" data-sold-link hidden>Shop more in {surface.name}</a>
@@ -247,6 +256,8 @@ const schema = {
 </Base>
 
 <script>
+  import { mountExpress, expressAvailable } from '../../scripts/express';
+
   // The page is built ahead of time, so check whether this piece has sold
   // on the site since, and show any message from a checkout that bounced.
   const box = document.querySelector<HTMLElement>('[data-checkout]');
@@ -254,7 +265,7 @@ const schema = {
     const note = box.querySelector<HTMLElement>('[data-checkout-note]')!;
     const say = (text: string) => {
       note.textContent = text;
-      note.hidden = false;
+      note.hidden = !text;
     };
     const markSold = () => {
       box.querySelector<HTMLElement>('[data-buy-area]')!.hidden = true;
@@ -286,18 +297,43 @@ const schema = {
       .catch(() => {});
     // Wake the checkout function as soon as the page opens, so Buy now is quick.
     fetch('/api/warm', { cache: 'no-store' }).catch(() => {});
+
+    // Apple Pay / Google Pay. On phones without a wallet nothing appears.
+    // On Apple devices that can pay, room is kept for the button from the
+    // start, so nothing jumps when it appears. With a
+    // wallet, Buy now becomes a quieter "Pay by card instead".
+    const wallet = box.querySelector<HTMLElement>('[data-express]');
+    if (wallet && expressAvailable()) {
+      if ((window as any).ApplePaySession?.canMakePayments?.()) wallet.classList.add('is-expected');
+      const start = () =>
+        mountExpress({
+          mount: wallet,
+          pieces: () => [{ slug, name: box.dataset.name!, price: Number(box.dataset.price) }],
+          say,
+          onTaken: (kind) => {
+            if (kind === 'sold') markSold();
+          },
+          onReady: (shown) => {
+            box.classList.toggle('has-wallet', shown);
+            const btn = box.querySelector<HTMLButtonElement>('[data-buy-form] button');
+            if (btn && shown) btn.textContent = btn.dataset.walletLabel!;
+          },
+        });
+      // Start straight away (Stripe.js loads in the background), so the
+      // button is ready by the time someone reaches for it.
+      start();
+    }
     box.querySelector('[data-buy-form]')?.addEventListener('submit', (e) => {
       const btn = (e.currentTarget as HTMLFormElement).querySelector('button')!;
       btn.disabled = true;
       btn.textContent = 'Opening secure checkout…';
     });
     // Coming back with the browser's back button: re-enable the button.
-    const label = box.querySelector('[data-buy-form] button')?.textContent ?? '';
     addEventListener('pageshow', () => {
       const btn = box.querySelector<HTMLButtonElement>('[data-buy-form] button');
       if (btn) {
         btn.disabled = false;
-        btn.textContent = label;
+        btn.textContent = box.classList.contains('has-wallet') ? btn.dataset.walletLabel! : 'Buy now';
       }
     });
   }
@@ -523,6 +559,33 @@ const schema = {
     font: inherit;
     font-size: 1rem;
     font-weight: 500;
+  }
+  /* Apple Pay / Google Pay, under Add to bag. Stripe draws the button. */
+  .express.is-shown,
+  .express.is-expected {
+    margin-top: 0.6rem;
+  }
+  .express.is-expected:not(.is-shown) {
+    min-height: 52px;
+  }
+  /* Stripe only reports which wallets work once its button is on screen,
+     so the box starts visible (and empty) and is hidden if none do. */
+  /* With a wallet button showing, Buy now steps back to a quiet text link. */
+  .has-wallet .buy-now {
+    margin-top: 0.35rem;
+    padding: 0.75rem 1rem;
+    border-color: transparent;
+    background: none;
+    color: var(--stone);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (hover: hover) {
+    .has-wallet .buy-now:hover {
+      background: none;
+      color: var(--ink);
+    }
   }
   .checkout .buy-now:disabled {
     opacity: 0.7;

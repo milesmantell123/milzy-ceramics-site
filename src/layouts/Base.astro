@@ -51,6 +51,7 @@ const ogImage = new URL(image ?? '/images/share.jpg', Astro.site);
     <link rel="preload" href={frauncesLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={dmSansLatin} as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#f4eee4" />
+    <slot name="head" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Milzy Ceramics" />

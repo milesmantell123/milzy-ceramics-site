@@ -21,7 +21,9 @@ function encode(obj, prefix, out = []) {
   return out;
 }
 
-export async function stripe(method, path, params) {
+// version: only for calls that need a newer Stripe feature (Apple Pay /
+// Google Pay payments use Stripe Tax hooks, added in 2025-11-17.clover).
+export async function stripe(method, path, params, version = '2024-06-20') {
   const body = params ? encode(params).join('&') : undefined;
   const url = method === 'GET' && body ? `${API}${path}?${body}` : `${API}${path}`;
   const res = await fetch(url, {
@@ -29,7 +31,7 @@ export async function stripe(method, path, params) {
     headers: {
       Authorization: `Bearer ${stripeKey()}`,
       'Content-Type': 'application/x-www-form-urlencoded',
-      'Stripe-Version': '2024-06-20',
+      'Stripe-Version': version,
     },
     body: method === 'GET' ? undefined : body,
   });
@@ -56,6 +58,29 @@ async function sessions(status, max = 1000) {
 // The pieces in a checkout: several when bought from the bag, one from Buy now.
 export const sessionSlugs = (s) => (s.metadata?.slugs ? s.metadata.slugs.split(',') : [s.metadata?.slug]).filter(Boolean);
 
+// Apple Pay / Google Pay payments made straight from a piece page or the
+// bag. They skip Stripe's checkout page, so they are payments, not checkouts.
+async function expressPayments(max = 1000) {
+  const all = [];
+  let starting_after;
+  while (all.length < max) {
+    const page = await stripe('GET', '/v1/payment_intents', { limit: 100, starting_after });
+    all.push(...page.data);
+    if (!page.has_more || page.data.length === 0) break;
+    starting_after = page.data[page.data.length - 1].id;
+  }
+  return all
+    .filter((p) => p.metadata?.source === 'milzy-site' && p.metadata?.express === '1' && p.metadata?.slugs)
+    .map((p) => ({ ...p, slugs: p.metadata.slugs.split(',').filter(Boolean) }));
+}
+
+// An express payment that is going through right now (a bank check or
+// card approval in progress) holds its pieces for a few minutes.
+const EXPRESS_HOLD_SECONDS = 10 * 60;
+const inFlight = (p) =>
+  ['processing', 'requires_action', 'requires_capture'].includes(p.status) &&
+  Date.now() / 1000 - p.created < EXPRESS_HOLD_SECONDS;
+
 // Pieces bought on the site (sold) and pieces someone is paying for right
 // now (held for up to 30 minutes, while their checkout page is open).
 // Pieces that sold on Etsy (found by the Etsy sync) count as sold too.
@@ -66,12 +91,20 @@ export async function stock() {
 
 // Only what happened on the site, from Stripe.
 export async function siteStock() {
-  const [complete, open, refunded] = await Promise.all([sessions('complete'), sessions('open', 300), refundedTotals()]);
+  const [complete, open, refunded, express] = await Promise.all([
+    sessions('complete'),
+    sessions('open', 300),
+    refundedTotals(),
+    expressPayments(),
+  ]);
   // A fully refunded order puts its pieces back on sale.
   const kept = complete.filter((s) => !(s.payment_intent && (refunded.get(s.payment_intent) ?? 0) >= s.amount_total));
+  const paid = express.filter((p) => p.status === 'succeeded' && (refunded.get(p.id) ?? 0) < p.amount_received);
+  // Express payments in progress count as open checkouts (no url to reopen).
+  const paying = express.filter(inFlight).map((p) => ({ id: p.id, slugs: p.slugs }));
   return {
-    sold: [...new Set(kept.flatMap((s) => s.slugs))],
-    open,
+    sold: [...new Set([...kept, ...paid].flatMap((s) => s.slugs))],
+    open: [...open, ...paying],
   };
 }
 
