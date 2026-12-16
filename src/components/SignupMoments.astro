@@ -2,25 +2,70 @@
 // Two quiet, floating ways to join the list (preview: pick one before merging).
 //   ?signup=card  A paper "kiln card" that rises from the bottom corner once someone
 //                 has read about half a page.
+//                 Four designs: add &card=1, 2, 3 or 4.
 //   ?signup=tag   A paper hang tag on a string at the right edge. Tap it and it opens.
 // Neither shows on the first screen, on piece pages (people are buying there),
 // to anyone already on the list, or again for 30 days after it's closed.
 import Signup from './Signup.astro';
-const cardPhoto = '/images/studio/hero-bowl.jpg';
+import Mark from './Mark.astro';
 ---
 
-<aside class="kcard" data-moment="card" aria-labelledby="kcard-title" hidden>
+<!-- 1. Ticket: a slip torn from a kiln log. -->
+<aside class="kcard kcard--ticket" data-moment="card" data-card="1" aria-labelledby="kcard-title-1" hidden>
   <div class="kcard__perf" aria-hidden="true"></div>
   <button type="button" class="kcard__close" data-moment-close aria-label="Close">&times;</button>
   <div class="kcard__body">
-    <img class="kcard__img" src={cardPhoto} alt="" width="200" height="250" loading="lazy" decoding="async" />
+    <img class="kcard__img" src="/pieces/full/serving-bowl-cobalt-1.jpg" alt="" width="200" height="300" loading="lazy" decoding="async" />
     <div>
       <p class="eyebrow">The next kiln</p>
-      <h2 class="kcard__title" id="kcard-title">See new pieces before the shop does</h2>
+      <h2 class="kcard__title" id="kcard-title-1">See new pieces before the shop does</h2>
       <p class="kcard__note">Every piece is one of a kind. People on the list get first look when a kiln opens. About one email a month.</p>
     </div>
   </div>
-  <Signup source="moment-card" button="Get first look" />
+  <Signup source="moment-card-1" button="Get first look" />
+</aside>
+
+<!-- 2. Night: dark gallery card, the piece lit from above. -->
+<aside class="kcard kcard--night" data-moment="card" data-card="2" aria-labelledby="kcard-title-2" hidden>
+  <button type="button" class="kcard__close" data-moment-close aria-label="Close">&times;</button>
+  <div class="kn__photo"><img src="/pieces/full/tall-vase-ash-1.jpg" alt="" width="1200" height="1800" loading="lazy" decoding="async" /></div>
+  <div class="kn__text">
+    <p class="kn__mark"><span class="kn__mm"><Mark /></span> Milzy</p>
+    <h2 class="kcard__title" id="kcard-title-2">The next kiln, <em>before anyone else</em></h2>
+    <p class="kcard__note">There's only one of each. The list sees new pieces first. About one email a month.</p>
+    <Signup source="moment-card-2" button="Get first look" dark />
+  </div>
+</aside>
+
+<!-- 3. Label: a museum wall label beside the piece. -->
+<aside class="kcard kcard--label" data-moment="card" data-card="3" aria-labelledby="kcard-title-3" hidden>
+  <button type="button" class="kcard__close" data-moment-close aria-label="Close">&times;</button>
+  <div class="kl__grid">
+    <img class="kl__img" src="/pieces/full/canister-cobalt-1.jpg" alt="" width="1200" height="1800" loading="lazy" decoding="async" />
+    <div class="kl__label">
+      <p class="kl__no">No. 01 &middot; From the last kiln</p>
+      <h2 class="kcard__title" id="kcard-title-3">Canister, cobalt rim</h2>
+      <p class="kl__meta">Stoneware, fired with soda<br />Signed by hand on the foot</p>
+      <hr />
+      <p class="kcard__note">Pieces like this go to the list first. Join to see the next kiln before it reaches the shop.</p>
+    </div>
+  </div>
+  <Signup source="moment-card-3" button="Join the list" />
+</aside>
+
+<!-- 4. Print: a photo pinned to a studio board. -->
+<aside class="kcard kcard--print" data-moment="card" data-card="4" aria-labelledby="kcard-title-4" hidden>
+  <button type="button" class="kcard__close" data-moment-close aria-label="Close">&times;</button>
+  <figure class="kp__print">
+    <span class="kp__pin" aria-hidden="true"></span>
+    <img src="/pieces/full/mug-ember-1.jpg" alt="" width="1200" height="1800" loading="lazy" decoding="async" />
+    <figcaption>fresh out of the kiln</figcaption>
+  </figure>
+  <div class="kp__text">
+    <h2 class="kcard__title" id="kcard-title-4">Want the next one before it's listed?</h2>
+    <p class="kcard__note">When a kiln opens, the list gets a short note with photos, before anything goes in the shop. About once a month.</p>
+  </div>
+  <Signup source="moment-card-4" button="Send me the next kiln" />
 </aside>
 
 <div class="htag" data-moment="tag" hidden>
@@ -63,7 +108,18 @@ const cardPhoto = '/images/studio/hero-bowl.jpg';
   const recentlyClosed = Date.now() - closedAt < 30 * 864e5;
   const allowed = !!pick && !skipPage && (forced || (!subscribed && !recentlyClosed));
 
-  const el = pick ? document.querySelector<HTMLElement>(`[data-moment="${pick}"]`) : null;
+  // Which card design (preview: ?card=1..4).
+  let cardNo = params.get('card');
+  try {
+    if (cardNo) sessionStorage.setItem('milzy-card', cardNo);
+    else cardNo = sessionStorage.getItem('milzy-card');
+  } catch {}
+  const el = !pick
+    ? null
+    : pick === 'card'
+      ? document.querySelector<HTMLElement>(`[data-moment="card"][data-card="${cardNo || 1}"]`) ||
+        document.querySelector<HTMLElement>('[data-moment="card"]')
+      : document.querySelector<HTMLElement>(`[data-moment="${pick}"]`);
   if (el && allowed) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const start = Date.now();
@@ -209,6 +265,159 @@ const cardPhoto = '/images/studio/hero-bowl.jpg';
     min-height: 2.75rem;
   }
 
+
+  /* ---------- 2. Night ---------- */
+  .kcard.kcard--night {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    width: min(30rem, calc(100vw - 2rem));
+    padding: 0;
+    background: #1d1b1a;
+    color: var(--paper);
+    border-color: #1d1b1a;
+    overflow: hidden;
+  }
+  .kn__photo {
+    background: linear-gradient(#2a2826, #d8d4cf);
+  }
+  .kn__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 60%;
+  }
+  .kn__text {
+    padding: 1.4rem 1.4rem 1.3rem;
+  }
+  .kn__mark {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.9rem;
+    font-family: var(--serif);
+    font-size: 0.95rem;
+    color: #c9bfb2;
+  }
+  .kn__mm {
+    display: block;
+    width: 1.3rem;
+    color: var(--clay);
+  }
+  .kn__mm :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .kcard--night .kcard__title em {
+    color: #e3b79a;
+  }
+  .kcard--night .kcard__note {
+    color: #b5aca1;
+    margin-bottom: 1rem;
+  }
+  .kcard--night .kcard__close {
+    color: #b5aca1;
+  }
+  .kcard--night :global(.signup__row) {
+    flex-direction: column;
+  }
+
+  /* ---------- 3. Museum label ---------- */
+  .kcard--label {
+    width: min(27rem, calc(100vw - 2rem));
+    background: #fffdf9;
+    border-radius: 0;
+  }
+  .kl__grid {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 1.2rem;
+    margin-bottom: 1.1rem;
+  }
+  .kl__img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+  .kl__no {
+    margin: 0 0 0.5rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rust);
+  }
+  .kcard--label .kcard__title {
+    font-style: italic;
+    margin-bottom: 0.35rem;
+  }
+  .kl__meta {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--stone);
+  }
+  .kcard--label hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 0.75rem 0;
+  }
+  .kcard--label .kcard__note {
+    font-size: 0.82rem;
+  }
+
+  /* ---------- 4. Pinned print ---------- */
+  .kcard--print {
+    width: min(23rem, calc(100vw - 2rem));
+    padding-top: 1.1rem;
+    background: #ebe2d3;
+    border-color: #ddd1bf;
+  }
+  .kp__print {
+    position: relative;
+    width: 10.5rem;
+    margin: -3.2rem auto 1rem;
+    padding: 0.55rem 0.55rem 0.4rem;
+    background: #fff;
+    box-shadow: 0 12px 24px -10px rgba(36, 31, 27, 0.45);
+    transform: rotate(-3deg);
+  }
+  .kp__print img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+  .kp__print figcaption {
+    padding-top: 0.35rem;
+    text-align: center;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--stone);
+  }
+  .kp__pin {
+    position: absolute;
+    top: -0.35rem;
+    left: 50%;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e08a5c, var(--rust) 60%, #7c3419);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+    transform: translateX(-50%);
+  }
+  .kp__text {
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  .kcard--print .kcard__title {
+    margin: 0 0 0.4rem;
+  }
+  .kcard--print :global(.signup__row) {
+    flex-direction: column;
+  }
+
   /* ---------- Hang tag ---------- */
   .htag {
     position: fixed;
@@ -336,6 +545,49 @@ const cardPhoto = '/images/studio/hero-bowl.jpg';
     }
     .kcard :global(.signup button) {
       padding-inline: 1.1rem;
+      white-space: nowrap;
+    }
+    .kcard.kcard--night {
+      padding: 0;
+      grid-template-columns: 6rem minmax(0, 1fr);
+    }
+    .kn__text {
+      padding: 1rem 1rem 0.9rem;
+    }
+    .kn__mark {
+      margin-bottom: 0.5rem;
+    }
+    .kcard--night .kcard__note {
+      margin-bottom: 0.7rem;
+    }
+    .kcard--label .kl__grid {
+      grid-template-columns: 5.5rem 1fr;
+      gap: 0.9rem;
+      margin-bottom: 0.8rem;
+    }
+    .kcard--label .kl__meta {
+      display: none;
+    }
+    .kcard--label hr {
+      margin: 0.5rem 0;
+    }
+    .kp__print {
+      width: 6rem;
+      margin-top: -2.4rem;
+      margin-bottom: 0.7rem;
+    }
+    .kp__text {
+      margin-bottom: 0.7rem;
+    }
+    .kcard--print :global(.signup__row) {
+      flex-direction: row;
+    }
+    .kcard--night :global(.signup__row) {
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .kp__print figcaption {
+      font-size: 0.72rem;
       white-space: nowrap;
     }
     .htag {
