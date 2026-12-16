@@ -17,12 +17,54 @@ export interface ToolGroup {
 }
 
 export const toolGroups: ToolGroup[] = [
-  { title: 'The wheel', tools: [] },
-  { title: 'Throwing and trimming', tools: [] },
-  { title: 'Clay', tools: [] },
-  { title: 'In the glaze room', tools: [] },
-  { title: 'What I wear', tools: [] },
-  { title: 'Around the studio', tools: [] },
+  {
+    title: 'The wheel',
+    tools: [
+      {
+        name: 'Brent CXC wheel',
+        why: 'Every piece in the shop starts here. Strong, quiet and steady, from centering to trimming.',
+      },
+    ],
+  },
+  {
+    title: 'Throwing and trimming',
+    tools: [
+      {
+        name: 'Mudtools',
+        why: 'The ribs and tools I use on almost every pot to shape and smooth the walls.',
+      },
+      {
+        name: 'Hsin Chuen 7S shaped trimming tool',
+        why: 'My go-to for trimming feet. The S shape gets into curves that a straight blade can’t reach.',
+      },
+      {
+        name: 'Banding wheel',
+        why: 'A heavy banding wheel that spins smooth and true, for handles, finishing and turning pieces while I work on them.',
+      },
+    ],
+  },
+  {
+    title: 'Clay',
+    tools: [
+      {
+        name: 'Homemade clay',
+        why: 'The clay is mixed in the studio rather than bought ready-made in a bag.',
+      },
+    ],
+  },
+  {
+    title: 'What I wear',
+    tools: [
+      {
+        name: 'Carhartt apron and overalls',
+        why: 'Clay gets everywhere. These hold up to it wash after wash.',
+      },
+      {
+        name: 'Disposable dust mask',
+        why: 'The simple white masks from the hardware store, worn whenever there is dry clay dust in the air.',
+      },
+    ],
+  },
 ];
 
 export const liveToolGroups = toolGroups.filter((g) => g.tools.length > 0);
