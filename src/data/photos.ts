@@ -17,7 +17,8 @@ const photos = fullPhotos as Record<string, Record<string, string>>;
 
 /** Other photos from the studio, with their sizes. */
 const studio: Record<string, { width: number; height: number; alt: string }> = {
-  '/images/studio/learn-soda.jpg': { width: 900, height: 1125, alt: 'Soda fired stoneware with rust flashing' },
+  '/images/studio/learn-soda.jpg': { width: 900, height: 1125, alt: 'A soda fired mug, grey where the soda hit and orange where the clay flashed' },
+  '/images/studio/soda-vs-flashing.jpg': { width: 800, height: 1000, alt: 'Close up of a soda fired mug: grey speckled soda at the top left, orange flashing lower down and on the right' },
   '/images/studio/learn-facet.jpg': { width: 900, height: 1125, alt: 'A faceted mug, its cut planes catching the glaze' },
   '/images/studio/learn-stoneware.jpg': { width: 900, height: 1125, alt: 'A shallow stoneware dish with a pale rim' },
   '/images/studio/hero-mug.jpg': { width: 1000, height: 1250, alt: 'A carved stoneware mug' },

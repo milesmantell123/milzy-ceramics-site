@@ -71,12 +71,12 @@ body = body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_m, attrs: string, text: st
 });
 const showToc = toc.length >= 4;
 
-const hero = photo(article.hero);
+const hero = photo(article.hero, article.heroN);
 const shortAnswer = article.short ?? article.faqs?.[0]?.a;
 const published = article.published
   ? new Date(`${article.published}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
   : null;
-const nextHero = photo(next.hero);
+const nextHero = photo(next.hero, next.heroN);
 const portrait = photo('/video/throwing.jpg');
 
 const pageTitle = article.seoTitle ?? `${article.title}: ${article.subtitle}`;
