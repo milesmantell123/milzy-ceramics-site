@@ -5,7 +5,7 @@ import ProductRail from '../components/ProductRail.astro';
 import { available, products, categories, surfaces, ETSY_SHOP, cover, formatPrice } from '../data/products';
 import { articles } from '../data/articles';
 import { reviews, reviewStats, ETSY_REVIEWS_URL } from '../data/reviews';
-import { STUDIO_EMAIL } from '../data/site';
+import { STUDIO_EMAIL, INSTAGRAM, TIKTOK } from '../data/site';
 const featured = reviews.filter((r) => r.featured);
 const rest = reviews.filter((r) => !r.featured);
 
@@ -43,7 +43,9 @@ const learnImages: Record<string, string> = {
 };
 
 // WebSite tells Google the site's name ("Milzy Ceramics", not the bare
-// domain) for search results; Organization gives it the maker's mark as logo.
+// domain) for search results; Organization gives it the maker's mark as logo,
+// and sameAs ties the brand's Etsy, Instagram and TikTok to this site so a
+// search for "Milzy Ceramics" knows milzyceramics.com is the official home.
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -51,7 +53,7 @@ const schema = {
       '@type': 'WebSite',
       '@id': 'https://milzyceramics.com/#website',
       name: 'Milzy Ceramics',
-      alternateName: 'Milzy',
+      alternateName: ['Milzy', 'milzyceramics.com'],
       url: 'https://milzyceramics.com/',
       publisher: { '@id': 'https://milzyceramics.com/#org' },
     },
@@ -62,13 +64,19 @@ const schema = {
       url: 'https://milzyceramics.com/',
       logo: 'https://milzyceramics.com/icon-512.png',
       email: STUDIO_EMAIL,
+      alternateName: 'Milzy',
       description: 'Soda fired, wheel-thrown stoneware made by hand in Southern California.',
-      sameAs: [ETSY_SHOP],
+      founder: { '@type': 'Person', name: 'Miles Mantell', jobTitle: 'Potter', url: 'https://milzyceramics.com/studio/' },
+      address: { '@type': 'PostalAddress', addressRegion: 'CA', addressCountry: 'US' },
+      sameAs: [ETSY_SHOP, INSTAGRAM, TIKTOK].filter(Boolean),
     },
   ],
 };---
 
-<Base schema={schema}>
+<Base
+  schema={schema}
+  description="Milzy Ceramics: soda fired, wheel-thrown stoneware made by hand by potter Miles in Southern California. Mugs, cups, vases and bowls, each one of one."
+>
   <section class="hero">
     <picture class="hero__media">
       <source media="(max-width: 760px)" srcset="/images/studio/hero-square.jpg" width="1200" height="1200" />
@@ -81,7 +89,7 @@ const schema = {
       />
     </picture>
     <div class="wrap hero__text">
-      <p class="eyebrow">Soda fired stoneware &middot; Southern California</p>
+      <p class="eyebrow">Milzy Ceramics &middot; Southern California</p>
       <h1 class="display">Half me,<br /><em>half fire.</em></h1>
       <p class="hero__copy">
         Wheel-thrown pots, carved and faceted by hand, then handed to a soda kiln at cone 10.
