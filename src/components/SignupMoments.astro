@@ -47,7 +47,8 @@ const cardPhoto = '/images/studio/hero-bowl.jpg';
     if (pick) sessionStorage.setItem('milzy-moment', pick);
     else pick = sessionStorage.getItem('milzy-moment');
   } catch {}
-  const forced = !!params.get('signup');
+  // While previewing, always show the chosen idea, even after signing up or closing it.
+  const forced = !!pick;
 
   const store = (k: string, v?: string) => {
     try {
@@ -74,12 +75,12 @@ const cardPhoto = '/images/studio/hero-bowl.jpg';
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-in')));
       window.removeEventListener('scroll', check);
     };
-    // Card: after reading about half the page (and at least 6 seconds).
+    // Card: after reading about 40% of the page (and at least 4 seconds).
     // Tag: once the first screen is behind them.
     const check = () => {
       const doc = document.documentElement;
       const depth = (scrollY + innerHeight) / doc.scrollHeight;
-      const ok = pick === 'tag' ? scrollY > innerHeight * 0.9 : depth > 0.5 && Date.now() - start > 6000;
+      const ok = pick === 'tag' ? scrollY > innerHeight * 0.9 : depth > 0.4 && Date.now() - start > 4000;
       if (ok) show();
     };
     window.addEventListener('scroll', check, { passive: true });
