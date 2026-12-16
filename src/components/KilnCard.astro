@@ -1,0 +1,198 @@
+---
+// The "kiln card": a small dark card that rises from the bottom corner once someone has
+// read about 40% of a page, offering first look at the next kiln (no discount).
+// It never shows on the first screen, on piece pages (people are buying there) or after
+// checkout, never to anyone already on the list, and stays away 30 days after it's closed.
+// Add ?signup=card to any page to see it regardless (for checking how it looks).
+import Signup from './Signup.astro';
+import Mark from './Mark.astro';
+const photo = '/pieces/full/tall-vase-ash-1.jpg';
+---
+
+<aside class="kcard" data-kiln-card aria-labelledby="kcard-title" hidden>
+  <button type="button" class="kcard__close" data-kcard-close aria-label="Close">&times;</button>
+  <div class="kcard__photo"><img src={photo} alt="" width="1200" height="1800" loading="lazy" decoding="async" /></div>
+  <div class="kcard__text">
+    <p class="kcard__mark"><span class="kcard__mm"><Mark /></span> Milzy</p>
+    <h2 class="kcard__title" id="kcard-title">The next kiln, <em>before anyone else</em></h2>
+    <p class="kcard__note">There's only one of each. The list sees new pieces first. About one email a month.</p>
+    <Signup source="kiln-card" button="Get first look" dark />
+  </div>
+</aside>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-kiln-card]');
+  const store = (k: string, v?: string) => {
+    try {
+      if (v === undefined) return localStorage.getItem(k);
+      localStorage.setItem(k, v);
+    } catch {}
+    return null;
+  };
+  const forced = new URLSearchParams(location.search).get('signup') === 'card';
+  const skipPage = /^\/(collection\/[^/]+|thank-you|subscribed|welcome|message-sent)\/?$/.test(location.pathname);
+  const subscribed = store('milzy-subscribed') === '1';
+  const recentlyClosed = Date.now() - Number(store('milzy-card-closed') || 0) < 30 * 864e5;
+
+  if (el && !skipPage && (forced || (!subscribed && !recentlyClosed))) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = Date.now();
+    let shown = false;
+    const check = () => {
+      const depth = (scrollY + innerHeight) / document.documentElement.scrollHeight;
+      if (depth > 0.4 && Date.now() - start > 4000) show();
+    };
+    const show = () => {
+      if (shown) return;
+      shown = true;
+      el.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-in')));
+      window.removeEventListener('scroll', check);
+      (window as any).gtag?.('event', 'kiln_card_shown');
+    };
+    window.addEventListener('scroll', check, { passive: true });
+
+    const hide = (remember: boolean) => {
+      el.classList.remove('is-in');
+      if (remember) store('milzy-card-closed', String(Date.now()));
+      setTimeout(() => (el.hidden = true), reduce ? 0 : 450);
+    };
+    el.querySelector('[data-kcard-close]')!.addEventListener('click', () => hide(true));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && shown && !el.hidden) hide(true);
+    });
+    // After signing up, say thanks for a moment, then tuck away.
+    el.addEventListener('signup:done', () => setTimeout(() => hide(false), 3500));
+  }
+</script>
+
+<style>
+  .kcard {
+    position: fixed;
+    left: clamp(1rem, 2.5vw, 2rem);
+    bottom: clamp(1rem, 2.5vw, 2rem);
+    z-index: 50;
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    width: min(30rem, calc(100vw - 2rem));
+    background: #1d1b1a;
+    color: var(--paper);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px -24px rgba(36, 31, 27, 0.45), 0 2px 6px rgba(36, 31, 27, 0.08);
+    transform: translateY(calc(100% + 3rem)) rotate(-1.5deg);
+    transform-origin: left bottom;
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .kcard.is-in {
+    transform: none;
+  }
+  .kcard__photo {
+    background: linear-gradient(#2a2826, #d8d4cf);
+  }
+  .kcard__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 60%;
+  }
+  .kcard__text {
+    padding: 1.4rem 1.4rem 1.3rem;
+  }
+  .kcard__close {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: #b5aca1;
+    cursor: pointer;
+  }
+  .kcard__close:hover,
+  .kcard__close:focus-visible {
+    color: var(--paper);
+  }
+  .kcard__mark {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.9rem;
+    font-family: var(--serif);
+    font-size: 0.95rem;
+    color: #c9bfb2;
+  }
+  .kcard__mm {
+    display: block;
+    width: 1.3rem;
+    color: var(--clay);
+  }
+  .kcard__mm :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .kcard__title {
+    margin: 0 2rem 0.5rem 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.35rem;
+    line-height: 1.15;
+  }
+  .kcard__title em {
+    color: #e3b79a;
+  }
+  .kcard__note {
+    margin: 0 0 1rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: #b5aca1;
+  }
+  .kcard :global(.signup) {
+    max-width: none;
+  }
+  .kcard :global(.signup__row) {
+    flex-direction: column;
+  }
+  .kcard :global(input[type='email']) {
+    padding: 0.75rem 1rem;
+    min-height: 2.75rem;
+  }
+
+  @media (max-width: 600px) {
+    /* A short card at the bottom, well under half the screen. */
+    .kcard {
+      left: 0.5rem;
+      right: 0.5rem;
+      bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+      width: auto;
+      grid-template-columns: 6rem minmax(0, 1fr);
+    }
+    .kcard__text {
+      padding: 1rem 1rem 0.9rem;
+    }
+    .kcard__mark {
+      margin-bottom: 0.5rem;
+    }
+    .kcard__title {
+      font-size: 1.15rem;
+      margin-bottom: 0.3rem;
+    }
+    .kcard__note {
+      font-size: 0.8rem;
+      margin-bottom: 0.7rem;
+    }
+    .kcard :global(.signup__row) {
+      gap: 0.4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kcard {
+      transition: none;
+    }
+  }
+</style>
