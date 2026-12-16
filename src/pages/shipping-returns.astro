@@ -8,7 +8,7 @@ const free = shop.shipping.price === 0;
 
 <Base
   title="Shipping and Returns"
-  description="Free shipping anywhere in the US on every piece, free 14 day returns, and breakage covered. How Milzy Ceramics packs and ships handmade stoneware."
+  description="Free shipping anywhere in the US on every piece, Priority Mail free on orders of $100 or more, free 14 day returns, and breakage covered. How Milzy Ceramics packs and ships handmade stoneware."
 >
   <PageHead
     eyebrow="Help"
@@ -22,6 +22,13 @@ const free = shop.shipping.price === 0;
       <li><strong>{free ? 'Free on every order' : `$${shop.shipping.price} per order`}</strong> to any address in the United States, with tracking.</li>
       <li>Orders are packed by hand and usually leave the studio in Southern California within 1 to 3 business days.</li>
       <li>Most orders arrive {shop.shipping.minDays} to {shop.shipping.maxDays} days after you order. You get a receipt by email straight away and a tracking number once it ships.</li>
+      {shop.priority && (
+        <li>
+          <strong>Need it sooner?</strong> Choose Priority Mail at checkout for ${shop.priority.price}. Priority orders are packed first
+          and usually arrive {shop.priority.minDays} to {shop.priority.maxDays} business days after you order.
+          {shop.freePriorityOver > 0 && <> On orders of ${shop.freePriorityOver} or more, Priority Mail is free and chosen for you.</>}
+        </li>
+      )}
       <li>The studio ships within the US only for now. Outside the US? Email and ask: it may be possible.</li>
     </ul>
 

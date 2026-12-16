@@ -4,6 +4,7 @@
 // else's checkout, then send the buyer to one Stripe Checkout page for all of
 // them. Each piece is one of one, so every quantity is 1.
 import shop from '../../src/data/shop.json' with { type: 'json' };
+import { shippingOptions } from '../../src/lib/shipping.mjs';
 import { alert } from './alert.mjs';
 import { findPiece, stock, stripe, stripeKey } from './stripe.mjs';
 
@@ -76,20 +77,20 @@ export async function checkout(req) {
         };
       }),
       shipping_address_collection: { allowed_countries: shop.countries },
-      shipping_options: [
-        {
-          shipping_rate_data: {
-            type: 'fixed_amount',
-            display_name: shop.shipping.label,
-            fixed_amount: { amount: Math.round(shop.shipping.price * 100), currency: 'usd' },
-            tax_behavior: 'exclusive',
-            delivery_estimate: {
-              minimum: { unit: 'business_day', value: shop.shipping.minDays },
-              maximum: { unit: 'business_day', value: shop.shipping.maxDays },
-            },
+      // Free ground and paid Priority, or only free Priority on bigger orders.
+      shipping_options: shippingOptions(shop, pieces.reduce((t, p) => t + p.price, 0)).map((o) => ({
+        shipping_rate_data: {
+          type: 'fixed_amount',
+          display_name: o.name,
+          fixed_amount: { amount: Math.round(o.price * 100), currency: 'usd' },
+          tax_behavior: 'exclusive',
+          metadata: { method: o.id },
+          delivery_estimate: {
+            minimum: { unit: 'business_day', value: o.minDays },
+            maximum: { unit: 'business_day', value: o.maxDays },
           },
         },
-      ],
+      })),
       phone_number_collection: { enabled: true },
       automatic_tax: shop.automaticTax || process.env.STRIPE_AUTOMATIC_TAX === 'true' ? { enabled: true } : undefined,
       custom_text: {

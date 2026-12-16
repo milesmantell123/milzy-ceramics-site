@@ -28,9 +28,10 @@ const freeShipping = shop.shipping.price === 0;
   <footer class="bag-panel__foot" data-bag-foot hidden>
     <dl>
       <div><dt>Subtotal</dt><dd data-bag-subtotal></dd></div>
-      <div><dt>Shipping</dt><dd>{freeShipping ? 'Free in the US' : `$${shop.shipping.price}`}</dd></div>
+      <div><dt>Shipping</dt><dd data-bag-shipping>{freeShipping ? 'Free in the US' : `$${shop.shipping.price}`}</dd></div>
       <div class="bag-panel__muted"><dt>Sales tax</dt><dd>Added at checkout</dd></div>
     </dl>
+    <p class="bag-panel__ship" data-bag-ship-note hidden></p>
     <form method="post" action="/api/checkout" data-bag-form>
       <input type="hidden" name="from_bag" value="1" />
       <input type="hidden" name="from" value="" data-bag-from />
@@ -56,6 +57,8 @@ const freeShipping = shop.shipping.price === 0;
 
 <script>
   import { mountExpress, expressAvailable } from '../scripts/express';
+  import shop from '../data/shop.json';
+  import { freePriority, awayFromFreePriority } from '../lib/shipping.mjs';
 
   type Item = { slug: string; name: string; detail: string; price: number; image: string; url: string };
   const KEY = 'milzy-bag';
@@ -131,7 +134,24 @@ const freeShipping = shop.shipping.price === 0;
       }),
     );
     const live = items.filter((it) => !flags.has(it.slug));
-    panel.querySelector('[data-bag-subtotal]')!.textContent = money(live.reduce((t, it) => t + it.price, 0));
+    const subtotal = live.reduce((t, it) => t + it.price, 0);
+    panel.querySelector('[data-bag-subtotal]')!.textContent = money(subtotal);
+    // Shipping: free ground, Priority for a charge, or free Priority once
+    // the bag reaches the free Priority amount.
+    const shipCell = panel.querySelector<HTMLElement>('[data-bag-shipping]')!;
+    const shipNote = panel.querySelector<HTMLElement>('[data-bag-ship-note]')!;
+    if (shop.priority && live.length) {
+      const away = awayFromFreePriority(shop, subtotal);
+      shipCell.textContent = freePriority(shop, subtotal) ? 'Free Priority Mail' : 'Free in the US';
+      shipNote.textContent = freePriority(shop, subtotal)
+        ? 'Your order ships free by Priority Mail.'
+        : away > 0 && shop.freePriorityOver > 0
+          ? `Priority Mail is ${money(shop.priority.price)}, or free on orders of ${money(shop.freePriorityOver)} or more. You are ${money(away)} away.`
+          : `Priority Mail is ${money(shop.priority.price)} at checkout.`;
+      shipNote.hidden = false;
+    } else {
+      shipNote.hidden = true;
+    }
     form.querySelectorAll('input[name="slug"]').forEach((el) => el.remove());
     live.forEach((it) => {
       const input = document.createElement('input');
@@ -477,6 +497,12 @@ const freeShipping = shop.shipping.price === 0;
   }
   .bag-panel__foot dd {
     margin: 0;
+  }
+  .bag-panel__ship {
+    margin: -0.5rem 0 1rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--stone);
   }
   .bag-panel__muted {
     color: var(--stone);
