@@ -26,6 +26,25 @@ const json = (body, status = 200) => Response.json(body, { status, headers: { 'C
 const cents = (dollars) => Math.round(dollars * 100);
 const zip5 = (z) => String(z ?? '').trim().slice(0, 5);
 
+// Apple Pay and Google Pay can give the state as a name ("California") or a
+// code ("CA"), and not always the same way twice. Compare codes only.
+const STATES = {
+  alabama: 'AL', alaska: 'AK', arizona: 'AZ', arkansas: 'AR', california: 'CA', colorado: 'CO', connecticut: 'CT',
+  delaware: 'DE', 'district of columbia': 'DC', florida: 'FL', georgia: 'GA', hawaii: 'HI', idaho: 'ID', illinois: 'IL',
+  indiana: 'IN', iowa: 'IA', kansas: 'KS', kentucky: 'KY', louisiana: 'LA', maine: 'ME', maryland: 'MD',
+  massachusetts: 'MA', michigan: 'MI', minnesota: 'MN', mississippi: 'MS', missouri: 'MO', montana: 'MT',
+  nebraska: 'NE', nevada: 'NV', 'new hampshire': 'NH', 'new jersey': 'NJ', 'new mexico': 'NM', 'new york': 'NY',
+  'north carolina': 'NC', 'north dakota': 'ND', ohio: 'OH', oklahoma: 'OK', oregon: 'OR', pennsylvania: 'PA',
+  'rhode island': 'RI', 'south carolina': 'SC', 'south dakota': 'SD', tennessee: 'TN', texas: 'TX', utah: 'UT',
+  vermont: 'VT', virginia: 'VA', washington: 'WA', 'west virginia': 'WV', wisconsin: 'WI', wyoming: 'WY',
+  'puerto rico': 'PR', guam: 'GU', 'virgin islands': 'VI', 'american samoa': 'AS', 'northern mariana islands': 'MP',
+};
+const stateCode = (s) => {
+  const v = String(s ?? '').trim().replace(/\./g, '');
+  return STATES[v.toLowerCase()] ?? v.toUpperCase();
+};
+const country = (c) => String(c ?? '').trim().toUpperCase();
+
 const taxStates = () => (shop.automaticTax || process.env.STRIPE_AUTOMATIC_TAX === 'true' ? shop.taxStates ?? [] : []);
 
 async function readBody(req) {
@@ -51,7 +70,7 @@ function piecesFrom(body) {
 // everywhere else the tax is zero.
 async function taxFor(pieces, address) {
   const subtotal = pieces.reduce((t, p) => t + cents(p.price), 0);
-  const state = String(address?.state ?? '').toUpperCase();
+  const state = stateCode(address?.state);
   if (!taxStates().includes(state)) return { subtotal, tax: 0, total: subtotal, calculation: null };
   const calc = await stripe('POST', '/v1/tax/calculations', {
     currency: 'usd',
@@ -77,7 +96,7 @@ export async function quote(req) {
   const { pieces, error } = piecesFrom(body);
   if (error) return json({ error }, 409);
   const address = body.address ?? {};
-  if (address.country && !shop.countries.includes(address.country)) return json({ error: 'country' }, 422);
+  if (address.country && !shop.countries.includes(country(address.country))) return json({ error: 'country' }, 422);
   try {
     return json(await taxFor(pieces, address));
   } catch (err) {
@@ -100,7 +119,7 @@ async function checkCalculation(id, pieces, address) {
     want === have &&
     calc.currency === 'usd' &&
     (calc.shipping_cost?.amount ?? 0) === cents(shop.shipping.price) &&
-    String(where.state ?? '').toUpperCase() === String(address.state ?? '').toUpperCase() &&
+    stateCode(where.state) === stateCode(address.state) &&
     zip5(where.postal_code) === zip5(address.postal_code);
   return ok ? calc : null;
 }
@@ -112,8 +131,10 @@ export async function pay(req) {
   if (error) return json({ error, slugs: soldSlugs ?? [] }, 409);
   const slugs = pieces.map((p) => p.slug);
   const ship = body.shipping ?? {};
-  const address = ship.address ?? {};
-  if (!ship.name || !address.line1 || !address.postal_code || !shop.countries.includes(address.country)) {
+  const address = { ...(ship.address ?? {}) };
+  address.state = stateCode(address.state);
+  address.country = country(address.country);
+  if (!address.line1 || !address.postal_code || !shop.countries.includes(address.country)) {
     return json({ error: 'address' }, 422);
   }
 
@@ -134,7 +155,7 @@ export async function pay(req) {
 
     // Sales tax: use the amount the buyer saw in the sheet, after checking
     // it was worked out for these pieces and this address.
-    const taxable = taxStates().includes(String(address.state ?? '').toUpperCase());
+    const taxable = taxStates().includes(address.state);
     let amount = pieces.reduce((t, p) => t + cents(p.price), 0) + cents(shop.shipping.price);
     let calc = null;
     if (taxable) {
@@ -155,7 +176,7 @@ export async function pay(req) {
         receipt_email: body.email || undefined,
         description: names.join(', ').slice(0, 1000),
         shipping: {
-          name: String(ship.name).slice(0, 200),
+          name: String(ship.name || 'Customer').slice(0, 200),
           phone: body.phone || undefined,
           address: {
             line1: address.line1,
