@@ -52,28 +52,9 @@ export async function checkout(req) {
   if (!stripeKey()) return redirect(pieces[0].etsy);
 
   try {
-    const { sold, open } = await stock();
-    const soldNow = pieces.filter((p) => sold.includes(p.slug)).map((p) => p.slug);
-    if (soldNow.length) return bounce('sold', soldNow);
-
     const mine = (req.headers.get('cookie') ?? '').match(new RegExp(`${COOKIE}=([^;]+)`))?.[1];
-    const pending = open.filter((s) => s.slugs.some((x) => slugs.includes(x)));
-    const others = pending.filter((s) => s.id !== mine);
-    if (others.length) {
-      const held = slugs.filter((x) => others.some((s) => s.slugs.includes(x)));
-      return bounce('held', held);
-    }
-    const own = pending[0];
-    if (own) {
-      // The same buyer came back. Same pieces: reopen their checkout.
-      // Different pieces: close the old checkout and start a new one.
-      const same = own.slugs.length === slugs.length && own.slugs.every((x) => slugs.includes(x));
-      if (same && own.url) return redirect(own.url);
-      await stripe('POST', `/v1/checkout/sessions/${own.id}/expire`).catch(() => {});
-    }
-
     const names = pieces.map((p) => `${p.name} No. ${p.number}`);
-    const session = await stripe('POST', '/v1/checkout/sessions', {
+    const create = () => stripe('POST', '/v1/checkout/sessions', {
       mode: 'payment',
       line_items: pieces.map((p) => {
         // Our own JPEG card photo (Stripe shows it at checkout and on receipts).
@@ -134,6 +115,45 @@ export async function checkout(req) {
       cancel_url: back.href,
     });
 
+
+    // Speed: when this buyer has no checkout open already (nearly always),
+    // ask Stripe for the new checkout page while we check stock, instead of
+    // one after the other. If a piece turns out to be taken, the new page
+    // is closed straight away and nobody ever sees it.
+    const early = mine ? null : create();
+    const [checked, made] = await Promise.allSettled([stock(), early]);
+    const fresh = made.status === 'fulfilled' ? made.value : null;
+    const drop = () => fresh && stripe('POST', `/v1/checkout/sessions/${fresh.id}/expire`).catch(() => {});
+    if (checked.status === 'rejected') {
+      await drop();
+      throw checked.reason;
+    }
+    if (made.status === 'rejected') throw made.reason;
+    const { sold, open } = checked.value;
+
+    const soldNow = pieces.filter((p) => sold.includes(p.slug)).map((p) => p.slug);
+    if (soldNow.length) {
+      await drop();
+      return bounce('sold', soldNow);
+    }
+
+    const pending = open.filter((s) => s.id !== fresh?.id && s.slugs.some((x) => slugs.includes(x)));
+    const others = pending.filter((s) => s.id !== mine);
+    if (others.length) {
+      await drop();
+      const held = slugs.filter((x) => others.some((s) => s.slugs.includes(x)));
+      return bounce('held', held);
+    }
+    const own = pending[0];
+    if (own) {
+      // The same buyer came back. Same pieces: reopen their checkout.
+      // Different pieces: close the old checkout and start a new one.
+      const same = own.slugs.length === slugs.length && own.slugs.every((x) => slugs.includes(x));
+      if (same && own.url) return redirect(own.url);
+      await stripe('POST', `/v1/checkout/sessions/${own.id}/expire`).catch(() => {});
+    }
+
+    const session = fresh ?? (await create());
     return redirect(session.url, `${COOKIE}=${session.id}; Path=/; Max-Age=${HOLD_MINUTES * 60}; HttpOnly; Secure; SameSite=Lax`);
   } catch (err) {
     await alert('checkout', 'A shopper pressed Buy now or Check out and the Stripe checkout page could not be opened. They saw a "try again" message.', err);

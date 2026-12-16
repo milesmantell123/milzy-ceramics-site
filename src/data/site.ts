@@ -16,3 +16,7 @@ export const INSTAGRAM = '';
 // Kit (kit.com) newsletter form. Signups go to Kit (the mailing list) and to
 // Netlify Forms (a backup copy). Not secret: it is the public form number.
 export const KIT_FORM_ID = '10315306';
+
+// Google Merchant Center account number. Used by the Google Customer Reviews
+// survey offer on the thank-you page. Leave empty to turn the offer off.
+export const MERCHANT_CENTER_ID = '5931262347';
