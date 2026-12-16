@@ -166,6 +166,9 @@ export async function pay(req) {
     if (Number(body.total) !== amount) return json({ error: 'total', total: amount }, 409);
 
     const names = pieces.map((p) => `${p.name} No. ${p.number}`);
+    // No shipping address here: Stripe.js adds the one from Apple Pay or
+    // Google Pay when the payment is confirmed, and refuses to change one
+    // that the server already set.
     const intent = await stripe(
       'POST',
       '/v1/payment_intents',
@@ -175,18 +178,6 @@ export async function pay(req) {
         automatic_payment_methods: { enabled: true },
         receipt_email: body.email || undefined,
         description: names.join(', ').slice(0, 1000),
-        shipping: {
-          name: String(ship.name || 'Customer').slice(0, 200),
-          phone: body.phone || undefined,
-          address: {
-            line1: address.line1,
-            line2: address.line2 || undefined,
-            city: address.city || undefined,
-            state: address.state || undefined,
-            postal_code: address.postal_code,
-            country: address.country,
-          },
-        },
         metadata: {
           source: 'milzy-site',
           express: '1',
@@ -195,6 +186,7 @@ export async function pay(req) {
           numbers: pieces.map((p) => p.number).join(','),
           tax: String(calc ? calc.tax_amount_exclusive : 0),
           email: body.email || undefined,
+          phone: body.phone || undefined,
         },
         hooks: calc ? { inputs: { tax: { calculation: calc.id } } } : undefined,
       },
