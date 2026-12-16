@@ -49,7 +49,7 @@ export const surfaces: Surface[] = [
     swatch: '#b45a2e',
     tagline: 'Bare clay, lit by the flame',
     about:
-      'The clay left as the fire found it. Where the flame and soda vapour wrapped the pot, the white stoneware turns to rust, copper and amber.',
+      'The clay left as the fire found it. Where the flame and soda vapour wrapped the pot, the white stoneware turns warm orange, copper and amber.',
   },
   {
     id: 'bone',
@@ -89,7 +89,7 @@ export const surfaces: Surface[] = [
     swatch: '#2e4a86',
     tagline: 'Blue as deep water',
     about:
-      'Cobalt and blue glazes, from bright rims to deep pools. Blue against rust is a classic soda kiln pairing.',
+      'Cobalt and blue glazes, from bright rims to deep pools. Blue against orange flashing is a classic soda kiln pairing.',
   },
   {
     id: 'tidepool',
