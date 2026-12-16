@@ -185,9 +185,6 @@ const promiseLine = priorityFree
             </form>
           </div>
           <a href={`/collection/?surface=${surface.id}`} class="button button--solid buy" data-sold-link hidden>Shop more in {surface.name}</a>
-          <p class="checkout__alt" data-etsy-link>
-            Prefer Etsy? <a href={piece.etsy} class="link" rel="noopener">This piece is also listed there</a>
-          </p>
         </div>
       )}
       <ul class="promises">
@@ -281,7 +278,6 @@ const promiseLine = priorityFree
     };
     const markSold = () => {
       box.querySelector<HTMLElement>('[data-buy-area]')!.hidden = true;
-      box.querySelector<HTMLElement>('[data-etsy-link]')!.hidden = true;
       box.querySelector<HTMLElement>('[data-sold-link]')!.hidden = false;
       document.querySelector<HTMLElement>('[data-sold-badge]')!.hidden = false;
     };
@@ -618,12 +614,6 @@ const promiseLine = priorityFree
     border-left: 2px solid var(--rust);
     background: var(--sand);
     font-size: 0.9rem;
-  }
-  .checkout__alt {
-    margin: 0.75rem 0 0;
-    font-size: 0.85rem;
-    color: var(--stone);
-    text-align: center;
   }
   .promises {
     list-style: none;

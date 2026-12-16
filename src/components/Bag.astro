@@ -4,7 +4,19 @@
 // "Check out" sends every piece to /api/checkout, which checks them all
 // again on the server and opens one Stripe checkout.
 import shop from '../data/shop.json';
+import { available, cover, surfaceById } from '../data/products';
 const freeShipping = shop.shipping.price === 0;
+// Pieces the bag can suggest adding (only what's for sale at build time;
+// the bag also drops anything the live stock check says has sold).
+const picks = available.map((p) => ({
+  slug: p.slug,
+  name: p.name,
+  detail: `${surfaceById[p.surface].name} · ${p.finish}`,
+  price: p.price,
+  image: cover(p),
+  url: `/collection/${p.slug}/`,
+  category: p.category,
+}));
 ---
 
 <div class="bag-scrim" data-bag-scrim hidden></div>
@@ -23,15 +35,26 @@ const freeShipping = shop.shipping.price === 0;
     <a href="/collection/" class="button">Shop all pieces</a>
   </div>
 
-  <ul class="bag-panel__items" data-bag-items></ul>
+  <div class="bag-panel__scroll">
+    <ul class="bag-panel__items" data-bag-items></ul>
+
+    <section class="bag-picks" data-bag-picks-box hidden aria-label="You might also like">
+      <p class="bag-picks__title">You might also like</p>
+      <ul class="bag-picks__list" data-bag-picks></ul>
+    </section>
+  </div>
+  <script type="application/json" data-bag-picks-data set:html={JSON.stringify(picks)} />
 
   <footer class="bag-panel__foot" data-bag-foot hidden>
+    <div class="bag-ship" data-bag-ship hidden>
+      <p class="bag-ship__text" data-bag-ship-text></p>
+      <div class="bag-ship__track" aria-hidden="true"><span class="bag-ship__fill" data-bag-ship-fill></span></div>
+    </div>
     <dl>
       <div><dt>Subtotal</dt><dd data-bag-subtotal></dd></div>
       <div><dt>Shipping</dt><dd data-bag-shipping>{freeShipping ? 'Free in the US' : `$${shop.shipping.price}`}</dd></div>
       <div class="bag-panel__muted"><dt>Sales tax</dt><dd>Added at checkout</dd></div>
     </dl>
-    <p class="bag-panel__ship" data-bag-ship-note hidden></p>
     <form method="post" action="/api/checkout" data-bag-form>
       <input type="hidden" name="from_bag" value="1" />
       <input type="hidden" name="from" value="" data-bag-from />
@@ -139,19 +162,29 @@ const freeShipping = shop.shipping.price === 0;
     // Shipping: free ground, Priority for a charge, or free Priority once
     // the bag reaches the free Priority amount.
     const shipCell = panel.querySelector<HTMLElement>('[data-bag-shipping]')!;
-    const shipNote = panel.querySelector<HTMLElement>('[data-bag-ship-note]')!;
-    if (shop.priority && live.length) {
-      const away = awayFromFreePriority(shop, subtotal);
-      shipCell.textContent = freePriority(shop, subtotal) ? 'Free Priority Mail' : 'Free in the US';
-      shipNote.textContent = freePriority(shop, subtotal)
-        ? 'Your order ships free by Priority Mail.'
-        : away > 0 && shop.freePriorityOver > 0
-          ? `Priority Mail is ${money(shop.priority.price)}, or free on orders of ${money(shop.freePriorityOver)} or more. You are ${money(away)} away.`
-          : `Priority Mail is ${money(shop.priority.price)} at checkout.`;
-      shipNote.hidden = false;
-    } else {
-      shipNote.hidden = true;
+    const ship = panel.querySelector<HTMLElement>('[data-bag-ship]')!;
+    const shipText = panel.querySelector<HTMLElement>('[data-bag-ship-text]')!;
+    const fill = panel.querySelector<HTMLElement>('[data-bag-ship-fill]')!;
+    const goal = shop.priority ? shop.freePriorityOver : 0;
+    const away = awayFromFreePriority(shop, subtotal);
+    const free = freePriority(shop, subtotal);
+    shipCell.textContent = free ? 'Free Priority Mail' : 'Free in the US';
+    ship.hidden = !(goal > 0 && live.length);
+    if (!ship.hidden) {
+      ship.classList.toggle('is-done', free);
+      shipText.innerHTML = '';
+      if (free) {
+        shipText.append('Your order ships ', Object.assign(document.createElement('em'), { textContent: 'free by Priority Mail' }), '.');
+      } else {
+        shipText.append(
+          Object.assign(document.createElement('strong'), { textContent: money(away) }),
+          ' away from ',
+          Object.assign(document.createElement('em'), { textContent: 'free Priority shipping' }),
+        );
+      }
+      fill.style.width = `${Math.min(100, (subtotal / goal) * 100)}%`;
     }
+    renderPicks(live, away);
     form.querySelectorAll('input[name="slug"]').forEach((el) => el.remove());
     live.forEach((it) => {
       const input = document.createElement('input');
@@ -162,6 +195,51 @@ const freeShipping = shop.shipping.price === 0;
     });
     checkoutBtn.disabled = live.length === 0;
     wallet?.update();
+  }
+
+  // A few pieces to suggest under the bag. While the bag is short of free
+  // Priority, pieces that would get it there come first; then pieces of the
+  // same kind as the bag holds; then lower prices (small add-ons). No two
+  // with the same name, so it never shows three plain "Cup"s.
+  const pickData: (Item & { category: string })[] = JSON.parse(
+    document.querySelector('[data-bag-picks-data]')?.textContent || '[]',
+  );
+  const soldNow = new Set<string>();
+  const picksBox = panel.querySelector<HTMLElement>('[data-bag-picks-box]')!;
+  const picksList = panel.querySelector<HTMLElement>('[data-bag-picks]')!;
+  function renderPicks(live: Item[], away: number) {
+    const inBag = new Set(read().map((it) => it.slug));
+    const kinds = new Set(live.map((it) => pickData.find((p) => p.slug === it.slug)?.category).filter(Boolean));
+    const pool = pickData
+      .filter((p) => !inBag.has(p.slug) && !soldNow.has(p.slug))
+      .sort(
+        (a, b) =>
+          (away > 0 ? Number(a.price < away) - Number(b.price < away) : 0) ||
+          Number(!kinds.has(a.category)) - Number(!kinds.has(b.category)) ||
+          a.price - b.price,
+      );
+    const names = new Set<string>();
+    const chosen = pool.filter((p) => !names.has(p.name) && names.add(p.name)).slice(0, 3);
+    picksBox.hidden = !live.length || !chosen.length;
+    picksList.replaceChildren(
+      ...chosen.map((p) => {
+        const li = document.createElement('li');
+        li.className = 'bag-pick';
+        li.innerHTML = `<a class="bag-pick__img"><img alt="" width="570" height="713" loading="lazy" /></a>
+          <p class="bag-pick__name"></p><p class="bag-pick__price"></p>
+          <button type="button" class="bag-pick__add" data-bag-add>Add</button>`;
+        const a = li.querySelector('a')!;
+        a.href = p.url;
+        a.setAttribute('aria-label', p.name);
+        li.querySelector('img')!.src = p.image;
+        li.querySelector('.bag-pick__name')!.textContent = p.name;
+        li.querySelector('.bag-pick__price')!.textContent = money(p.price);
+        const btn = li.querySelector<HTMLButtonElement>('button')!;
+        Object.assign(btn.dataset, { slug: p.slug, name: p.name, detail: p.detail, price: String(p.price), image: p.image, url: p.url, label: 'Add' });
+        btn.setAttribute('aria-label', `Add ${p.name}, ${money(p.price)}, to your bag`);
+        return li;
+      }),
+    );
   }
 
   // Apple Pay / Google Pay for the whole bag, loaded the first time the bag
@@ -208,6 +286,7 @@ const freeShipping = shop.shipping.price === 0;
       .then((r) => (r.ok ? r.json() : null))
       .then((s: { sold: string[]; held: string[] } | null) => {
         if (!s) return;
+        s.sold.forEach((slug) => soldNow.add(slug));
         for (const it of read()) {
           // Holds aren't shown here: a hold may be this buyer's own unfinished
           // checkout, which only the server can tell apart.
@@ -415,9 +494,12 @@ const freeShipping = shop.shipping.price === 0;
   .bag-panel__empty p {
     margin-bottom: 1.5rem;
   }
-  .bag-panel__items {
+  .bag-panel__scroll {
     flex: 1;
     overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .bag-panel__items {
     list-style: none;
     margin: 0;
     padding: 0.5rem 1.5rem;
@@ -498,11 +580,137 @@ const freeShipping = shop.shipping.price === 0;
   .bag-panel__foot dd {
     margin: 0;
   }
-  .bag-panel__ship {
-    margin: -0.5rem 0 1rem;
-    font-size: 0.82rem;
-    line-height: 1.45;
+  /* Progress toward free Priority shipping: a hairline that fills with a
+     warm clay glow, and turns to a soft check once it's reached. */
+  .bag-ship {
+    margin: 0 0 1.1rem;
+  }
+  .bag-ship__text {
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
     color: var(--stone);
+  }
+  .bag-ship__text strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .bag-ship__text em {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink);
+    font-size: 1.05em;
+  }
+  .bag-ship.is-done .bag-ship__text::before {
+    content: '';
+    display: inline-block;
+    width: 0.8em;
+    height: 0.45em;
+    margin: 0 0.5em 0.18em 0.1em;
+    border-left: 1.5px solid var(--rust);
+    border-bottom: 1.5px solid var(--rust);
+    transform: rotate(-45deg);
+  }
+  .bag-ship__track {
+    position: relative;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .bag-ship__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--clay), var(--rust));
+    transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bag-ship__fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    transform: translateX(-100%);
+    animation: bag-ship-sheen 2.8s ease-in-out 0.6s infinite;
+  }
+  .bag-ship.is-done .bag-ship__fill::after {
+    animation: none;
+  }
+  @keyframes bag-ship-sheen {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bag-ship__fill {
+      transition: none;
+    }
+    .bag-ship__fill::after {
+      animation: none;
+    }
+  }
+
+  /* "You might also like": three small pieces under the bag. */
+  .bag-picks {
+    margin: 0.5rem 1.5rem 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .bag-picks__title {
+    margin: 0 0 0.9rem;
+    font-family: var(--serif);
+    font-size: 1.05rem;
+  }
+  .bag-picks__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  :global(.bag-pick) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  :global(.bag-pick__img img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--sand);
+  }
+  :global(.bag-pick__name) {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :global(.bag-pick__price) {
+    margin: 0.1rem 0 0.5rem;
+    font-size: 0.82rem;
+    color: var(--stone);
+  }
+  :global(.bag-pick__add) {
+    margin-top: auto;
+    padding: 0.5rem 0;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  @media (hover: hover) {
+    :global(.bag-pick__add):hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
   }
   .bag-panel__muted {
     color: var(--stone);
