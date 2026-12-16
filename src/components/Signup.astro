@@ -58,6 +58,8 @@ import { KIT_FORM_ID } from '../data/site';
             body: new URLSearchParams({ email_address: String(data.get('email') || '') }),
           }).catch(() => {});
         }
+        try { localStorage.setItem('milzy-subscribed', '1'); } catch {}
+        form.dispatchEvent(new CustomEvent('signup:done', { bubbles: true }));
         form.querySelector<HTMLElement>('.signup__row')!.hidden = true;
         form.querySelector<HTMLElement>('.signup__done')!.hidden = false;
         (window as any).gtag?.('event', 'sign_up', { method: 'newsletter' });

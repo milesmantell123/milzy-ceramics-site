@@ -27,7 +27,7 @@ import { smart } from '../../data/typography';
             <p class="item__sum">{smart(a.summary)}</p>
           </div>
           <div class="item__img">
-            <img src={photo(a.hero).src} alt="" width={photo(a.hero).width} height={photo(a.hero).height} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+            <img src={photo(a.hero, a.heroN).src} alt="" width={photo(a.hero, a.heroN).width} height={photo(a.hero, a.heroN).height} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
           </div>
         </a>
       ))

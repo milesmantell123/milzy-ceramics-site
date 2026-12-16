@@ -1,8 +1,13 @@
+import shop from '../data/shop.json';
+import { shippingOptions } from '../lib/shipping.mjs';
+
 // Apple Pay and Google Pay buttons (Stripe's Express Checkout Element), on a
 // piece page and in the bag. The buyer pays in their phone's own payment
 // sheet and never sees Stripe's checkout page:
-//   1. the sheet opens with the pieces and free shipping;
-//   2. when they pick an address, /api/express/quote adds sales tax;
+//   1. the sheet opens with the pieces and the shipping choices (free
+//      ground first, Priority Mail for a charge or free on bigger orders);
+//   2. when they pick an address or a shipping choice, /api/express/quote
+//      works out sales tax and the total;
 //   3. when they approve, /api/express/pay checks the pieces are still free
 //      and creates the payment, and Stripe.js finishes it here;
 //   4. the thank-you page shows the order.
@@ -28,8 +33,19 @@ type Options = {
 
 const KEY: string = import.meta.env.PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '';
 const TEST = KEY.startsWith('pk_test_');
-const shipping = { label: 'Free ground shipping with tracking', minDays: 3, maxDays: 8 };
 const cents = (n: number) => Math.round(n * 100);
+
+// The shipping choices for these pieces, in the sheet's own format.
+type Rate = ReturnType<typeof shippingOptions>[number];
+const sheetRate = (r: Rate) => ({
+  id: r.id,
+  displayName: r.label,
+  amount: cents(r.price),
+  deliveryEstimate: {
+    minimum: { unit: 'business_day', value: r.minDays },
+    maximum: { unit: 'business_day', value: r.maxDays },
+  },
+});
 
 let loading: Promise<any> | null = null;
 function loadStripe(): Promise<any> | null {
@@ -73,7 +89,10 @@ export async function mountExpress(o: Options) {
   debug(stripe ? 'stripe' : 'no stripe');
   if (!stripe) return o.onReady?.(false), null;
 
+  // The pieces only. The first shipping choice is always free, so this is
+  // also the opening total of the sheet.
   const total = () => o.pieces().reduce((t, p) => t + cents(p.price), 0);
+  const rates = () => shippingOptions(shop, total() / 100);
   const elements = stripe.elements({
     mode: 'payment',
     amount: Math.max(total(), 50),
@@ -102,21 +121,14 @@ export async function mountExpress(o: Options) {
     phoneNumberRequired: true,
     shippingAddressRequired: true,
     allowedShippingCountries: ['US'],
-    shippingRates: [
-      {
-        id: 'free',
-        displayName: shipping.label,
-        amount: 0,
-        deliveryEstimate: {
-          minimum: { unit: 'business_day', value: shipping.minDays },
-          maximum: { unit: 'business_day', value: shipping.maxDays },
-        },
-      },
-    ],
+    shippingRates: rates().map(sheetRate),
   });
 
   // The latest tax quote for the address picked in the sheet.
   let quote: { total: number; tax: number; calculation: string | null } | null = null;
+  // The shipping choice and address picked in the sheet so far.
+  let rate = 'ground';
+  let address: any = null;
   const lines = () => o.pieces().map((p) => ({ name: p.name, amount: cents(p.price) }));
   const slugs = () => o.pieces().map((p) => p.slug);
 
@@ -134,25 +146,54 @@ export async function mountExpress(o: Options) {
     // Apple Pay only opens if this answers at once, inside the tap: no
     // other work here (the amount is kept current by update()).
     quote = null;
+    address = null;
+    const list = rates();
+    rate = list[0].id;
     debug(`click ${event.expressPaymentType ?? ''}`);
-    event.resolve({ lineItems: lines() });
+    event.resolve({ lineItems: lines(), shippingRates: list.map(sheetRate) });
     debug('resolved');
   });
 
+  // Ask the server for tax and the total for the address and shipping
+  // choice picked so far. Returns the line items to show, or null.
+  const requote = async () => {
+    const r = await fetch('/api/express/quote', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slugs: slugs(), address, rate }),
+    });
+    if (!r.ok) return debug(`quote ${r.status}`), null;
+    quote = await r.json();
+    elements.update({ amount: quote!.total });
+    return [...lines(), ...(quote!.tax ? [{ name: 'Sales tax', amount: quote!.tax }] : [])];
+  };
+
   ece.on('shippingaddresschange', async (event: any) => {
     debug(`address ${event.address?.state ?? ''}`);
+    address = event.address;
     try {
-      const r = await fetch('/api/express/quote', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slugs: slugs(), address: event.address }),
-      });
-      if (!r.ok) return debug(`quote ${r.status}`), event.reject();
-      quote = await r.json();
-      elements.update({ amount: quote!.total });
-      event.resolve({
-        lineItems: [...lines(), ...(quote!.tax ? [{ name: 'Sales tax', amount: quote!.tax }] : [])],
-      });
+      const lineItems = await requote();
+      if (!lineItems) return event.reject();
+      event.resolve({ lineItems });
+    } catch {
+      event.reject();
+    }
+  });
+
+  ece.on('shippingratechange', async (event: any) => {
+    rate = event.shippingRate?.id ?? 'ground';
+    debug(`rate ${rate}`);
+    try {
+      if (!address) {
+        // No address yet (tax needs one): pieces plus shipping for now.
+        const pick = rates().find((r) => r.id === rate);
+        quote = null;
+        elements.update({ amount: total() + cents(pick?.price ?? 0) });
+        return event.resolve({ lineItems: lines() });
+      }
+      const lineItems = await requote();
+      if (!lineItems) return event.reject();
+      event.resolve({ lineItems });
     } catch {
       event.reject();
     }
@@ -161,6 +202,8 @@ export async function mountExpress(o: Options) {
   ece.on('cancel', () => {
     debug('cancel');
     quote = null;
+    address = null;
+    rate = rates()[0].id;
     elements.update({ amount: Math.max(total(), 50) });
   });
 
@@ -179,8 +222,9 @@ export async function mountExpress(o: Options) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         slugs: slugs(),
-        total: quote?.total ?? total(),
+        total: quote?.total ?? total() + cents(rates().find((r) => r.id === rate)?.price ?? 0),
         calculation: quote?.calculation ?? null,
+        rate,
         email: event.billingDetails?.email ?? '',
         phone: event.billingDetails?.phone ?? '',
         shipping: { name: ship.name ?? event.billingDetails?.name ?? '', address: ship.address ?? {} },

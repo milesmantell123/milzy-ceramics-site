@@ -26,6 +26,8 @@ export interface ArticleEntry {
   published?: string;
   /** The photo at the top: a piece's slug, or a studio photo path (see src/data/photos.ts). */
   hero: string;
+  /** Which of the hero piece's photos to show, 1 or 2. Defaults to 1. */
+  heroN?: 1 | 2;
   /** "The short answer" box at the top. Defaults to the first quick answer. */
   short?: string;
   /** Short answers shown at the end of the article and marked up for Google. */
@@ -35,7 +37,8 @@ export interface ArticleEntry {
 export const articles: ArticleEntry[] = [
   {
     slug: 'soda-firing',
-    hero: '/images/studio/learn-soda.jpg',
+    hero: 'tall-mug-oribe',
+    heroN: 2,
     title: 'What is soda firing?',
     subtitle: 'Soda-fired pottery, explained',
     seoTitle: 'What Is Soda Firing? Soda-Fired Pottery and Ceramics Explained',

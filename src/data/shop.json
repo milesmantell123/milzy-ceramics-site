@@ -1,11 +1,20 @@
 {
-  "_note": "Checkout settings. Prices come from pieces.json. Amounts are in US dollars. automaticTax: let Stripe Tax add sales tax (turn on only after Stripe Tax is set up in the dashboard). taxStates: states where the studio is registered to collect sales tax; Apple Pay / Google Pay payments only ask Stripe Tax for these (add a state here when you register there in Stripe Tax).",
+  "_note": "Checkout settings. Prices come from pieces.json. Amounts are in US dollars. automaticTax: let Stripe Tax add sales tax (turn on only after Stripe Tax is set up in the dashboard). taxStates: states where the studio is registered to collect sales tax; Apple Pay / Google Pay payments only ask Stripe Tax for these (add a state here when you register there in Stripe Tax). shipping: the standard free option. priority: the faster paid option (price in dollars, roughly what a Priority Mail label costs). freePriorityOver: orders with pieces adding up to this much or more get Priority free (set to 0 to switch that off). Delivery days are business days after the order, packing time included.",
   "shipping": {
     "label": "Ground shipping with tracking",
+    "freeLabel": "Free ground shipping with tracking",
     "price": 0,
     "minDays": 3,
     "maxDays": 8
   },
+  "priority": {
+    "label": "Priority Mail with tracking",
+    "freeLabel": "Free Priority Mail with tracking",
+    "price": 15,
+    "minDays": 2,
+    "maxDays": 5
+  },
+  "freePriorityOver": 100,
   "countries": [
     "US"
   ],
