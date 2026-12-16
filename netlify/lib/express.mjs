@@ -17,7 +17,7 @@
 import shop from '../../src/data/shop.json' with { type: 'json' };
 import { shippingOption } from '../../src/lib/shipping.mjs';
 import { alert } from './alert.mjs';
-import { findPiece, stock, stripe, stripeKey } from './stripe.mjs';
+import { findPiece, releaseStale, stock, stripe, stripeKey } from './stripe.mjs';
 
 // The Stripe API version that can link a tax calculation to a payment.
 const TAX_HOOKS_VERSION = '2025-11-17.clover';
@@ -157,7 +157,7 @@ export async function pay(req) {
 
   try {
     // Is every piece still free? Same rules as Buy now.
-    const { sold, open } = await stock();
+    const { sold, open, stale } = await stock();
     const soldNow = slugs.filter((s) => sold.includes(s));
     if (soldNow.length) return json({ error: 'sold', slugs: soldNow }, 409);
     const mine = (req.headers.get('cookie') ?? '').match(new RegExp(`${COOKIE}=([^;]+)`))?.[1];
@@ -169,6 +169,11 @@ export async function pay(req) {
     // This buyer also had a Stripe checkout page open for these pieces:
     // close it, so the same pieces can't be paid for twice.
     for (const own of pending) await stripe('POST', `/v1/checkout/sessions/${own.id}/expire`).catch(() => {});
+    // Older checkout pages past the 4 minute hold: close them (first come,
+    // first served). If one was paid just now, the piece has sold.
+    if (!(await releaseStale(stale, slugs))) {
+      return json({ error: 'sold', slugs: slugs.filter((x) => stale.some((s) => s.slugs.includes(x))) }, 409);
+    }
 
     // Sales tax: use the amount the buyer saw in the sheet, after checking
     // it was worked out for these pieces and this address.

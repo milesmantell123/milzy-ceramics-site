@@ -286,7 +286,7 @@ const promiseLine = priorityFree
       markSold();
       say('This piece has just found a home. There are more from the same firing below.');
     } else if (status === 'held') {
-      say('Someone is checking out with this piece right now. If they don’t complete their order, it will be available again within 30 minutes.');
+      say('Someone is checking out with this piece right now. If they don’t complete their order, it will be available again within a few minutes.');
     } else if (status === 'error') {
       say('Checkout couldn’t open just now. Please try again in a moment.');
     }

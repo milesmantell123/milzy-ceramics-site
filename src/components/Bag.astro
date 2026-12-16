@@ -61,7 +61,7 @@ const picks = available.map((p) => ({
       <button type="submit" class="button button--solid bag-panel__checkout" data-bag-checkout>Check out</button>
     </form>
     <div class="bag-panel__express" data-bag-express></div>
-    <p class="bag-panel__small">Secure checkout by Stripe: card, Apple Pay or Google Pay. Every piece is one of one, and card checkout holds it for you for 30 minutes while you pay.</p>
+    <p class="bag-panel__small">Secure checkout by Stripe: card, Apple Pay or Google Pay. Every piece is one of one: the first to pay takes it home.</p>
   </footer>
 
   <template data-bag-row>
@@ -399,7 +399,7 @@ const picks = available.map((p) => ({
     } else if (status === 'held') {
       affected.forEach((s) => flags.set(s, 'held'));
       say(
-        `${list} ${names.length > 1 ? 'are' : 'is'} in someone else’s checkout right now. If they don’t finish, it will be free again within 30 minutes. It’s left out of your total, so you can check out the rest now.`,
+        `${list} ${names.length > 1 ? 'are' : 'is'} in someone else’s checkout right now. If they don’t finish, it will be free again within a few minutes. It’s left out of your total, so you can check out the rest now.`,
       );
     } else if (status === 'error') {
       say('Checkout couldn’t open just now. Please try again in a moment.');

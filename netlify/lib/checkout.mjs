@@ -6,9 +6,12 @@
 import shop from '../../src/data/shop.json' with { type: 'json' };
 import { shippingOptions } from '../../src/lib/shipping.mjs';
 import { alert } from './alert.mjs';
-import { findPiece, stock, stripe, stripeKey } from './stripe.mjs';
+import { findPiece, HOLD_SECONDS, releaseStale, stock, stripe, stripeKey } from './stripe.mjs';
 
-const HOLD_MINUTES = 31; // Stripe's shortest checkout window is 30 minutes.
+// Stripe's shortest checkout window is 30 minutes, so the page stays open
+// that long, but it only keeps the pieces from other buyers for
+// HOLD_SECONDS (4 minutes, in stripe.mjs). After that, the next buyer closes it.
+const HOLD_MINUTES = 31;
 const MAX_PIECES = 10;
 const COOKIE = 'mc_checkout';
 
@@ -130,7 +133,7 @@ export async function checkout(req) {
       throw checked.reason;
     }
     if (made.status === 'rejected') throw made.reason;
-    const { sold, open } = checked.value;
+    const { sold, open, stale } = checked.value;
 
     const soldNow = pieces.filter((p) => sold.includes(p.slug)).map((p) => p.slug);
     if (soldNow.length) {
@@ -145,6 +148,14 @@ export async function checkout(req) {
       const held = slugs.filter((x) => others.some((s) => s.slugs.includes(x)));
       return bounce('held', held);
     }
+    // Older checkout pages for these pieces (past the 4 minute hold) are
+    // closed now, so the buyer who didn't finish can't pay later. If one was
+    // paid just now, the piece has sold.
+    const lapsed = stale.filter((s) => s.id !== fresh?.id);
+    if (!(await releaseStale(lapsed, slugs))) {
+      await drop();
+      return bounce('sold', slugs.filter((x) => lapsed.some((s) => s.slugs.includes(x))));
+    }
     const own = pending[0];
     if (own) {
       // The same buyer came back. Same pieces: reopen their checkout.
@@ -155,7 +166,7 @@ export async function checkout(req) {
     }
 
     const session = fresh ?? (await create());
-    return redirect(session.url, `${COOKIE}=${session.id}; Path=/; Max-Age=${HOLD_MINUTES * 60}; HttpOnly; Secure; SameSite=Lax`);
+    return redirect(session.url, `${COOKIE}=${session.id}; Path=/; Max-Age=${HOLD_SECONDS}; HttpOnly; Secure; SameSite=Lax`);
   } catch (err) {
     await alert('checkout', 'A shopper pressed Buy now or Check out and the Stripe checkout page could not be opened. They saw a "try again" message.', err);
     return bounce('error');
