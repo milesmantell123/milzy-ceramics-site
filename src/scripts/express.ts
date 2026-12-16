@@ -49,8 +49,28 @@ function loadStripe(): Promise<any> | null {
 
 export const expressAvailable = () => !!KEY;
 
+// Test previews only: a small line under the buttons that shows what the
+// wallet is doing, so a problem on a phone can be read off the screen.
+function debugLine(mount: HTMLElement) {
+  if (!TEST) return (_: string) => {};
+  const p = document.createElement('p');
+  p.className = 'express-debug';
+  p.style.cssText = 'margin:.4rem 0 0;font:12px/1.4 ui-monospace,monospace;color:#675f56;text-align:center';
+  mount.after(p);
+  const t0 = performance.now();
+  const log = (msg: string) => {
+    p.textContent = `${p.textContent ? p.textContent + ' · ' : 'test: '}${msg} ${((performance.now() - t0) / 1000).toFixed(1)}s`;
+  };
+  addEventListener('error', (e) => log(`error ${e.message}`));
+  addEventListener('unhandledrejection', (e) => log(`rejected ${String((e as PromiseRejectionEvent).reason?.message ?? e.reason)}`));
+  return log;
+}
+
 export async function mountExpress(o: Options) {
+  const debug = debugLine(o.mount);
+  debug('loading');
   const stripe = await loadStripe()?.catch(() => null);
+  debug(stripe ? 'stripe' : 'no stripe');
   if (!stripe) return o.onReady?.(false), null;
 
   const total = () => o.pieces().reduce((t, p) => t + cents(p.price), 0);
@@ -97,7 +117,9 @@ export async function mountExpress(o: Options) {
   const lines = () => o.pieces().map((p) => ({ name: p.name, amount: cents(p.price) }));
   const slugs = () => o.pieces().map((p) => p.slug);
 
+  ece.on('loaderror', (e: any) => debug(`loaderror ${e?.error?.message ?? ''}`));
   ece.on('ready', ({ availablePaymentMethods }: any) => {
+    debug(`ready ${Object.keys(availablePaymentMethods ?? {}).filter((k) => availablePaymentMethods[k]).join('+') || 'none'}`);
     const shown = !!availablePaymentMethods && Object.values(availablePaymentMethods).some(Boolean);
     o.mount.hidden = !shown;
     o.mount.classList.toggle('is-shown', shown);
@@ -109,20 +131,23 @@ export async function mountExpress(o: Options) {
     // Apple Pay only opens if this answers at once, inside the tap: no
     // other work here (the amount is kept current by update()).
     quote = null;
+    debug(`click ${event.expressPaymentType ?? ''}`);
     event.resolve({
       lineItems: lines(),
       business: { name: 'Milzy Ceramics' },
     });
+    debug('resolved');
   });
 
   ece.on('shippingaddresschange', async (event: any) => {
+    debug(`address ${event.address?.state ?? ''}`);
     try {
       const r = await fetch('/api/express/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slugs: slugs(), address: event.address }),
       });
-      if (!r.ok) return event.reject();
+      if (!r.ok) return debug(`quote ${r.status}`), event.reject();
       quote = await r.json();
       elements.update({ amount: quote!.total });
       event.resolve({
@@ -134,11 +159,13 @@ export async function mountExpress(o: Options) {
   });
 
   ece.on('cancel', () => {
+    debug('cancel');
     quote = null;
     elements.update({ amount: Math.max(total(), 50) });
   });
 
   ece.on('confirm', async (event: any) => {
+    debug('confirm');
     const fail = (text: string) => {
       event.paymentFailed({ reason: 'fail' });
       o.say(text);
@@ -161,6 +188,7 @@ export async function mountExpress(o: Options) {
     }).catch(() => null);
     const res = r ? await r.json().catch(() => ({})) : {};
     if (!r || !r.ok) {
+      debug(`pay ${r?.status ?? 'network'} ${res.error ?? ''}`);
       if (res.error === 'sold' || res.error === 'held') {
         o.onTaken?.(res.error, res.slugs ?? []);
         return fail(
@@ -184,7 +212,7 @@ export async function mountExpress(o: Options) {
       confirmParams: { return_url: `${location.origin}/thank-you/` },
       redirect: 'if_required',
     });
-    if (error) return o.say(error.message ?? 'The payment didn’t go through. You were not charged.');
+    if (error) return debug(`confirmPayment ${error.code ?? error.message}`), o.say(error.message ?? 'The payment didn’t go through. You were not charged.');
     location.href = `/thank-you/?paid=${paymentIntent?.status === 'processing' ? 'processing' : 'express'}`;
   });
 

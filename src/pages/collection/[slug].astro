@@ -84,6 +84,14 @@ const schema = {
   image={cover(piece)}
   schema={schema}
 >
+  {!piece.sold && import.meta.env.PUBLIC_STRIPE_PUBLISHABLE_KEY && (
+    <Fragment slot="head">
+      {/* Apple Pay / Google Pay: start fetching Stripe while the page loads. */}
+      <link rel="preconnect" href="https://js.stripe.com" />
+      <link rel="preconnect" href="https://api.stripe.com" />
+      <link rel="preload" href="https://js.stripe.com/v3/" as="script" />
+    </Fragment>
+  )}
   <article class="wrap piece">
     <div class="gallery">
       <div class="gallery__main">
