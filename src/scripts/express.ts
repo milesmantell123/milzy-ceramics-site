@@ -95,6 +95,9 @@ export async function mountExpress(o: Options) {
       amazonPay: 'never',
       klarna: 'never',
     },
+    // The name shown in the Apple Pay sheet. Stripe only accepts this here,
+    // not when the button is tapped.
+    business: { name: 'Milzy Ceramics' },
     emailRequired: true,
     phoneNumberRequired: true,
     shippingAddressRequired: true,
@@ -132,10 +135,7 @@ export async function mountExpress(o: Options) {
     // other work here (the amount is kept current by update()).
     quote = null;
     debug(`click ${event.expressPaymentType ?? ''}`);
-    event.resolve({
-      lineItems: lines(),
-      business: { name: 'Milzy Ceramics' },
-    });
+    event.resolve({ lineItems: lines() });
     debug('resolved');
   });
 
