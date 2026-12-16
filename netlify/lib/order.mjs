@@ -8,7 +8,7 @@ const WEEK = 7 * 24 * 60 * 60;
 const none = () => Response.json({ found: false }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
 
 // The order as the thank-you page shows it.
-const details = ({ created, email, paid, slugs, amounts, ship }) => {
+const details = ({ created, email, paid, slugs, amounts, ship, method }) => {
   const pieces = slugs.map(findPiece).filter(Boolean);
   const a = ship?.address ?? {};
   return Response.json(
@@ -27,6 +27,8 @@ const details = ({ created, email, paid, slugs, amounts, ship }) => {
         url: `/collection/${p.slug}/`,
       })),
       amounts,
+      // 'priority' or 'ground': the thank-you page names Priority orders.
+      method: method === 'priority' ? 'priority' : 'ground',
       shipTo: ship
         ? {
             name: ship.name ?? '',
@@ -59,6 +61,7 @@ async function expressOrder(id, secret) {
     slugs,
     amounts: { subtotal, shipping: Math.max(0, Math.round((p.amount / 100 - subtotal - tax) * 100) / 100), tax, total: p.amount / 100 },
     ship: p.shipping,
+    method: p.metadata.shipping,
   });
 }
 
@@ -79,9 +82,19 @@ export async function order(req) {
   const id = params.get('session_id') ?? '';
   if (!stripeKey() || !/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) return none();
   try {
-    const s = await stripe('GET', `/v1/checkout/sessions/${id}`);
+    const s = await stripe('GET', `/v1/checkout/sessions/${id}`, { expand: ['shipping_cost.shipping_rate', 'payment_intent'] });
     if (s.status !== 'complete' || s.metadata?.source !== 'milzy-site') return none();
     if (Date.now() / 1000 - s.created > WEEK) return none();
+    const method = s.shipping_cost?.shipping_rate?.metadata?.method;
+    // Make Priority orders stand out in the Stripe app: the buyer only picks
+    // Priority on Stripe's page, so the payment is marked here, once.
+    const intent = s.payment_intent;
+    if (method === 'priority' && intent?.id && !String(intent.description ?? '').startsWith('PRIORITY MAIL')) {
+      await stripe('POST', `/v1/payment_intents/${intent.id}`, {
+        description: `PRIORITY MAIL: ${intent.description ?? ''}`.slice(0, 1000),
+        metadata: { shipping: 'priority' },
+      }).catch(() => {});
+    }
     return details({
       created: s.created,
       email: s.customer_details?.email ?? '',
@@ -94,6 +107,7 @@ export async function order(req) {
         total: s.amount_total / 100,
       },
       ship: s.shipping_details ?? s.collected_information?.shipping_details,
+      method,
     });
   } catch (err) {
     if (/^Stripe 404/.test(err?.message)) return none(); // a made-up or mistyped order link

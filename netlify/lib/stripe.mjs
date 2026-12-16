@@ -81,12 +81,38 @@ const inFlight = (p) =>
   ['processing', 'requires_action', 'requires_capture'].includes(p.status) &&
   Date.now() / 1000 - p.created < EXPRESS_HOLD_SECONDS;
 
+// How long an open Stripe checkout page keeps its pieces from other buyers.
+// Stripe keeps the page itself open for 30 minutes (its shortest), but after
+// this the pieces are first come, first served again: the next buyer who
+// checks out closes the older page (see releaseStale), so it can't be paid.
+export const HOLD_SECONDS = 4 * 60;
+
 // Pieces bought on the site (sold) and pieces someone is paying for right
-// now (held for up to 30 minutes, while their checkout page is open).
+// now (open: held for HOLD_SECONDS; stale: older checkout pages still open).
 // Pieces that sold on Etsy (found by the Etsy sync) count as sold too.
 export async function stock() {
-  const [{ sold, open }, onEtsy] = await Promise.all([siteStock(), etsySold()]);
-  return { sold: [...new Set([...sold, ...onEtsy])], open };
+  const [{ sold, open, stale }, onEtsy] = await Promise.all([siteStock(), etsySold()]);
+  return { sold: [...new Set([...sold, ...onEtsy])], open, stale };
+}
+
+// Close older checkout pages (past the hold) that hold any of these pieces,
+// so only the buyer checking out now can pay for them. Returns false if one
+// of those pages was paid in the meantime (Stripe won't close a paid page):
+// then the piece has just sold.
+export async function releaseStale(stale, slugs) {
+  const mine = stale.filter((s) => s.slugs.some((x) => slugs.includes(x)));
+  const closed = await Promise.all(
+    mine.map((s) =>
+      stripe('POST', `/v1/checkout/sessions/${s.id}/expire`)
+        .then(() => true)
+        .catch(async () => {
+          // Already closed is fine; paid is not.
+          const now = await stripe('GET', `/v1/checkout/sessions/${s.id}`).catch(() => null);
+          return now?.status !== 'complete';
+        }),
+    ),
+  );
+  return closed.every(Boolean);
 }
 
 // Only what happened on the site, from Stripe.
@@ -102,9 +128,12 @@ export async function siteStock() {
   const paid = express.filter((p) => p.status === 'succeeded' && (refunded.get(p.id) ?? 0) < p.amount_received);
   // Express payments in progress count as open checkouts (no url to reopen).
   const paying = express.filter(inFlight).map((p) => ({ id: p.id, slugs: p.slugs }));
+  const now = Date.now() / 1000;
+  const fresh = open.filter((s) => now - s.created < HOLD_SECONDS);
   return {
     sold: [...new Set([...kept, ...paid].flatMap((s) => s.slugs))],
-    open: [...open, ...paying],
+    open: [...fresh, ...paying],
+    stale: open.filter((s) => now - s.created >= HOLD_SECONDS).map((s) => ({ id: s.id, slugs: s.slugs })),
   };
 }
 

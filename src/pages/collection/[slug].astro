@@ -6,6 +6,7 @@ import ProductRail from '../../components/ProductRail.astro';
 import MobileBuyBar from '../../components/MobileBuyBar.astro';
 import Signup from '../../components/Signup.astro';
 import shop from '../../data/shop.json';
+import { freePriority } from '../../lib/shipping.mjs';
 import { reviewsFor, reviewStats, ETSY_REVIEWS_URL } from '../../data/reviews';
 import { products, available, formatPrice, surfaceById, categorySlug, cover, small, type Product } from '../../data/products';
 
@@ -76,6 +77,17 @@ const schema = {
     },
   },
 };
+
+// Shipping lines: this piece alone may already earn free Priority Mail.
+const priorityFree = freePriority(shop, piece.price);
+const shipLine = priorityFree
+  ? `Free Priority shipping · arrives in ${shop.priority.minDays} to ${shop.priority.maxDays} days`
+  : `Free US shipping · arrives in ${shop.shipping.minDays} to ${shop.shipping.maxDays} days`;
+const promiseLine = priorityFree
+  ? 'Ships free by Priority Mail, packed by hand and sent with tracking'
+  : shop.priority && shop.freePriorityOver > 0
+    ? `Free shipping in the US, packed by hand. Priority Mail is $${shop.priority.price}, free on orders of $${shop.freePriorityOver} or more`
+    : 'Free shipping in the US, packed by hand and sent with tracking';
 ---
 
 <Base
@@ -131,7 +143,7 @@ const schema = {
         <a href="#reviews" class="info__stars"><span aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> {reviewStats.count} reviews</a>
       </p>
       {!piece.sold && shop.shipping.price === 0 && (
-        <p class="info__ship">Free US shipping &middot; arrives in {shop.shipping.minDays} to {shop.shipping.maxDays} days &middot; <a href="/shipping-returns/" class="link">Free 14 day returns</a></p>
+        <p class="info__ship">{shipLine} &middot; <a href="/shipping-returns/" class="link">Free 14 day returns</a></p>
       )}
 
       <div class="info__surface">
@@ -173,14 +185,11 @@ const schema = {
             </form>
           </div>
           <a href={`/collection/?surface=${surface.id}`} class="button button--solid buy" data-sold-link hidden>Shop more in {surface.name}</a>
-          <p class="checkout__alt" data-etsy-link>
-            Prefer Etsy? <a href={piece.etsy} class="link" rel="noopener">This piece is also listed there</a>
-          </p>
         </div>
       )}
       <ul class="promises">
         <li>One of one: you receive the exact piece photographed</li>
-        <li>Free shipping in the US, packed by hand and sent with tracking</li>
+        <li>{promiseLine}</li>
         <li>Arrives broken? Send a photo and it is replaced or refunded</li>
         <li>Secure checkout by Stripe: card, Apple Pay or Google Pay</li>
       </ul>
@@ -269,7 +278,6 @@ const schema = {
     };
     const markSold = () => {
       box.querySelector<HTMLElement>('[data-buy-area]')!.hidden = true;
-      box.querySelector<HTMLElement>('[data-etsy-link]')!.hidden = true;
       box.querySelector<HTMLElement>('[data-sold-link]')!.hidden = false;
       document.querySelector<HTMLElement>('[data-sold-badge]')!.hidden = false;
     };
@@ -278,7 +286,7 @@ const schema = {
       markSold();
       say('This piece has just found a home. There are more from the same firing below.');
     } else if (status === 'held') {
-      say('Someone is checking out with this piece right now. If they don’t complete their order, it will be available again within 30 minutes.');
+      say('Someone is checking out with this piece right now. If they don’t complete their order, it will be available again within a few minutes.');
     } else if (status === 'error') {
       say('Checkout couldn’t open just now. Please try again in a moment.');
     }
@@ -606,12 +614,6 @@ const schema = {
     border-left: 2px solid var(--rust);
     background: var(--sand);
     font-size: 0.9rem;
-  }
-  .checkout__alt {
-    margin: 0.75rem 0 0;
-    font-size: 0.85rem;
-    color: var(--stone);
-    text-align: center;
   }
   .promises {
     list-style: none;

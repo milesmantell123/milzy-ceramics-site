@@ -60,10 +60,11 @@ import PageHead from '../components/PageHead.astro';
 
   // Google Customer Reviews: Google offers the buyer an optional survey about
   // the order, emailed after it should have arrived. Shown once per order.
-  function offerReviewSurvey(o: { order: string; email: string }) {
+  function offerReviewSurvey(o: { order: string; email: string; method?: string }) {
     if (!MERCHANT_CENTER_ID || !o.email || localStorage.getItem(`gcr-${o.order}`)) return;
     localStorage.setItem(`gcr-${o.order}`, '1');
-    const arrives = new Date(Date.now() + (shop.shipping.maxDays + 2) * 86400000).toISOString().slice(0, 10);
+    const days = o.method === 'priority' && shop.priority ? shop.priority.maxDays : shop.shipping.maxDays;
+    const arrives = new Date(Date.now() + (days + 2) * 86400000).toISOString().slice(0, 10);
     (window as any).renderOptIn = () => {
       const gapi = (window as any).gapi;
       gapi.load('surveyoptin', () => {
@@ -89,6 +90,7 @@ import PageHead from '../components/PageHead.astro';
     email: string;
     pieces: { slug: string; name: string; number: string; finish: string; price: number; image: string; url: string }[];
     amounts: { subtotal: number; shipping: number; tax: number; total: number };
+    method?: 'priority' | 'ground';
     shipTo: { name: string; lines: string[] } | null;
   };
   // A Stripe checkout page sends session_id. Apple Pay / Google Pay leave
@@ -148,7 +150,7 @@ import PageHead from '../components/PageHead.astro';
           });
         }
         set('subtotal', money(o.amounts.subtotal));
-        set('shipping', money(o.amounts.shipping));
+        set('shipping', o.method === 'priority' ? (o.amounts.shipping ? `${money(o.amounts.shipping)} Priority Mail` : 'Free Priority Mail') : money(o.amounts.shipping));
         set('tax', money(o.amounts.tax));
         set('total', o.amounts.total.toLocaleString('en-US', { style: 'currency', currency: 'USD' }));
         if (!o.amounts.tax) box.querySelector<HTMLElement>('[data-row="tax"]')!.hidden = true;
