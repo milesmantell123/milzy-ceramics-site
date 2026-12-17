@@ -38,8 +38,8 @@ export const toolGroups: ToolGroup[] = [
         why: 'My go-to for trimming feet. The S shape gets into curves that a straight blade can’t reach.',
       },
       {
-        name: 'Banding wheel',
-        why: 'A heavy banding wheel that spins smooth and true, for handles, finishing and turning pieces while I work on them.',
+        name: 'Shimpo banding wheels, small and large',
+        why: 'Heavy cast iron, so they spin smooth and keep going. I use them for handles, finishing and turning pieces while I work.',
       },
     ],
   },
