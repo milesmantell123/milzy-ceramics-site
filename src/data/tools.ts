@@ -47,8 +47,8 @@ export const toolGroups: ToolGroup[] = [
     title: 'Clay',
     tools: [
       {
-        name: 'Homemade clay',
-        why: 'The clay is mixed in the studio rather than bought ready-made in a bag.',
+        name: 'Custom clay body',
+        why: 'A custom clay body made for my work, not a stock clay off the shelf.',
       },
     ],
   },
