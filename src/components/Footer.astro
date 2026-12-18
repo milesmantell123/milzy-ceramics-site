@@ -2,7 +2,7 @@
 import { ETSY_SHOP, categories, surfaces } from '../data/products';
 import Mark from './Mark.astro';
 import Signup from './Signup.astro';
-import { STUDIO_EMAIL, INSTAGRAM } from '../data/site';
+import { STUDIO_EMAIL, INSTAGRAM, TIKTOK } from '../data/site';
 const year = new Date().getFullYear();
 ---
 
@@ -45,7 +45,8 @@ const year = new Date().getFullYear();
           <a href="/care/">Care and questions</a>
           <a href="/contact/">Contact and commissions</a>
           <a href={`mailto:${STUDIO_EMAIL}`}>Email the studio</a>
-          {INSTAGRAM && <a href={INSTAGRAM} rel="noopener">Instagram</a>}
+          {INSTAGRAM && <a href={INSTAGRAM} rel="noopener me">Instagram</a>}
+          {TIKTOK && <a href={TIKTOK} rel="noopener me">TikTok</a>}
           <a href={ETSY_SHOP} rel="noopener">Etsy shop</a>
         </div>
       </nav>

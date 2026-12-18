@@ -11,7 +11,10 @@ export const GA_MEASUREMENT_ID = 'GTM-KX4TMDXJ';
 // "HTML tag" verification method. Leave empty until you have one.
 export const SEARCH_CONSOLE_VERIFICATION = '';
 
-export const INSTAGRAM = '';
+// Brand social accounts. Shown in the footer and listed in the home page's
+// structured data so Google links them to this site. Leave empty to hide.
+export const INSTAGRAM = 'https://www.instagram.com/milzyceramics/';
+export const TIKTOK = 'https://www.tiktok.com/@milzy_ceramics';
 
 // Kit (kit.com) newsletter form. Signups go to Kit (the mailing list) and to
 // Netlify Forms (a backup copy). Not secret: it is the public form number.
