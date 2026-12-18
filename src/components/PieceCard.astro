@@ -1,7 +1,7 @@
 ---
 // A piece in a grid or row: photo (a second photo on hover), name,
 // surface and price.
-import { formatPrice, surfaceById, cover, type Product } from '../data/products';
+import { formatPrice, surfaceById, cover, webpOf, type Product } from '../data/products';
 
 interface Props {
   piece: Product;
@@ -9,6 +9,7 @@ interface Props {
 }
 const { piece, eager = false } = Astro.props;
 const surface = surfaceById[piece.surface];
+const first = cover(piece);
 const second = cover(piece, 1);
 ---
 
@@ -23,15 +24,23 @@ const second = cover(piece, 1);
   data-slug={piece.slug}
 >
   <div class="card__media">
-    <img
-      src={cover(piece)}
+    <picture>
+      {webpOf(first) && <source type="image/webp" srcset={webpOf(first)} />}
+      <img
+      src={first}
       alt={`${piece.name} in ${surface.name}, ${piece.finish.toLowerCase()}`}
       width="570"
       height="713"
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-    />
-    {second && <img class="card__alt" src={second} alt="" width="570" height="713" loading="lazy" decoding="async" />}
+      />
+    </picture>
+    {second && (
+      <picture>
+        {webpOf(second) && <source type="image/webp" srcset={webpOf(second)} />}
+        <img class="card__alt" src={second} alt="" width="570" height="713" loading="lazy" decoding="async" />
+      </picture>
+    )}
     {piece.sold ? <span class="card__badge">Sold</span> : <span class="card__badge card__badge--one">One of one</span>}
   </div>
   <div class="card__meta">

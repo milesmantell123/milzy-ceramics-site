@@ -130,6 +130,9 @@ export const formatPrice = (n: number) => `$${n.toLocaleString('en-US')}`;
 export const small = (src: string) => src.replace(/\.webp$/, '-600.webp');
 
 // The cover photo used on cards, with the gallery photo as a fallback.
+// The WebP copy the build makes next to each JPG photo (scripts/webp-integration.mjs).
+export const webpOf = (src?: string) => (src && /^\/(pieces|images|video)\/.*\.jpe?g$/i.test(src) ? src.replace(/\.jpe?g$/i, '.webp') : undefined);
+
 export const cover = (p: Product, i = 0) => p.cards[i] ?? (p.images[i] ? small(p.images[i]) : undefined);
 
 export const fullName = (p: Product) => `${p.name} in ${surfaceById[p.surface].name}`;

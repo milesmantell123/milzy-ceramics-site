@@ -23,7 +23,7 @@ const year = new Date().getFullYear();
         <div>
           <p class="eyebrow">Shop</p>
           <a href="/collection/">Shop all</a>
-          {categories.map((c) => <a href={`/collection/?category=${c.slug}`}>{c.name}</a>)}
+          {categories.map((c) => <a href={`/collection/${c.slug}/`}>{c.name}</a>)}
         </div>
         <div>
           <p class="eyebrow">Surfaces</p>
@@ -54,7 +54,7 @@ const year = new Date().getFullYear();
 
     <div class="footer__base">
       <p>&copy; {year} Milzy Ceramics &middot; Soda fired stoneware, Southern California</p>
-      <p><a href="/privacy/">Privacy</a> &middot; Half me, half accident.</p>
+      <p><a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; Half me, half accident.</p>
     </div>
   </div>
 </footer>

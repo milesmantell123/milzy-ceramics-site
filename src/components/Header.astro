@@ -14,7 +14,7 @@ const messages = [
 ];
 const quick = [
   { href: '/collection/?sort=new', label: 'New' },
-  ...categories.map((c) => ({ href: `/collection/?category=${c.slug}`, label: c.name })),
+  ...categories.map((c) => ({ href: `/collection/${c.slug}/`, label: c.name })),
   { href: '/surfaces/', label: 'The Surfaces' },
   { href: '/learn/', label: 'Learn' },
 ];
@@ -71,7 +71,7 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
         <p class="eyebrow">Shop by kind</p>
         <a href="/collection/" class="mega__all">Shop all pieces <span>{available.length}</span></a>
         {categories.map((c) => (
-          <a href={`/collection/?category=${c.slug}`}>{c.name} <span>{count(c.slug)}</span></a>
+          <a href={`/collection/${c.slug}/`}>{c.name} <span>{count(c.slug)}</span></a>
         ))}
       </div>
       <div class="mega__col">
@@ -92,7 +92,7 @@ const count = (slug: string) => available.filter((p) => categories.find((c) => c
         <a href="/contact/">Commissions</a>
       </div>
       <div class="mega__promos">
-        {[{ p: promo, label: 'New mugs', href: '/collection/?category=mugs' }, { p: promo2, label: 'Vases and jars', href: '/collection/?category=vases-and-jars' }].map(({ p, label, href }) => (
+        {[{ p: promo, label: 'New mugs', href: '/collection/mugs/' }, { p: promo2, label: 'Vases and jars', href: '/collection/vases-and-jars/' }].map(({ p, label, href }) => (
           <a href={href} class="mega__promo">
             <img src={cover(p)} alt="" loading="lazy" width="570" height="713" />
             <span>{label} &rarr;</span>

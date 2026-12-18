@@ -28,9 +28,27 @@ function backTo(origin, from) {
   }
 }
 
+// True when the browser says the form was on another website. Browsers
+// that send no Origin (or "null") are let through.
+function fromOtherSite(req) {
+  try {
+    return new URL(req.headers.get('origin')).host !== new URL(req.url).host;
+  } catch {
+    return false;
+  }
+}
+
 export async function checkout(req) {
   const origin = new URL(req.url).origin;
-  const form = req.method === 'POST' ? await req.formData() : new URL(req.url).searchParams;
+  // Only the site's own Buy and Check out buttons may start a checkout. A
+  // plain link (GET), a bot, or a form on another website would otherwise
+  // open Stripe sessions and keep pieces from real buyers for a while.
+  if (req.method !== 'POST' || fromOtherSite(req)) {
+    const slug = new URL(req.url).searchParams.get('slug');
+    const piece = slug && findPiece(slug);
+    return redirect(new URL(piece ? `/collection/${piece.slug}/` : '/collection/', origin).href);
+  }
+  const form = await req.formData();
   const fromBag = form.get('from_bag') === '1';
   const slugs = [...new Set(form.getAll('slug').map(String))].slice(0, MAX_PIECES);
   const pieces = slugs.map(findPiece).filter(Boolean);
