@@ -42,9 +42,9 @@ export const toolGroups: ToolGroup[] = [
     ],
   },
   {
-    id: 'throwing-and-trimming',
-    title: 'Throwing and trimming',
-    intro: 'The hand tools that shape the walls, cut the feet and finish each piece.',
+    id: 'shaping-and-trimming',
+    title: 'Shaping and trimming',
+    intro: 'The hand tools that shape the walls and cut the feet.',
     tools: [
       {
         id: 'mudtools',
@@ -54,14 +54,21 @@ export const toolGroups: ToolGroup[] = [
         link: { href: 'https://mudtools.com/', label: 'See Mudtools' },
       },
       {
-        id: 'hsin-chuen-7s',
-        name: 'Hsin Chuen 7S trimming tool',
+        id: 'hsin-chuen-7',
+        name: 'Hsin Chuen 7-shaped trimming tool',
         maker: 'Hsin Chuen',
         why: [
-          'My go-to for trimming feet. The S shape gets into curves a straight blade cannot reach, so I can cut a clean foot on bowls and cups. Every foot it cuts is the one I sign by hand with the MM.',
+          'My go-to for trimming feet. The blade is bent like the number 7, so its corner gets right into the foot ring and around tight curves where a straight blade cannot reach. Every foot it cuts is one I sign by hand with the MM.',
         ],
         link: { href: 'https://kruegerpottery.com/products/hsin-trimmer', label: 'See Hsin trimming tools' },
       },
+    ],
+  },
+  {
+    id: 'finishing',
+    title: 'Finishing',
+    intro: 'Where handles go on and each piece gets a last look.',
+    tools: [
       {
         id: 'shimpo-banding-wheels',
         name: 'Shimpo banding wheels, small and large',
@@ -104,10 +111,12 @@ export const toolGroups: ToolGroup[] = [
         link: { href: 'https://www.carhartt.com/product/106667/firm-duck-apron', label: 'See Carhartt aprons' },
       },
       {
-        id: 'dust-mask',
-        name: 'Disposable dust mask',
-        maker: 'From the hardware store',
-        why: ['The simple white masks you can pick up at Home Depot. I put one on whenever there is dry clay dust in the air: sanding or sweeping up.'],
+        id: 'respirator',
+        name: 'Reusable respirator with white filters',
+        maker: 'From Home Depot',
+        why: [
+          'Not a paper mask. A proper reusable respirator from Home Depot, with the white screw-on filters. It goes on whenever there is dry clay dust in the air: sanding or sweeping up.',
+        ],
       },
     ],
   },

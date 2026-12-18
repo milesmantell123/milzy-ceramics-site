@@ -10,30 +10,46 @@ import { smart } from '../data/typography';
 import '../styles/article.css';
 
 // A photo or a short loop from the studio, shown after a group's tools.
-type Media = { video?: string; poster: string; w: number; h: number; alt: string };
-const media: Record<string, { items: Media[]; caption: string }> = {
-  'throwing-and-trimming': {
-    items: [
-      {
-        video: '/video/spin-1945.mp4',
-        poster: '/video/spin-1945.jpg',
-        w: 720,
-        h: 1280,
-        alt: 'A carved cup turning on a blue Shimpo banding wheel',
-      },
-      { poster: '/images/studio/stamp.jpg', w: 1600, h: 1280, alt: photo('/images/studio/stamp.jpg').alt },
-    ],
-    caption: 'Left, a finished cup turning on one of the blue Shimpo banding wheels. Right, a trimmed foot, signed by hand with the MM.',
+// One photo or short loop beside each group, all cropped the same way.
+type Media = { video?: string; src: string; w: number; h: number; alt: string; caption: string; pos?: string };
+const media: Record<string, Media> = {
+  'the-wheel': {
+    video: '/video/throwing.mp4',
+    src: '/video/throwing.jpg',
+    w: 720,
+    h: 1280,
+    alt: 'Miles throwing a pot on the wheel',
+    caption: 'Throwing in the studio.',
+    pos: '50% 60%',
+  },
+  'shaping-and-trimming': {
+    src: '/images/studio/stamp.jpg',
+    w: 1600,
+    h: 1280,
+    alt: photo('/images/studio/stamp.jpg').alt,
+    caption: 'A trimmed foot, signed by hand with the MM.',
+  },
+  finishing: {
+    video: '/video/spin-1945.mp4',
+    src: '/video/spin-1945.jpg',
+    w: 720,
+    h: 1280,
+    alt: 'A carved cup turning on a blue Shimpo banding wheel',
+    caption: 'A finished cup on one of the blue Shimpo banding wheels.',
   },
   clay: {
-    items: [{ poster: '/images/studio/soda-vs-flashing.jpg', w: 800, h: 1000, alt: photo('/images/studio/soda-vs-flashing.jpg').alt }],
-    caption: 'The custom clay body after the soda kiln: grey speckled soda up top, warm orange flashing where the bare clay shows.',
+    src: '/images/studio/soda-vs-flashing.jpg',
+    w: 800,
+    h: 1000,
+    alt: photo('/images/studio/soda-vs-flashing.jpg').alt,
+    caption: 'Grey speckled soda up top, warm orange flashing where the bare clay shows.',
   },
 };
 
 const faqs = [
   { q: 'What pottery wheel does Milzy Ceramics use?', a: 'A Brent CXC. Every piece in the shop is thrown on it.' },
-  { q: 'What trimming tool do you use for feet?', a: 'A Hsin Chuen 7S trimming tool. Its S shape gets into curves a straight blade cannot reach.' },
+  { q: 'What trimming tool do you use for feet?', a: 'A Hsin Chuen 7-shaped trimming tool. The blade is bent like the number 7, so it gets into the foot ring and around tight curves.' },
+  { q: 'What do you wear for clay dust?', a: 'A reusable respirator from Home Depot with white screw-on filters, not a paper mask.' },
   { q: 'What are the blue turntables in your videos?', a: 'Shimpo banding wheels. I have a small one and a large one.' },
   { q: 'What clay do you use?', a: 'A custom clay body made for my work, not a stock clay off the shelf.' },
   {
@@ -57,7 +73,7 @@ const schema = {
       description,
       url,
       mainEntityOfPage: url,
-      image: new URL('/video/throwing.jpg', Astro.site).toString(),
+      image: new URL('/images/studio/hero-wide.jpg', Astro.site).toString(),
       author: { '@type': 'Person', name: 'Miles', jobTitle: 'Potter', url: 'https://milzyceramics.com/studio/' },
       publisher: { '@type': 'Organization', name: 'Milzy Ceramics', url: 'https://milzyceramics.com' },
     },
@@ -76,7 +92,7 @@ const portrait = photo('/video/throwing.jpg');
 let n = 0;
 ---
 
-<Base title={title} description={description} schema={schema} image="/video/throwing.jpg">
+<Base title={title} description={description} schema={schema} image="/images/studio/hero-wide.jpg">
   <article class="art tools">
     <header class="ahead wrap">
       <div class="ahead__text">
@@ -96,19 +112,8 @@ let n = 0;
         </div>
       </div>
       <figure class="ahead__media">
-        <video
-          src="/video/throwing.mp4"
-          poster="/video/throwing.jpg"
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="metadata"
-          width={portrait.width}
-          height={portrait.height}
-          aria-label="Miles throwing a pot on the wheel"
-        ></video>
-        <figcaption>On the wheel in the studio, Southern California.</figcaption>
+        <img src="/images/studio/hero-wide.jpg" alt="A carved soda fired vase with a blue rim" width="2600" height="1400" fetchpriority="high" decoding="async" />
+        <figcaption>What these tools make: a soda fired vase from the studio.</figcaption>
       </figure>
     </header>
 
@@ -138,11 +143,37 @@ let n = 0;
         </p>
       </div>
 
+      <div class="tgroups">
       {
         toolGroups.map((g) => {
           const m = media[g.id];
           return (
             <section class="tgroup" id={g.id} aria-labelledby={`${g.id}-h`}>
+              <div class="tgroup__side">
+                {m && (
+                  <figure class="tgroup__fig">
+                    <div class="tgroup__frame">
+                      {m.video ? (
+                        <video src={m.video} poster={m.src} width={m.w} height={m.h} autoplay muted loop playsinline preload="none" aria-label={m.alt} data-lazy-video style={m.pos && `object-position:${m.pos}`} />
+                      ) : (
+                        <img src={m.src} alt={m.alt} width={m.w} height={m.h} loading="lazy" decoding="async" style={m.pos && `object-position:${m.pos}`} />
+                      )}
+                    </div>
+                    <figcaption>{smart(m.caption)}</figcaption>
+                  </figure>
+                )}
+                {g.id === 'what-i-wear' && (
+                  <aside class="dust" aria-label="A note on clay dust">
+                    <p class="primer__label">A note on clay dust</p>
+                    <p>
+                      {smart(
+                        'Dry clay dust has fine silica in it, which you do not want to breathe. Keep things damp, mop and sponge instead of sweeping where you can, and when dust is in the air, wear a real respirator. Look for filters rated P100, or N95 at the very least.',
+                      )}
+                    </p>
+                  </aside>
+                )}
+              </div>
+              <div class="tgroup__main">
               <h2 class="tgroup__title" id={`${g.id}-h`}>{g.title}</h2>
               <p class="tgroup__intro">{smart(g.intro)}</p>
               {g.tools.map((t) => {
@@ -179,36 +210,12 @@ let n = 0;
                   </div>
                 );
               })}
-              {m && (
-                <figure class:list={['tgroup__fig', { 'tgroup__fig--pair': m.items.length > 1 }]}>
-                  <div class="tgroup__frames">
-                    {m.items.map((it) => (
-                      <div class="tgroup__frame">
-                        {it.video ? (
-                          <video src={it.video} poster={it.poster} width={it.w} height={it.h} autoplay muted loop playsinline preload="none" aria-label={it.alt} data-lazy-video />
-                        ) : (
-                          <img src={it.poster} alt={it.alt} width={it.w} height={it.h} loading="lazy" decoding="async" />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  <figcaption>{smart(m.caption)}</figcaption>
-                </figure>
-              )}
-              {g.id === 'what-i-wear' && (
-                <aside class="dust" aria-label="A note on clay dust">
-                  <p class="primer__label">A note on clay dust</p>
-                  <p>
-                    {smart(
-                      'Dry clay dust contains fine silica, which you do not want to breathe. Wet clay is the safe state. In any studio, mop and sponge rather than sweep where you can, and when dust is in the air, wear a mask that is rated for fine dust. Look for N95 or better on the box.',
-                    )}
-                  </p>
-                </aside>
-              )}
+              </div>
             </section>
           );
         })
       }
+      </div>
 
       <aside class="note" aria-label="From the studio">
         <p class="note__label">From the studio</p>
@@ -281,6 +288,9 @@ let n = 0;
 </script>
 
 <style>
+  .ahead__media img {
+    object-position: 90% 50%;
+  }
   .ahead__media video {
     display: block;
     width: 100%;
@@ -328,10 +338,47 @@ let n = 0;
     color: var(--stone);
   }
 
-  /* Groups */
+  /* Groups: a photo beside each set of tools. */
+  .art__body > .tgroups {
+    max-width: var(--wide);
+  }
   .tgroup {
-    margin-bottom: clamp(3rem, 6vw, 4.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+    padding: clamp(3rem, 6vw, 4.5rem) 0;
+    border-top: 1px solid var(--line);
     scroll-margin-top: 6rem;
+  }
+  .tgroup:first-child {
+    border-top: 0;
+    padding-top: 0.5rem;
+  }
+  .tgroup__side {
+    position: sticky;
+    top: 7rem;
+  }
+  .tgroup__fig {
+    margin: 0;
+  }
+  .tgroup__frame {
+    overflow: hidden;
+    background: var(--sand);
+  }
+  .tgroup__frame video,
+  .tgroup__frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+  .tgroup__fig figcaption {
+    font-size: 0.8rem;
+    color: var(--stone);
+    margin-top: 0.7rem;
+    line-height: 1.5;
   }
   .tgroup__title {
     font-size: clamp(2rem, 3.4vw, 2.75rem);
@@ -346,6 +393,9 @@ let n = 0;
     font-size: 1.2rem;
     color: var(--stone);
     margin: 0 0 1.5rem;
+  }
+  .tgroup__main .tool:last-child {
+    padding-bottom: 0;
   }
 
   /* One tool */
@@ -433,40 +483,7 @@ let n = 0;
     letter-spacing: 0.08em;
   }
 
-  .tgroup__fig {
-    margin: 1.25rem 0 0;
-  }
-  .tgroup__frames {
-    display: grid;
-    gap: 0.75rem;
-    max-width: 26rem;
-  }
-  .tgroup__fig--pair .tgroup__frames {
-    grid-template-columns: 1fr 1fr;
-    max-width: none;
-  }
-  .tgroup__frame {
-    overflow: hidden;
-    background: var(--sand);
-  }
-  .tgroup__frame video,
-  .tgroup__frame img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-  }
-  .tgroup__fig figcaption {
-    font-size: 0.82rem;
-    color: var(--stone);
-    margin-top: 0.6rem;
-    line-height: 1.5;
-    max-width: 34rem;
-  }
-
   .dust {
-    margin-top: 2rem;
     padding: 1.5rem 1.6rem 0.5rem;
     background: var(--paper);
     border-left: 2px solid var(--rust);
@@ -482,6 +499,23 @@ let n = 0;
     max-width: 40rem;
   }
 
+  @media (max-width: 900px) {
+    .tgroup {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+    .tgroup__side {
+      position: static;
+      order: 2;
+    }
+    .tgroup__fig {
+      max-width: 22rem;
+    }
+    .tgroup__frame video,
+    .tgroup__frame img {
+      aspect-ratio: 1 / 1;
+    }
+  }
   @media (max-width: 600px) {
     .kit {
       columns: 1;
