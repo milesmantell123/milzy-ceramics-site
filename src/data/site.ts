@@ -2,6 +2,10 @@
 
 export const STUDIO_EMAIL = 'milzyceramics@gmail.com';
 
+// Where the studio is, shown on the contact and terms pages (city only, never
+// the street address).
+export const STUDIO_LOCATION = 'Orange, California';
+
 // Google Analytics: the Google tag ID from analytics.google.com. Either a
 // Measurement ID (G-XXXXXXXXXX) or a tag container ID (GTM-XXXXXXX) works.
 // Leave empty to turn off.

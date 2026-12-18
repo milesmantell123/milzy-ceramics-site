@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { STUDIO_EMAIL, STUDIO_LOCATION } from '../data/site';
+---
+
+<Base
+  title="Terms of Sale"
+  description="Who you are buying from, how payment, shipping and returns work, and what to expect from a one of a kind soda fired piece from Milzy Ceramics."
+>
+  <PageHead eyebrow="Help" title="Terms of sale" lede="The plain terms behind every order." />
+
+  <div class="wrap narrow prose policy">
+    <h2>Who you are buying from</h2>
+    <p>
+      Milzy Ceramics is a one-person pottery studio in {STUDIO_LOCATION}, run by Miles. Every piece on
+      this site is made by Miles and sold directly by the studio. You can reach the studio at
+      <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a> or through the
+      <a href="/contact/">contact page</a>.
+    </p>
+
+    <h2>The pieces</h2>
+    <p>
+      Every piece is one of a kind. The photos on each page are of the exact piece you will receive,
+      not a sample. Soda firing makes each surface different, so colour, speckling and small marks are
+      part of the work, not flaws. All pieces are food safe, dishwasher safe and microwave safe.
+    </p>
+
+    <h2>Prices and payment</h2>
+    <p>
+      Prices are in US dollars. Payment is taken at checkout by
+      <a href="https://stripe.com" rel="noopener">Stripe</a>, by card, Apple Pay or Google Pay. The
+      studio never sees your card number. Because each piece is one of one, it is yours once your
+      payment goes through.
+    </p>
+
+    <h2>Shipping</h2>
+    <p>
+      The studio ships within the United States. Shipping costs, delivery times and Priority Mail are
+      explained on the <a href="/shipping-returns/">shipping and returns page</a>. You get a tracking
+      number by email when your piece ships.
+    </p>
+
+    <h2>Returns and breakage</h2>
+    <p>
+      You can return any piece within 14 days of delivery for a full refund, as long as it comes back
+      in the same condition. Returns are free. If a piece arrives broken, you get a refund or a
+      replacement. Full details are on the <a href="/shipping-returns/">shipping and returns page</a>.
+    </p>
+
+    <h2>Your information</h2>
+    <p>
+      How your details are used is explained in the <a href="/privacy/">privacy policy</a>.
+    </p>
+
+    <h2>Questions</h2>
+    <p>
+      Email <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a>. Every message is answered by
+      Miles, usually within a day.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .policy {
+    padding-bottom: clamp(5rem, 12vw, 9rem);
+  }
+</style>
