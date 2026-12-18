@@ -16,6 +16,7 @@ const picks = available.map((p) => ({
   image: cover(p),
   url: `/collection/${p.slug}/`,
   category: p.category,
+  number: p.number,
 }));
 ---
 
@@ -80,10 +81,11 @@ const picks = available.map((p) => ({
 
 <script>
   import { mountExpress, expressAvailable } from '../scripts/express';
+  import { track } from '../scripts/analytics';
   import shop from '../data/shop.json';
   import { freePriority, awayFromFreePriority } from '../lib/shipping.mjs';
 
-  type Item = { slug: string; name: string; detail: string; price: number; image: string; url: string };
+  type Item = { slug: string; name: string; detail: string; price: number; image: string; url: string; number?: string };
   const KEY = 'milzy-bag';
   const MAX = 10;
   const panel = document.querySelector<HTMLElement>('[data-bag-panel]')!;
@@ -235,7 +237,7 @@ const picks = available.map((p) => ({
         li.querySelector('.bag-pick__name')!.textContent = p.name;
         li.querySelector('.bag-pick__price')!.textContent = money(p.price);
         const btn = li.querySelector<HTMLButtonElement>('button')!;
-        Object.assign(btn.dataset, { slug: p.slug, name: p.name, detail: p.detail, price: String(p.price), image: p.image, url: p.url, label: 'Add' });
+        Object.assign(btn.dataset, { slug: p.slug, number: p.number ?? '', name: p.name, detail: p.detail, price: String(p.price), image: p.image, url: p.url, label: 'Add' });
         btn.setAttribute('aria-label', `Add ${p.name}, ${money(p.price)}, to your bag`);
         return li;
       }),
@@ -344,8 +346,8 @@ const picks = available.map((p) => ({
         if (items.length >= MAX) {
           say(`Your bag holds up to ${MAX} pieces. Check out these first, then add more.`);
         } else {
-          items.push({ slug: d.slug!, name: d.name!, detail: d.detail!, price: Number(d.price), image: d.image!, url: d.url! });
-          (window as any).gtag?.('event', 'add_to_cart', { currency: 'USD', value: Number(d.price), items: [{ item_id: d.slug, item_name: d.name, price: Number(d.price) }] });
+          items.push({ slug: d.slug!, name: d.name!, detail: d.detail!, price: Number(d.price), image: d.image!, url: d.url!, number: d.number || undefined });
+          track('add_to_cart', [{ slug: d.slug!, name: d.name!, price: Number(d.price), number: d.number || undefined }]);
           write(items);
           markButtons();
         }
@@ -368,6 +370,7 @@ const picks = available.map((p) => ({
   });
 
   form.addEventListener('submit', () => {
+    track('begin_checkout', read(), { payment_type: 'card' });
     form.querySelector<HTMLInputElement>('[data-bag-from]')!.value = location.pathname;
     checkoutBtn.disabled = true;
     checkoutBtn.textContent = 'Opening secure checkout…';
