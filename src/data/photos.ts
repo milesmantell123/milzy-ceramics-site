@@ -53,7 +53,7 @@ export const photo = (ref: string, n = 1, alt?: string): Photo => {
           name: fullName(p),
           price: p.sold ? null : formatPrice(p.price),
           href: `/collection/${p.slug}/`,
-          similar: `/collection/?category=${categorySlug(p.category)}`,
+          similar: `/collection/${categorySlug(p.category)}/`,
         }
       : null,
   };

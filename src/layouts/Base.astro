@@ -75,9 +75,19 @@ const ogImage = new URL(image ?? '/images/share.jpg', Astro.site);
 
     {SEARCH_CONSOLE_VERIFICATION && <meta name="google-site-verification" content={SEARCH_CONSOLE_VERIFICATION} />}
     {GA_MEASUREMENT_ID && (
-      <>
-        <script async src={GA_MEASUREMENT_ID.startsWith('GTM-') ? `https://www.googletagmanager.com/gtm.js?id=${GA_MEASUREMENT_ID}` : `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}></script>
-        <script is:inline define:vars={{ id: GA_MEASUREMENT_ID }}>
+      <script is:inline define:vars={{ id: GA_MEASUREMENT_ID }}>
+        // Google Analytics runs only on the real site (not on previews), and
+        // not for Miles: opening any page with ?owner=1 marks that browser as
+        // his and stops counting it (?owner=0 turns counting back on).
+        (function () {
+          var owner = false;
+          try {
+            var q = new URLSearchParams(location.search).get('owner');
+            if (q === '1') localStorage.setItem('milzy-owner', '1');
+            if (q === '0') localStorage.removeItem('milzy-owner');
+            owner = localStorage.getItem('milzy-owner') === '1';
+          } catch (e) {}
+          if (owner || !/^(www\.)?milzyceramics\.com$/.test(location.hostname)) return;
           window.dataLayer = window.dataLayer || [];
           window.gtag = function () {
             dataLayer.push(arguments);
@@ -85,8 +95,12 @@ const ogImage = new URL(image ?? '/images/share.jpg', Astro.site);
           gtag('js', new Date());
           if (!id.startsWith('GTM-')) gtag('config', id);
           else dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-        </script>
-      </>
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = id.startsWith('GTM-') ? 'https://www.googletagmanager.com/gtm.js?id=' + id : 'https://www.googletagmanager.com/gtag/js?id=' + id;
+          document.head.appendChild(s);
+        })();
+      </script>
     )}
   </head>
   <body>

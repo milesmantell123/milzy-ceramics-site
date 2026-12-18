@@ -67,6 +67,49 @@ export function title(p) {
   return `${base}, No. ${p.number}`.slice(0, 150);
 }
 
+// Plain colour words for Google's colour field (up to three, "Orange/Grey/Blue"),
+// picked out of the finish text ("Rust orange and oribe green" -> Orange/Green).
+const COLOURS = [
+  ['orange', 'Orange'], ['rust', 'Orange'], ['copper', 'Orange'], ['peach', 'Peach'], ['amber', 'Amber'],
+  ['grey', 'Grey'], ['gray', 'Grey'], ['ash', 'Grey'], ['white', 'White'], ['cream', 'Cream'], ['bone', 'White'],
+  ['black', 'Black'], ['char', 'Black'], ['brown', 'Brown'], ['blue', 'Blue'], ['cobalt', 'Blue'],
+  ['turquoise', 'Turquoise'], ['teal', 'Teal'], ['green', 'Green'], ['olive', 'Olive'], ['sage', 'Green'], ['oribe', 'Green'],
+];
+export function colours(p) {
+  const text = `${p.finish ?? ''}`.toLowerCase().replace(/cream white/g, 'cream');
+  const found = [];
+  for (const word of text.match(/[a-z]+/g) ?? []) {
+    const hit = COLOURS.find(([w]) => w === word);
+    if (hit && !found.includes(hit[1])) found.push(hit[1]);
+  }
+  if (!found.length && SURFACES[p.surface]) found.push(...colours({ finish: SURFACES[p.surface] }));
+  return found.slice(0, 3);
+}
+
+// The key facts Google asks to see in the description: material, color, size.
+export function detailsLine(p) {
+  const list = colours(p);
+  const colourText = list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0];
+  return [
+    `Material: handmade stoneware ceramic, wheel thrown and soda fired.`,
+    colourText ? `Color: ${colourText.toLowerCase()}.` : '',
+    p.size ? `Size: ${p.size.replace(/\.$/, '')}.` : '',
+    'Made in Southern California, USA.',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+function details(p) {
+  const list = [['Material', 'Stoneware (handmade ceramic)']];
+  const c = colours(p);
+  if (c.length) list.push(['Color', c.join(', ')]);
+  if (p.size) list.push([/oz/i.test(p.size) ? 'Capacity' : 'Size', tidy(p.size).slice(0, 1000)]);
+  list.push(['Made in', 'Southern California, USA']);
+  if (p.care) list.push(['Care', tidy(p.care).slice(0, 1000)]);
+  return list;
+}
+
 function highlights(p) {
   const list = [
     'Wheel thrown by hand in Southern California',
@@ -81,7 +124,7 @@ function highlights(p) {
 function item(p) {
   const [image, ...more] = photos(p);
   const description = tidy(
-    [p.description, p.size ? `Size: ${p.size}.` : '', p.care].filter(Boolean).join(' ').replace(/\s*\n+\s*/g, ' '),
+    [detailsLine(p), p.description, p.care].filter(Boolean).join(' ').replace(/\s*\n+\s*/g, ' '),
   ).slice(0, 5000);
   const tags = [
     ['g:id', `MILZY-${p.number}`],
@@ -98,17 +141,20 @@ function item(p) {
     ['g:google_product_category', CATEGORY[p.name] ?? FALLBACK[p.category] ?? 'Home & Garden'],
     ['g:product_type', `Ceramics > ${p.category} > ${p.name}`],
     ['g:material', 'Stoneware'],
-    ['g:color', tidy(p.finish).slice(0, 100)],
+    ['g:color', colours(p).join('/') || tidy(p.finish).slice(0, 100)],
     ['g:custom_label_0', SURFACES[p.surface] ?? p.surface],
     ['g:custom_label_1', p.category],
     ...highlights(p).map((h) => ['g:product_highlight', h]),
+    ...details(p).map((d) => ['g:product_detail', d]),
     ['g:shipping', null],
   ];
   const ship = shop.shipping ?? {};
   return [
     '  <item>',
     ...tags.map(([k, v]) =>
-      k === 'g:shipping'
+      k === 'g:product_detail'
+        ? `    <g:product_detail><g:section_name>Details</g:section_name><g:attribute_name>${esc(v[0])}</g:attribute_name><g:attribute_value>${esc(v[1])}</g:attribute_value></g:product_detail>`
+        : k === 'g:shipping'
         ? `    <g:shipping><g:country>US</g:country><g:service>${esc(ship.label ?? 'Ground')}</g:service><g:price>${Number(ship.price ?? 0).toFixed(2)} USD</g:price></g:shipping>`
         : `    <${k}>${esc(v)}</${k}>`,
     ),

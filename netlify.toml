@@ -46,3 +46,12 @@
   for = "/email/*"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+# Shop kinds used to be filters (/collection/?category=mugs). Each kind now
+# has its own page; send old links and bookmarks there.
+[[redirects]]
+  from = "/collection/"
+  to = "/collection/:category/"
+  query = {category = ":category"}
+  status = 301
+  force = true

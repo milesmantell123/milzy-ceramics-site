@@ -8,7 +8,7 @@ import Signup from '../../components/Signup.astro';
 import shop from '../../data/shop.json';
 import { freePriority } from '../../lib/shipping.mjs';
 import { reviewsFor, reviewStats, ETSY_REVIEWS_URL } from '../../data/reviews';
-import { products, available, formatPrice, surfaceById, categorySlug, cover, small, type Product } from '../../data/products';
+import { products, available, formatPrice, surfaceById, categorySlug, cover, small, webpOf, type Product } from '../../data/products';
 
 export function getStaticPaths() {
   return products.map((piece) => ({ params: { slug: piece.slug }, props: { piece } }));
@@ -78,6 +78,23 @@ const schema = {
   },
 };
 
+// Home / Shop / Mugs / this piece, so Google can show the path in results.
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { ...schema, '@context': undefined },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { name: 'Home', path: '/' },
+        { name: 'Shop', path: '/collection/' },
+        { name: piece.category, path: `/collection/${categorySlug(piece.category)}/` },
+        { name: `${piece.name} in ${surface.name}`, path: `/collection/${piece.slug}/` },
+      ].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.path, Astro.site).href })),
+    },
+  ],
+};
+
 // Shipping lines: this piece alone may already earn free Priority Mail.
 const priorityFree = freePriority(shop, piece.price);
 const shipLine = priorityFree
@@ -94,7 +111,7 @@ const promiseLine = priorityFree
   title={seoTitle}
   description={seoDescription}
   image={cover(piece)}
-  schema={schema}
+  schema={pageSchema}
 >
   {!piece.sold && import.meta.env.PUBLIC_STRIPE_PUBLISHABLE_KEY && (
     <Fragment slot="head">
@@ -108,6 +125,10 @@ const promiseLine = priorityFree
     <div class="gallery">
       <div class="gallery__main">
         {gallery.map((g, i) => (
+          <picture>
+          {g.full && webpOf(g.full) && webpOf(g.local ?? g.full) && (
+            <source type="image/webp" srcset={`${webpOf(g.local ?? g.full)} 570w, ${webpOf(g.full)} 1200w`} sizes="(max-width: 900px) 100vw, 58vw" />
+          )}
           <img
             src={g.full ?? g.local ?? g.src}
             srcset={g.full ? `${g.local ?? g.full} 570w, ${g.full} 1200w` : `${g.local ?? small(g.src)} 600w, ${g.src} 1200w`}
@@ -119,6 +140,7 @@ const promiseLine = priorityFree
             height="1350"
             data-slide={i}
           />
+          </picture>
         ))}
       </div>
       {gallery.length > 1 && (
@@ -134,7 +156,7 @@ const promiseLine = priorityFree
 
     <div class="info">
       <p class="eyebrow crumbs">
-        <a href="/collection/">Shop</a> / <a href={`/collection/?category=${categorySlug(piece.category)}`}>{piece.category}</a>
+        <a href="/collection/">Shop</a> / <a href={`/collection/${categorySlug(piece.category)}/`}>{piece.category}</a>
       </p>
       <h1 class="info__name">{piece.name} <em>in {surface.name}</em></h1>
       <p class="info__price">
@@ -172,6 +194,7 @@ const promiseLine = priorityFree
               class="button button--solid buy"
               data-bag-add
               data-slug={piece.slug}
+              data-number={piece.number}
               data-name={piece.name}
               data-detail={`${surface.name} · ${piece.finish}`}
               data-price={piece.price}
@@ -259,13 +282,14 @@ const promiseLine = priorityFree
   )}
   {sameKind.length > 0 && (
     <section class="section more more--last">
-      <ProductRail title={`More ${piece.category.toLowerCase()}`} pieces={sameKind} href={`/collection/?category=${categorySlug(piece.category)}`} />
+      <ProductRail title={`More ${piece.category.toLowerCase()}`} pieces={sameKind} href={`/collection/${categorySlug(piece.category)}/`} />
     </section>
   )}
 </Base>
 
 <script>
   import { mountExpress, expressAvailable } from '../../scripts/express';
+  import { track } from '../../scripts/analytics';
 
   // The page is built ahead of time, so check whether this piece has sold
   // on the site since, and show any message from a checkout that bounced.
@@ -291,6 +315,8 @@ const promiseLine = priorityFree
       say('Checkout couldn’t open just now. Please try again in a moment.');
     }
     const slug = box.dataset.slug!;
+    const thisPiece = { slug, name: box.dataset.name!, price: Number(box.dataset.price) };
+    track('view_item', [thisPiece]);
     fetch('/api/stock')
       .then((r) => (r.ok ? r.json() : null))
       .then((s: { sold: string[]; held: string[] } | null) => {
@@ -316,7 +342,7 @@ const promiseLine = priorityFree
       const start = () =>
         mountExpress({
           mount: wallet,
-          pieces: () => [{ slug, name: box.dataset.name!, price: Number(box.dataset.price) }],
+          pieces: () => [thisPiece],
           say,
           onTaken: (kind) => {
             if (kind === 'sold') markSold();
@@ -333,6 +359,7 @@ const promiseLine = priorityFree
     }
     box.querySelector('[data-buy-form]')?.addEventListener('submit', (e) => {
       const btn = (e.currentTarget as HTMLFormElement).querySelector('button')!;
+      track('begin_checkout', [thisPiece], { payment_type: 'card' });
       btn.disabled = true;
       btn.textContent = 'Opening secure checkout…';
     });
@@ -394,6 +421,9 @@ const promiseLine = priorityFree
   }
   .gallery__main::-webkit-scrollbar {
     display: none;
+  }
+  .gallery__main picture {
+    display: contents;
   }
   .gallery__main img {
     flex: 0 0 100%;
