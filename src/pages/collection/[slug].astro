@@ -172,6 +172,7 @@ const promiseLine = priorityFree
               class="button button--solid buy"
               data-bag-add
               data-slug={piece.slug}
+              data-number={piece.number}
               data-name={piece.name}
               data-detail={`${surface.name} · ${piece.finish}`}
               data-price={piece.price}
@@ -266,6 +267,7 @@ const promiseLine = priorityFree
 
 <script>
   import { mountExpress, expressAvailable } from '../../scripts/express';
+  import { track } from '../../scripts/analytics';
 
   // The page is built ahead of time, so check whether this piece has sold
   // on the site since, and show any message from a checkout that bounced.
@@ -291,6 +293,8 @@ const promiseLine = priorityFree
       say('Checkout couldn’t open just now. Please try again in a moment.');
     }
     const slug = box.dataset.slug!;
+    const thisPiece = { slug, name: box.dataset.name!, price: Number(box.dataset.price) };
+    track('view_item', [thisPiece]);
     fetch('/api/stock')
       .then((r) => (r.ok ? r.json() : null))
       .then((s: { sold: string[]; held: string[] } | null) => {
@@ -316,7 +320,7 @@ const promiseLine = priorityFree
       const start = () =>
         mountExpress({
           mount: wallet,
-          pieces: () => [{ slug, name: box.dataset.name!, price: Number(box.dataset.price) }],
+          pieces: () => [thisPiece],
           say,
           onTaken: (kind) => {
             if (kind === 'sold') markSold();
@@ -333,6 +337,7 @@ const promiseLine = priorityFree
     }
     box.querySelector('[data-buy-form]')?.addEventListener('submit', (e) => {
       const btn = (e.currentTarget as HTMLFormElement).querySelector('button')!;
+      track('begin_checkout', [thisPiece], { payment_type: 'card' });
       btn.disabled = true;
       btn.textContent = 'Opening secure checkout…';
     });

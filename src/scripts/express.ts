@@ -1,5 +1,6 @@
 import shop from '../data/shop.json';
 import { shippingOptions } from '../lib/shipping.mjs';
+import { track } from './analytics';
 
 // Apple Pay and Google Pay buttons (Stripe's Express Checkout Element), on a
 // piece page and in the bag. The buyer pays in their phone's own payment
@@ -152,6 +153,8 @@ export async function mountExpress(o: Options) {
     debug(`click ${event.expressPaymentType ?? ''}`);
     event.resolve({ lineItems: lines(), shippingRates: list.map(sheetRate) });
     debug('resolved');
+    // After the sheet is open, so Apple Pay isn't held up.
+    track('begin_checkout', o.pieces(), { payment_type: event.expressPaymentType ?? 'wallet' });
   });
 
   // Ask the server for tax and the total for the address and shipping
