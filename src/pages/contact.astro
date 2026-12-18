@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { STUDIO_EMAIL } from '../data/site';
+import { STUDIO_EMAIL, STUDIO_LOCATION } from '../data/site';
 ---
 
 <Base
@@ -24,6 +24,7 @@ import { STUDIO_EMAIL } from '../data/site';
           usually within a day.
         </p>
         <p><a href={`mailto:${STUDIO_EMAIL}`} class="link contact__email">{STUDIO_EMAIL}</a></p>
+        <p class="contact__small">Milzy Ceramics is a one-person studio in {STUDIO_LOCATION}. Orders ship from the studio within the US.</p>
         <p class="contact__small">Looking for shipping, breakage or returns? See <a href="/shipping-returns/" class="link">shipping and returns</a>.</p>
       </div>
 

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { STUDIO_EMAIL } from '../data/site';
+import { STUDIO_EMAIL, STUDIO_LOCATION } from '../data/site';
 ---
 
 <Base title="Terms of Sale" description="The terms for buying from Milzy Ceramics: one of a kind pieces, prices and tax, payment, shipping, returns, and caring for handmade stoneware.">
@@ -11,7 +11,7 @@ import { STUDIO_EMAIL } from '../data/site';
     <p class="policy__date">Effective December 16, 2026</p>
     <p>
       These terms cover anything you buy on milzyceramics.com from Milzy Ceramics, a pottery studio
-      run by Miles Mantell in Southern California. By placing an order you agree to them.
+      run by Miles Mantell in {STUDIO_LOCATION}. By placing an order you agree to them.
     </p>
 
     <h2>One of a kind pieces</h2>
