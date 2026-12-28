@@ -17,7 +17,7 @@
 import shop from '../../src/data/shop.json' with { type: 'json' };
 import { shippingOption } from '../../src/lib/shipping.mjs';
 import { alert } from './alert.mjs';
-import { findPiece, releaseStale, stock, stripe, stripeKey } from './stripe.mjs';
+import { findPiece, piecePages, releaseStale, stock, stripe, stripeKey } from './stripe.mjs';
 
 // The Stripe API version that can link a tax calculation to a payment.
 const TAX_HOOKS_VERSION = '2025-11-17.clover';
@@ -214,6 +214,8 @@ export async function pay(req) {
           tax: String(calc ? calc.tax_amount_exclusive : 0),
           email: body.email || undefined,
           phone: body.phone || undefined,
+          // A link to each piece's page (with its photos), shown in Stripe.
+          ...piecePages(pieces, new URL(req.url).origin),
         },
         hooks: calc ? { inputs: { tax: { calculation: calc.id } } } : undefined,
       },

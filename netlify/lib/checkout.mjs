@@ -6,7 +6,7 @@
 import shop from '../../src/data/shop.json' with { type: 'json' };
 import { shippingOptions } from '../../src/lib/shipping.mjs';
 import { alert } from './alert.mjs';
-import { findPiece, HOLD_SECONDS, releaseStale, stock, stripe, stripeKey } from './stripe.mjs';
+import { findPiece, HOLD_SECONDS, piecePages, releaseStale, stock, stripe, stripeKey } from './stripe.mjs';
 
 // Stripe's shortest checkout window is 30 minutes, so the page stays open
 // that long, but it only keeps the pieces from other buyers for
@@ -130,7 +130,12 @@ export async function checkout(req) {
       },
       payment_intent_data: {
         description: names.join(', ').slice(0, 1000),
-        metadata: { slugs: pieces.map((p) => p.slug).join(','), numbers: pieces.map((p) => p.number).join(',') },
+        metadata: {
+          slugs: pieces.map((p) => p.slug).join(','),
+          numbers: pieces.map((p) => p.number).join(','),
+          // A link to each piece's page (with its photos), shown in Stripe.
+          ...piecePages(pieces, origin),
+        },
       },
       expires_at: Math.floor(Date.now() / 1000) + HOLD_MINUTES * 60,
       success_url: `${origin}/thank-you/?session_id={CHECKOUT_SESSION_ID}`,

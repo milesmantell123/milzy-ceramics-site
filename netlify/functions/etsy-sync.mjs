@@ -1,4 +1,5 @@
-// Every 10 minutes: turn off Etsy listings for pieces sold on the site, and
+// Every 10 minutes: email the studio about any new sale on the site (with
+// the piece's photo, see lib/sale-email.mjs), turn off Etsy listings for pieces sold on the site, and
 // note pieces that sold on Etsy so the site shows them as sold. Anything
 // that goes wrong is emailed to the studio (see lib/alert.mjs), but only once
 // it has failed 3 runs in a row (about 30 minutes): Etsy has short outages
@@ -12,9 +13,17 @@
 import { getStore } from '@netlify/blobs';
 import { alert } from '../lib/alert.mjs';
 import { etsyConfigured, sync } from '../lib/etsy.mjs';
+import { notifyRecentSales } from '../lib/sale-email.mjs';
 import { siteStock, stripeKey } from '../lib/stripe.mjs';
 
 export default async () => {
+  // Sale emails first, and on their own: an Etsy problem must not stop them.
+  try {
+    const sent = await notifyRecentSales();
+    if (sent) console.log(`Sale emails sent: ${sent}`);
+  } catch (err) {
+    console.error('Sale emails failed', err);
+  }
   if (!etsyConfigured()) return;
   try {
     const { sold } = stripeKey() ? await siteStock() : { sold: [] };

@@ -2,6 +2,7 @@
 // checkout id Stripe adds to the link. Only finished checkouts from the
 // last week are shown, and only to someone holding that long random id.
 import { alert } from './alert.mjs';
+import { notifySale, saleFromIntent, saleFromSession } from './sale-email.mjs';
 import { findPiece, sessionSlugs, stripe, stripeKey } from './stripe.mjs';
 
 const WEEK = 7 * 24 * 60 * 60;
@@ -54,6 +55,7 @@ async function expressOrder(id, secret) {
   const slugs = (p.metadata.slugs ?? '').split(',').filter(Boolean);
   const subtotal = slugs.map(findPiece).filter(Boolean).reduce((t, x) => t + x.price, 0);
   const tax = Number(p.metadata.tax ?? 0) / 100;
+  await notifySale(saleFromIntent(p)); // the studio's "sold" email with the photo, once
   return details({
     created: p.created,
     email: p.receipt_email ?? p.metadata.email ?? '',
@@ -95,6 +97,7 @@ export async function order(req) {
         metadata: { shipping: 'priority' },
       }).catch(() => {});
     }
+    await notifySale(saleFromSession(s)); // the studio's "sold" email with the photo, once
     return details({
       created: s.created,
       email: s.customer_details?.email ?? '',

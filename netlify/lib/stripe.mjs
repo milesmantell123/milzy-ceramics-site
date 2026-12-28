@@ -10,6 +10,11 @@ export const stripeKey = () => process.env.STRIPE_SECRET_KEY || '';
 
 export const findPiece = (slug) => pieces.find((p) => p.slug === slug);
 
+// Payment metadata with a link to each piece's page, so the Stripe app shows
+// where to see the photo: { piece_1: 'https://…/collection/<slug>/', … }.
+export const piecePages = (list, origin) =>
+  Object.fromEntries(list.map((p, i) => [`piece_${i + 1}`, new URL(`/collection/${p.slug}/`, origin).href]));
+
 // Stripe wants form encoding with brackets for nested values.
 function encode(obj, prefix, out = []) {
   for (const [k, v] of Object.entries(obj)) {
